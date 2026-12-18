@@ -60,6 +60,18 @@
           <div class="panel-divider"></div>
           <h3>بيانات المخطط</h3>
           <div class="stats"><div><small>العناصر</small><b id="elementCount">0</b></div><div><small>وضع العمل</small><b id="modeLabel">مساعد</b></div></div>
+          <div class="panel-divider"></div>
+          <h3>خصائص العنصر المحدد</h3>
+          <p class="hint">حدد عنصراً من المخطط لعرض موقعه وأبعاده وتعديلها.</p>
+          <div class="property-grid">
+            <label>X<input id="itemX" type="number" step="1" disabled></label>
+            <label>Y<input id="itemY" type="number" step="1" disabled></label>
+            <label>العرض<input id="itemW" type="number" min="1" step="1" disabled></label>
+            <label>الارتفاع<input id="itemH" type="number" min="1" step="1" disabled></label>
+          </div>
+          <label class="field-label" for="itemName">اسم العنصر</label>
+          <input id="itemName" class="property-name" maxlength="120" disabled>
+          <button class="outline full" id="applyItemProperties" disabled>تطبيق التعديلات</button>
           <button class="outline full" id="resetPlan">إعادة ضبط المخطط</button>
         </aside>
 
