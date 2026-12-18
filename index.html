@@ -10,8 +10,8 @@
 <body>
   <header class="topbar">
     <a class="brand" href="#" aria-label="LOVA"><span class="brand-mark">ل</span><span><b>LOVA</b><small>University Projects</small></span></a>
-    <nav><a href="#home">الرئيسية</a><a href="#workspace">مساحة العمل</a><a href="#about">عن لوفا</a></nav>
-    <button class="outline" id="newProjectTop">مشروع جديد</button>
+    <nav><a href="#home">الرئيسية</a><a href="#workspace">مساحة العمل</a><a href="#plans">الخطط</a><a href="#about">عن لوفا</a></nav>
+    <div class="top-actions"><button class="outline" id="ownerToggle">لوحة إدارة الأسعار</button><button class="outline" id="newProjectTop">مشروع جديد</button></div>
   </header>
 
   <main>
@@ -66,6 +66,23 @@
           <div class="canvas-wrap"><canvas id="planCanvas" aria-label="مساحة رسم المخطط"></canvas></div>
           <div class="drawing-footer"><span id="canvasMessage">اختر أداة الرسم أو ابدأ بوصف مشروعك.</span><span>GRID · 2D</span></div>
         </section>
+      </div>
+    </section>
+
+    <section class="plans-section" id="plans">
+      <div class="section-heading"><div><span class="eyebrow">PLANS</span><h2>خطط LOVA</h2></div><p class="muted" id="currencyNote">الأسعار بالدولار والليرة السورية الجديدة</p></div>
+      <div class="plans-grid" id="plansGrid"></div>
+    </section>
+
+    <section class="owner-panel" id="ownerPanel" hidden>
+      <div class="section-heading"><div><span class="eyebrow">OWNER SETTINGS</span><h2>إدارة الأسعار والعملات</h2></div><button class="outline" id="ownerClose">إغلاق</button></div>
+      <p class="owner-warning">إعدادات هذه النسخة محفوظة محلياً في هذا المتصفح فقط. لوحة المالك غير محمية بتسجيل دخول حقيقي بعد، ولا تُعد إدارة آمنة أو مزامنة بين الأجهزة.</p>
+      <div class="owner-form">
+        <label>سعر الصرف: 1 دولار = <input id="rateInput" type="number" min="0.01" step="0.01"> ليرة سورية جديدة</label>
+        <label>Pro شهرياً (USD)<input id="proMonthly" type="number" min="0" step="0.01"></label>
+        <label>Pro سنوياً (USD)<input id="proYearly" type="number" min="0" step="0.01"></label>
+        <label>University سنوياً (USD)<input id="uniYearly" type="number" min="0" step="0.01"></label>
+        <div class="owner-actions"><button class="primary" id="savePricing">حفظ الأسعار</button><button class="outline" id="resetPricing">استعادة القيم الأصلية</button><span id="pricingStatus" role="status"></span></div>
       </div>
     </section>
 
