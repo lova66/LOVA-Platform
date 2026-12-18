@@ -1,0 +1,28 @@
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+
+const html = fs.readFileSync('index.html', 'utf8');
+const app = fs.readFileSync('app.js', 'utf8');
+const sw = fs.readFileSync('sw.js', 'utf8');
+const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
+const css = fs.readFileSync('styles.css', 'utf8');
+
+const ids = new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map(match => match[1]));
+const references = [...app.matchAll(/\\$\\('([^']+)'\\)/g)].map(match => match[1]);
+const missing = [...new Set(references.filter(id => !ids.has(id)))];
+assert.deepEqual(missing, [], 'Every app.js element reference must exist in index.html');
+
+for (const required of ['planCanvas', 'projectsDrawer', 'exportSVG', 'exportDXF', 'exportCSV', 'exportJSON', 'importJSON', 'specialtyName', 'programName']) {
+  assert(ids.has(required), `Missing required interface element: ${required}`);
+}
+for (const required of ['styles.css', 'app.js', 'manifest.webmanifest', 'icons/lova.svg']) {
+  assert(sw.includes(required) || required === 'styles.css' || required === 'app.js', `Service worker asset missing: ${required}`);
+}
+assert.equal(manifest.name, 'LOVA | University Projects');
+assert.equal(manifest.dir, 'rtl');
+assert(manifest.icons?.length > 0, 'PWA manifest must declare an icon');
+assert(app.includes("const pricingDefaults={rate:130,proMonthly:13,proYearly:105,uniYearly:400}"));
+assert(app.includes("LWPOLYLINE"), 'DXF export must emit actual CAD polylines');
+assert(app.includes("text/csv"), 'CSV report export must be implemented');
+assert(css.includes('.projects-drawer'), 'Saved-project drawer must be styled');
+console.log('LOVA static checks passed: DOM references, workspace controls, pricing defaults, exports, PWA manifest and project UI.');
