@@ -27,6 +27,7 @@
     const {w,h}=dims(); ctx.clearRect(0,0,w,h); ctx.save();
     ctx.translate(w/2,h/2); ctx.scale(zoom,zoom); ctx.translate(-w/2,-h/2);
     if(showAxes){ctx.save();ctx.strokeStyle='#9da38b';ctx.lineWidth=1;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#687342';ctx.font='10px sans-serif';ctx.fillText('X',w-14,h/2-7);ctx.fillText('Y',w/2+8,12);ctx.restore();}
+    syncItemProperties();
     items.forEach((it,i)=>{
       ctx.fillStyle = (it.color || colors[i%colors.length]) + '30';
       ctx.strokeStyle = i===selected ? '#d47b3d' : '#59663c';
@@ -42,6 +43,31 @@
     }
     ctx.restore(); $('elementCount').textContent=items.length;
   }
+  function syncItemProperties(){
+    const fields=['itemX','itemY','itemW','itemH','itemName','applyItemProperties'];
+    const active=selected>=0&&selected<items.length;
+    fields.forEach(id=>{const el=$(id);if(el)el.disabled=!active;});
+    if(!active)return;
+    const it=items[selected];
+    $('itemX').value=Math.round(it.x*100)/100;
+    $('itemY').value=Math.round(it.y*100)/100;
+    $('itemW').value=Math.round(it.w*100)/100;
+    $('itemH').value=Math.round(it.h*100)/100;
+    $('itemName').value=it.name||'';
+  }
+  $('applyItemProperties').onclick=()=>{
+    if(selected<0||!items[selected])return;
+    const values=['itemX','itemY','itemW','itemH'].map(id=>Number($(id).value));
+    const name=$('itemName').value.trim();
+    if(values.some(v=>!Number.isFinite(v)||Math.abs(v)>100000)||values[2]<=0||values[3]<=0||!name||name.length>120){
+      $('canvasMessage').textContent='أدخل إحداثيات وأبعاداً صحيحة واسماً للعنصر.';
+      syncItemProperties();return;
+    }
+    recordHistory();
+    Object.assign(items[selected],{x:values[0],y:values[1],w:values[2],h:values[3],name});
+    $('canvasMessage').textContent='تم تحديث خصائص العنصر المحدد.';
+    draw();
+  };
   function point(e){
     const r=canvas.getBoundingClientRect(), {w,h}=dims();
     return {x:(e.clientX-r.left-w/2)/zoom+w/2,y:(e.clientY-r.top-h/2)/zoom+h/2};
