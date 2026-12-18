@@ -144,27 +144,43 @@
       recordHistory();items=data.items.map(it=>({x:Number(it.x),y:Number(it.y),w:Number(it.w),h:Number(it.h),name:it.name,color:typeof it.color==='string'&&/^#[0-9a-f]{6}$/i.test(it.color)?it.color:colors[0]}));$('specialtyName').value=String(data.specialty||'');$('programName').value=String(data.program||'');zoom=Math.min(2.2,Math.max(.55,Number(data.zoom)||1));$('projectName').value=String(data.name||file.name.replace(/\.json$/i,''));window.lovaCurrentProjectId=null;draw();$('saveStatus').textContent='تم استيراد المشروع؛ احفظه لإضافته إلى مشاريعي.';
     }catch(err){$('saveStatus').textContent='ملف المشروع غير صالح أو غير مدعوم.';}finally{e.target.value='';}
   };
-  function countArabic(text, word){
-    const re=new RegExp('(?:'+word.join('|')+')\\s*(\\d{1,2}|واحدة|واحد|اثنتين|اثنان|ثلاث|ثلاثة|اربع|أربع|خمسة|خمس|ست|ستة|سبع|سبعة|ثمان|ثمانية)','i');
-    const m=text.match(re);if(!m)return null;
-    const nums={'واحدة':1,'واحد':1,'اثنتين':2,'اثنان':2,'ثلاث':3,'ثلاثة':3,'اربع':4,'أربع':4,'خمسة':5,'خمس':5,'ست':6,'ستة':6,'سبع':7,'سبعة':7,'ثمان':8,'ثمانية':8};
-    return Number(m[1])||nums[m[1]]||null;
+  const numberWords={'واحدة':1,'واحد':1,'واحدةً':1,'اثنتين':2,'اثنان':2,'اثنين':2,'ثلاث':3,'ثلاثة':3,'ثلاثه':3,'أربع':4,'اربع':4,'أربعة':4,'أربعه':4,'خمس':5,'خمسة':5,'ست':6,'ستة':6,'سبع':7,'سبعة':7,'ثمان':8,'ثمانية':8};
+  function numberValue(raw){
+    if(raw==null)return null;const normalized=String(raw).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    return Number(normalized)||numberWords[raw]||null;
+  }
+  function countFor(text,terms){
+    const token='(\\d{1,2}|[٠-٩]{1,2}|واحدة|واحد|اثنتين|اثنان|اثنين|ثلاث|ثلاثة|ثلاثه|أربع|اربع|أربعة|أربعه|خمس|خمسة|ست|ستة|سبع|سبعة|ثمان|ثمانية)';
+    const alternatives=terms.join('|');
+    const before=new RegExp(token+'\\s*(?:'+alternatives+')','i').exec(text);
+    const after=new RegExp('(?:'+alternatives+')\\s*'+token,'i').exec(text);
+    if(before)return numberValue(before[1]);
+    if(after)return numberValue(after[1]);
+    return new RegExp('(?:'+alternatives+')','i').test(text)?1:0;
   }
   function deriveRooms(text){
     const rooms=[];
-    const bedrooms=countArabic(text,['غرف نوم','غرفة نوم','غرفه نوم'])||(/ثلاث غرف نوم|ثلاثة غرف نوم/.test(text)?3:0);
-    const living=countArabic(text,['صالات','صالة','مجلس'])||(/صالة|مجلس/.test(text)?1:0);
-    const kitchens=countArabic(text,['مطابخ','مطبخ'])||(/مطبخ/.test(text)?1:0);
-    const baths=countArabic(text,['حمامات','حمام'])||(/حمام/.test(text)?1:0);
+    const bedrooms=countFor(text,['غرف نوم','غرفة نوم','غرفه نوم']);
+    const living=countFor(text,['صالات','صالة','مجلس','صالون','غرفة معيشة']);
+    const kitchens=countFor(text,['مطابخ','مطبخ']);
+    const baths=countFor(text,['حمامات','حمام']);
     for(let i=0;i<Math.min(bedrooms,8);i++)rooms.push('غرفة نوم '+(i+1));
-    for(let i=0;i<Math.min(living,3);i++)rooms.push(i?'صالة '+(i+1):'صالة');
-    for(let i=0;i<Math.min(kitchens,2);i++)rooms.push('مطبخ');
+    for(let i=0;i<Math.min(living,3);i++)rooms.push(i?'صالة '+(i+1):'صالة / مجلس');
+    for(let i=0;i<Math.min(kitchens,2);i++)rooms.push(i?'مطبخ '+(i+1):'مطبخ');
     for(let i=0;i<Math.min(baths,4);i++)rooms.push('حمام '+(i+1));
     if(/مكتبة/.test(text))rooms.push('مكتبة');
     if(/مختبر/.test(text))rooms.push('مختبر');
-    if(/فناء|حديقة/.test(text))rooms.push('فناء');
+    if(/فناء|حديقة/.test(text))rooms.push('فناء / حديقة');
+    if(/فصول|صفوف/.test(text)){const n=countFor(text,['فصول','صفوف']);for(let i=0;i<Math.min(n,12);i++)rooms.push('فصل '+(i+1));}
     if(!rooms.length)rooms.push('مساحة رئيسية','غرفة','خدمات');
-    return rooms.slice(0,16);
+    return rooms.slice(0,20);
+  }
+  function parseDimensions(text){
+    const m=/([0-9٠-٩]{1,3}(?:[.,][0-9٠-٩]+)?)\\s*[×xX*]\\s*([0-9٠-٩]{1,3}(?:[.,][0-9٠-٩]+)?)/.exec(text);
+    if(!m)return null;
+    const a=Number(m[1].replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(',','.'));
+    const b=Number(m[2].replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(',','.'));
+    return a>0&&b>0&&a<=500&&b<=500?{width:a,height:b}:null;
   }
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   $('generatePlan').onclick=async()=>{
@@ -176,10 +192,16 @@
     planSteps.forEach(s=>{const li=document.createElement('li');li.textContent=s;steps.appendChild(li);});
     const lis=[...steps.children];$('generatePlan').disabled=true;
     recordHistory();$('canvasMessage').textContent='يتم تكوين العناصر من الوصف الأولي.';
-    const {w,h}=dims();const cols=Math.min(4,Math.ceil(Math.sqrt(names.length))), cellW=Math.min(150,(w-90)/cols), cellH=90;
-    for(let i=0;i<names.length;i++){
+    const {w,h}=dims(),site=parseDimensions(text);
+    const roomCount=names.length,cols=Math.min(4,Math.ceil(Math.sqrt(roomCount))),rows=Math.ceil(roomCount/cols);
+    const scale=site?Math.min(15,(w-100)/site.width,(h-100)/site.height):1;
+    const planW=site?site.width*scale:Math.min(w-80,cols*145),planH=site?site.height*scale:Math.min(h-80,rows*100);
+    const startX=(w-planW)/2,startY=(h-planH)/2;
+    const gap=8,cellW=Math.max(48,(planW-gap*(cols+1))/cols),cellH=Math.max(42,(planH-gap*(rows+1))/rows);
+    if(site)items.push({x:startX,y:startY,w:planW,h:planH,name:'حدود المشروع · '+site.width+' × '+site.height+' م',color:'#687342',kind:'boundary'});
+    for(let i=0;i<roomCount;i++){
       const col=i%cols,row=Math.floor(i/cols);
-      items.push({x:35+col*(cellW+12),y:35+row*(cellH+14),w:cellW,h:cellH,name:names[i],color:colors[i%colors.length]});
+      items.push({x:startX+gap+col*(cellW+gap),y:startY+gap+row*(cellH+gap),w:cellW,h:cellH,name:names[i],color:colors[i%colors.length]});
       if(i===0)lis[0].classList.add('done');
       if(i===Math.max(1,Math.floor(names.length/3)))lis[1].classList.add('done');
       if(i===Math.max(2,Math.floor(names.length*2/3)))lis[2].classList.add('done');
