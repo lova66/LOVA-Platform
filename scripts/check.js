@@ -13,16 +13,16 @@ const missing = [...new Set(references.filter(id => !ids.has(id)))];
 assert.deepEqual(missing, [], 'Every app.js element reference must exist in index.html');
 
 for (const required of ['planCanvas', 'projectsDrawer', 'exportSVG', 'exportDXF', 'exportCSV', 'exportJSON', 'importJSON', 'specialtyName', 'programName']) {
-  assert(ids.has(required), \`Missing required interface element: \${required}\`);
+  assert(ids.has(required), 'Missing required interface element: ' + required);
 }
 for (const required of ['./styles.css', './app.js', './manifest.webmanifest', './icons/lova.svg']) {
-  assert(sw.includes(required), \`Service worker asset missing: \${required}\`);
+  assert(sw.includes(required), 'Service worker asset missing: ' + required);
 }
 assert.equal(manifest.name, 'LOVA | University Projects');
 assert.equal(manifest.dir, 'rtl');
-assert(manifest.icons?.length > 0, 'PWA manifest must declare an icon');
+assert(manifest.icons && manifest.icons.length > 0, 'PWA manifest must declare an icon');
 assert(app.includes("const pricingDefaults={rate:130,proMonthly:13,proYearly:105,uniYearly:400}"));
-assert(app.includes("LWPOLYLINE"), 'DXF export must emit actual CAD polylines');
-assert(app.includes("text/csv"), 'CSV report export must be implemented');
+assert(app.includes('LWPOLYLINE'), 'DXF export must emit actual CAD polylines');
+assert(app.includes('text/csv'), 'CSV report export must be implemented');
 assert(css.includes('.projects-drawer'), 'Saved-project drawer must be styled');
 console.log('LOVA static checks passed: DOM references, workspace controls, pricing defaults, exports, PWA manifest and project UI.');
