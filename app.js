@@ -133,5 +133,39 @@
     $('generatePlan').disabled=false;
     document.querySelector('[data-tab="manual"]').click();
   };
-  loadSaved();resize();window.addEventListener('resize',resize);
+
+  const pricingDefaults={rate:130,proMonthly:13,proYearly:105,uniYearly:400};
+  let pricing={...pricingDefaults};
+  function money(value){
+    const usd=Number(value)||0, syp=usd*pricing.rate;
+    return '
+})();+usd.toLocaleString('en-US',{maximumFractionDigits:2})+' · '+syp.toLocaleString('en-US',{maximumFractionDigits:2})+' ل.س';
+  }
+  function renderPlans(){
+    const grid=$('plansGrid');if(!grid)return;
+    const plans=[
+      {name:'Free',price:0,period:'مجاني',desc:'للبدء وتجربة مساحة العمل.',featured:false},
+      {name:'Pro',price:pricing.proMonthly,period:'شهرياً',yearly:pricing.proYearly,desc:'للاستخدام الفردي والمشاريع الموسعة.',featured:true},
+      {name:'University',price:pricing.uniYearly,period:'سنوياً',desc:'للبيئة الجامعية والاستخدام الأكاديمي.',featured:false}
+    ];
+    grid.innerHTML=plans.map(p=>'<article class="plan-card '+(p.featured?'featured':'')+'"><h3>'+p.name+'</h3><div class="plan-price">'+money(p.price)+'</div><div class="plan-sub">'+p.period+'</div>'+(p.yearly!==undefined?'<p>السعر السنوي: '+money(p.yearly)+'</p>':'<p>'+p.desc+'</p>')+'</article>').join('');
+    $('currencyNote').textContent='يعرض السعر بالدولار وبالليرة السورية الجديدة · سعر الصرف الحالي: '+pricing.rate;
+  }
+  function loadPricing(){
+    try{const saved=JSON.parse(localStorage.getItem('lova-pricing-v1')||'null');if(saved&&typeof saved==='object')pricing={...pricingDefaults,...saved};}catch(e){}
+    $('rateInput').value=pricing.rate;$('proMonthly').value=pricing.proMonthly;$('proYearly').value=pricing.proYearly;$('uniYearly').value=pricing.uniYearly;
+    renderPlans();
+  }
+  $('ownerToggle').onclick=()=>{$('ownerPanel').hidden=!$('ownerPanel').hidden;if(!$('ownerPanel').hidden){loadPricing();$('ownerPanel').scrollIntoView({behavior:'smooth',block:'start'});}};
+  $('ownerClose').onclick=()=>{$('ownerPanel').hidden=true;};
+  $('savePricing').onclick=()=>{
+    const next={rate:Number($('rateInput').value),proMonthly:Number($('proMonthly').value),proYearly:Number($('proYearly').value),uniYearly:Number($('uniYearly').value)};
+    if(Object.values(next).some(v=>!Number.isFinite(v)||v<0)||next.rate<=0){$('pricingStatus').textContent='تحقق من إدخال أرقام صحيحة.';return;}
+    pricing=next;
+    try{localStorage.setItem('lova-pricing-v1',JSON.stringify(pricing));$('pricingStatus').textContent='تم حفظ الأسعار على هذا الجهاز.';renderPlans();}
+    catch(e){$('pricingStatus').textContent='تعذر الحفظ في المتصفح.';}
+  };
+  $('resetPricing').onclick=()=>{pricing={...pricingDefaults};localStorage.removeItem('lova-pricing-v1');loadPricing();$('pricingStatus').textContent='تمت استعادة القيم الأصلية.';};
+
+  loadSaved();loadPricing();resize();window.addEventListener('resize',resize);
 })();
