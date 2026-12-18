@@ -163,7 +163,7 @@
   function deriveRooms(text){
     const rooms=[];
     const bedrooms=countFor(text,['غرف نوم','غرفة نوم','غرفه نوم']);
-    const living=countFor(text,['صالات','صالة','مجلس','صالون','غرفة معيشة']);
+    const living=countFor(text,['صالات','صالة','مجلس','صالون','جلسة','غرفة معيشة']);
     const kitchens=countFor(text,['مطابخ','مطبخ']);
     const baths=countFor(text,['حمامات','حمام']);
     for(let i=0;i<Math.min(bedrooms,8);i++)rooms.push('غرفة نوم '+(i+1));
@@ -171,7 +171,8 @@
     for(let i=0;i<Math.min(kitchens,2);i++)rooms.push(i?'مطبخ '+(i+1):'مطبخ');
     for(let i=0;i<Math.min(baths,4);i++)rooms.push('حمام '+(i+1));
     if(/مكتبة/.test(text))rooms.push('مكتبة');
-    if(/مختبر/.test(text))rooms.push('مختبر');
+    if(/مختبر|معمل/.test(text))rooms.push('مختبر');
+    if(/إدارة|ادارة/.test(text))rooms.push('إدارة');
     if(/فناء|حديقة/.test(text))rooms.push('فناء / حديقة');
     if(/فصول|صفوف/.test(text)){const n=countFor(text,['فصول','صفوف']);for(let i=0;i<Math.min(n,12);i++)rooms.push('فصل '+(i+1));}
     if(!rooms.length)rooms.push('مساحة رئيسية','غرفة','خدمات');
