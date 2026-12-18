@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#687342">
+  <link rel="manifest" href="manifest.webmanifest">
   <title>LOVA | University Projects</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -11,7 +12,7 @@
   <header class="topbar">
     <a class="brand" href="#" aria-label="LOVA"><span class="brand-mark">ل</span><span><b>LOVA</b><small>University Projects</small></span></a>
     <nav><a href="#home">الرئيسية</a><a href="#workspace">مساحة العمل</a><a href="#plans">الخطط</a><a href="#about">عن لوفا</a></nav>
-    <div class="top-actions"><button class="outline" id="ownerToggle">لوحة إدارة الأسعار</button><button class="outline" id="newProjectTop">مشروع جديد</button></div>
+    <div class="top-actions"><button class="outline" id="installApp" hidden>تثبيت التطبيق</button><button class="outline" id="ownerToggle">لوحة إدارة الأسعار</button><button class="outline" id="newProjectTop">مشروع جديد</button></div>
   </header>
 
   <main>
@@ -92,5 +93,6 @@
   </main>
   <footer><span class="brand-mini">LOVA</span><span>LOVA University Projects</span></footer>
   <script src="app.js"></script>
+  <script>if ("serviceWorker" in navigator && location.protocol !== "file:") { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }</script>
 </body>
 </html>
