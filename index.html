@@ -34,7 +34,8 @@
 
     <section class="workspace-section" id="workspace">
       <div class="section-heading"><div><span class="eyebrow">WORKSPACE</span><h2>مساحة العمل</h2></div><button class="primary small" id="newProject">+ مشروع جديد</button></div>
-      <div class="project-bar"><label for="projectName">اسم المشروع</label><input id="projectName" value="مشروعي الأول" maxlength="70"><button class="outline" id="saveProject">حفظ المشروع</button><span id="saveStatus" role="status">الحفظ محلياً في هذا المتصفح</span></div>
+      <div class="project-bar"><label for="projectName">اسم المشروع</label><input id="projectName" value="مشروعي الأول" maxlength="70"><button class="outline" id="saveProject">حفظ المشروع</button><button class="outline" id="projectsToggle">مشاريعي</button><span id="saveStatus" role="status">الحفظ محلياً في هذا المتصفح</span></div>
+      <div class="projects-drawer" id="projectsDrawer" hidden><div class="projects-head"><b>مشاريعي المحفوظة على هذا الجهاز</b><button class="outline" id="projectsClose">إغلاق</button></div><div id="projectsList" class="projects-list"></div></div>
 
       <div class="work-grid">
         <aside class="side-panel">
@@ -62,9 +63,10 @@
         </aside>
 
         <section class="drawing-area">
-          <div class="drawing-toolbar"><span>مخطط 2D CAD</span><div><button id="zoomOut" aria-label="تصغير">−</button><button id="zoomIn" aria-label="تكبير">+</button><button id="fitView">ملاءمة</button></div></div>
+          <div class="drawing-toolbar"><span>مخطط 2D CAD</span><div><button id="undoAction" title="تراجع">↶</button><button id="redoAction" title="إعادة">↷</button><button id="toggleGrid">الشبكة</button><button id="toggleAxes">المحاور</button><button id="zoomOut" aria-label="تصغير">−</button><button id="zoomIn" aria-label="تكبير">+</button><button id="fitView">ملاءمة</button></div></div>
           <div class="canvas-wrap"><canvas id="planCanvas" aria-label="مساحة رسم المخطط"></canvas></div>
-          <div class="drawing-footer"><span id="canvasMessage">اختر أداة الرسم أو ابدأ بوصف مشروعك.</span><span>GRID · 2D</span></div>
+          <div class="drawing-footer"><span id="canvasMessage">اختر أداة الرسم أو ابدأ بوصف مشروعك.</span><span id="coordinateStatus">X: 0 · Y: 0 | 2D</span></div>
+          <div class="export-toolbar"><button class="outline" id="exportSVG">تصدير SVG</button><button class="outline" id="exportDXF">تصدير DXF</button><button class="outline" id="exportCSV">تقرير CSV</button><button class="outline" id="exportJSON">نسخة المشروع JSON</button><label class="outline import-label" for="importJSON">استيراد مشروع</label><input id="importJSON" type="file" accept=".json,application/json" hidden></div>
         </section>
       </div>
     </section>
