@@ -116,7 +116,7 @@
     }catch(e){/* Ignore invalid local browser data. */}
   }
   function downloadFile(name,content,type){
-    const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+    const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   const xmlEscape=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[ch]));
   const fileBase=()=>($('projectName').value.trim()||'lova-project').replace(/[^\p{L}\p{N}_-]+/gu,'-').slice(0,60);
@@ -140,8 +140,8 @@
   $('exportJSON').onclick=()=>downloadFile(fileBase()+'.json',JSON.stringify(currentProject(),null,2),'application/json;charset=utf-8');
   $('importJSON').onchange=async e=>{
     const file=e.target.files?.[0];if(!file)return;
-    try{const data=JSON.parse(await file.text());if(!data||!Array.isArray(data.items)||!data.items.every(it=>['x','y','w','h'].every(k=>Number.isFinite(Number(it[k])))&&typeof it.name==='string'))throw new Error('invalid');
-      recordHistory();items=data.items.map(it=>({x:Number(it.x),y:Number(it.y),w:Number(it.w),h:Number(it.h),name:it.name,color:typeof it.color==='string'?it.color:colors[0]}));$('specialtyName').value=String(data.specialty||'');$('programName').value=String(data.program||'');zoom=Math.min(2.2,Math.max(.55,Number(data.zoom)||1));$('projectName').value=String(data.name||file.name.replace(/\.json$/i,''));window.lovaCurrentProjectId=null;draw();$('saveStatus').textContent='تم استيراد المشروع؛ احفظه لإضافته إلى مشاريعي.';
+    try{const data=JSON.parse(await file.text());if(!data||!Array.isArray(data.items)||!data.items.every(it=>['x','y','w','h'].every(k=>Number.isFinite(Number(it[k])))&&Number(it.w)>0&&Number(it.h)>0&&Number(it.w)<=100000&&Number(it.h)<=100000&&typeof it.name==='string'&&it.name.length<=120))throw new Error('invalid');
+      recordHistory();items=data.items.map(it=>({x:Number(it.x),y:Number(it.y),w:Number(it.w),h:Number(it.h),name:it.name,color:typeof it.color==='string'&&/^#[0-9a-f]{6}$/i.test(it.color)?it.color:colors[0]}));$('specialtyName').value=String(data.specialty||'');$('programName').value=String(data.program||'');zoom=Math.min(2.2,Math.max(.55,Number(data.zoom)||1));$('projectName').value=String(data.name||file.name.replace(/\.json$/i,''));window.lovaCurrentProjectId=null;draw();$('saveStatus').textContent='تم استيراد المشروع؛ احفظه لإضافته إلى مشاريعي.';
     }catch(err){$('saveStatus').textContent='ملف المشروع غير صالح أو غير مدعوم.';}finally{e.target.value='';}
   };
   function countArabic(text, word){
