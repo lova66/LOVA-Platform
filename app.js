@@ -138,8 +138,7 @@
   let pricing={...pricingDefaults};
   function money(value){
     const usd=Number(value)||0, syp=usd*pricing.rate;
-    return '
-})();+usd.toLocaleString('en-US',{maximumFractionDigits:2})+' · '+syp.toLocaleString('en-US',{maximumFractionDigits:2})+' ل.س';
+    return '$'+usd.toLocaleString('en-US',{maximumFractionDigits:2})+' · '+syp.toLocaleString('en-US',{maximumFractionDigits:2})+' ل.س';
   }
   function renderPlans(){
     const grid=$('plansGrid');if(!grid)return;
