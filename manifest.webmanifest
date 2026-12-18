@@ -1,0 +1,20 @@
+{
+  "name": "LOVA | University Projects",
+  "short_name": "LOVA",
+  "description": "مساحة عمل المشاريع الجامعية",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f0e5",
+  "theme_color": "#687342",
+  "icons": [
+    {
+      "src": "icons/lova.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
