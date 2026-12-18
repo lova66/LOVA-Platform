@@ -202,8 +202,8 @@
   function renderPlans(){
     const grid=$('plansGrid');if(!grid)return;
     const plans=[
-      {name:'Free',price:0,period:'مجاني',desc:'للبدء وتجربة مساحة العمل.',featured:false},
-      {name:'Pro',price:pricing.proMonthly,period:'شهرياً',yearly:pricing.proYearly,desc:'للاستخدام الفردي والمشاريع الموسعة.',featured:true},
+      {name:'Free',price:0,period:'مجاني',desc:'التخصصات الأربعة الأولى متاحة مجاناً.',featured:false},
+      {name:'Pro',price:pricing.proMonthly,period:'شهرياً',yearly:pricing.proYearly,desc:'الوصول إلى التخصصات الأربعة والعشرين.',featured:true},
       {name:'University',price:pricing.uniYearly,period:'سنوياً',desc:'للبيئة الجامعية والاستخدام الأكاديمي.',featured:false}
     ];
     grid.innerHTML=plans.map(p=>'<article class="plan-card '+(p.featured?'featured':'')+'"><h3>'+p.name+'</h3><div class="plan-price">'+money(p.price)+'</div><div class="plan-sub">'+p.period+'</div>'+(p.yearly!==undefined?'<p>السعر السنوي: '+money(p.yearly)+'</p>':'<p>'+p.desc+'</p>')+'</article>').join('');
