@@ -12,7 +12,7 @@ const references = [...app.matchAll(/\$\('([^']+)'\)/g)].map(match => match[1]);
 const missing = [...new Set(references.filter(id => !ids.has(id)))];
 assert.deepEqual(missing, [], 'Every app.js element reference must exist in index.html');
 
-for (const required of ['planCanvas', 'projectsDrawer', 'exportSVG', 'exportDXF', 'exportCSV', 'exportJSON', 'importJSON', 'specialtyName', 'programName']) {
+for (const required of ['planCanvas', 'projectsDrawer', 'exportSVG', 'exportDXF', 'exportCSV', 'exportJSON', 'importJSON', 'specialtyName', 'programName', 'itemX', 'itemY', 'itemW', 'itemH', 'itemName', 'applyItemProperties']) {
   assert(ids.has(required), 'Missing required interface element: ' + required);
 }
 for (const required of ['./styles.css', './app.js', './manifest.webmanifest', './icons/lova.svg']) {
@@ -24,5 +24,7 @@ assert(manifest.icons && manifest.icons.length > 0, 'PWA manifest must declare a
 assert(app.includes("const pricingDefaults={rate:130,proMonthly:13,proYearly:105,uniYearly:400}"));
 assert(app.includes('LWPOLYLINE'), 'DXF export must emit actual CAD polylines');
 assert(app.includes('text/csv'), 'CSV report export must be implemented');
+assert(app.includes('syncItemProperties'), 'Selected-item property editor must be wired to the canvas');
+assert(app.includes("$('applyItemProperties').onclick"), 'Selected-item property updates must be actionable');
 assert(css.includes('.projects-drawer'), 'Saved-project drawer must be styled');
-console.log('LOVA static checks passed: DOM references, workspace controls, pricing defaults, exports, PWA manifest and project UI.');
+console.log('LOVA static checks passed: DOM references, workspace controls, editable item properties, pricing defaults, exports, PWA manifest and project UI.');
