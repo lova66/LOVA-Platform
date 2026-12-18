@@ -4,6 +4,15 @@
   const $ = id => document.getElementById(id);
   let items = [], selected = -1, tool = 'select', zoom = 1, pointer = null, dragOffset = null;
   let mode = 'مساعد';
+  let showAxes=false,showGrid=true;
+  let undoStack=[],redoStack=[];
+  const historyLimit=60;
+  const cloneState=()=>JSON.parse(JSON.stringify({items,zoom}));
+  function recordHistory(){undoStack.push(cloneState());if(undoStack.length>historyLimit)undoStack.shift();redoStack=[];updateHistoryButtons();}
+  function applyHistory(state){items=state.items;zoom=state.zoom;selected=-1;draw();updateHistoryButtons();}
+  function updateHistoryButtons(){if($('undoAction'))$('undoAction').disabled=!undoStack.length;if($('redoAction'))$('redoAction').disabled=!redoStack.length;}
+  function undo(){if(!undoStack.length)return;redoStack.push(cloneState());applyHistory(undoStack.pop());}
+  function redo(){if(!redoStack.length)return;undoStack.push(cloneState());applyHistory(redoStack.pop());}
   const colors = ['#7b8956','#c98752','#8a9b9c','#b2a17d','#9b8caa'];
   const resize = () => {
     const rect = canvas.getBoundingClientRect();
@@ -17,6 +26,7 @@
   function draw(){
     const {w,h}=dims(); ctx.clearRect(0,0,w,h); ctx.save();
     ctx.translate(w/2,h/2); ctx.scale(zoom,zoom); ctx.translate(-w/2,-h/2);
+    if(showAxes){ctx.save();ctx.strokeStyle='#9da38b';ctx.lineWidth=1;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#687342';ctx.font='10px sans-serif';ctx.fillText('X',w-14,h/2-7);ctx.fillText('Y',w/2+8,12);ctx.restore();}
     items.forEach((it,i)=>{
       ctx.fillStyle = (it.color || colors[i%colors.length]) + '30';
       ctx.strokeStyle = i===selected ? '#d47b3d' : '#59663c';
@@ -39,11 +49,11 @@
   function hit(p){for(let i=items.length-1;i>=0;i--){const a=items[i];if(p.x>=a.x&&p.x<=a.x+a.w&&p.y>=a.y&&p.y<=a.y+a.h)return i;}return -1;}
   canvas.addEventListener('pointerdown',e=>{
     e.preventDefault();canvas.setPointerCapture(e.pointerId);const p=point(e);
-    if(tool==='room'){pointer={start:p,current:p};draw();return;}
+    if(tool==='room'){recordHistory();pointer={start:p,current:p};draw();return;}
     const idx=hit(p);
-    if(tool==='erase'){if(idx>=0)items.splice(idx,1);selected=-1;draw();return;}
+    if(tool==='erase'){if(idx>=0){recordHistory();items.splice(idx,1);}selected=-1;draw();return;}
     selected=idx;
-    if(idx>=0)dragOffset={x:p.x-items[idx].x,y:p.y-items[idx].y};
+    if(idx>=0){recordHistory();dragOffset={x:p.x-items[idx].x,y:p.y-items[idx].y};}
     draw();
   });
   canvas.addEventListener('pointermove',e=>{
@@ -70,21 +80,70 @@
     tool=btn.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===btn));
     $('canvasMessage').textContent=tool==='room'?'اسحب على الشبكة لرسم عنصر جديد.':tool==='erase'?'المس العنصر لحذفه.':'اختر عنصراً لتحريكه.';
   }));
-  $('deleteSelected').onclick=()=>{if(selected>=0){items.splice(selected,1);selected=-1;draw();}};
-  $('resetPlan').onclick=()=>{if(confirm('هل تريد مسح عناصر المخطط الحالية؟')){items=[];selected=-1;draw();}};
+  $('deleteSelected').onclick=()=>{if(selected>=0){recordHistory();items.splice(selected,1);selected=-1;draw();}};
+  $('undoAction').onclick=undo;$('redoAction').onclick=redo;
+  $('toggleAxes').onclick=()=>{showAxes=!showAxes;$('toggleAxes').classList.toggle('active',showAxes);draw();};
+  $('toggleGrid').onclick=()=>{showGrid=!showGrid;document.querySelector('.canvas-wrap').classList.toggle('grid-off',!showGrid);$('toggleGrid').classList.toggle('active',showGrid);};
+  $('resetPlan').onclick=()=>{if(confirm('هل تريد مسح عناصر المخطط الحالية؟')){recordHistory();items=[];selected=-1;draw();}};
   $('zoomIn').onclick=()=>{zoom=Math.min(2.2,zoom+.15);draw();};
   $('zoomOut').onclick=()=>{zoom=Math.max(.55,zoom-.15);draw();};
   $('fitView').onclick=()=>{zoom=1;draw();};
-  $('newProject').onclick=$('newProjectTop').onclick=()=>{if(items.length&&!confirm('بدء مشروع جديد؟ سيتم استبدال المخطط الحالي.'))return;items=[];selected=-1;$('projectName').value='مشروع جديد';$('projectPrompt').value='';$('saveStatus').textContent='مشروع جديد';draw();};
-  $('saveProject').onclick=()=>{
-    const data={name:$('projectName').value,items,zoom,savedAt:new Date().toISOString()};
-    try{localStorage.setItem('lova-project-v1',JSON.stringify(data));$('saveStatus').textContent='تم الحفظ على هذا الجهاز';}
-    catch(e){$('saveStatus').textContent='تعذر الحفظ في المتصفح';}
-  };
-  function loadSaved(){
-    try{const raw=localStorage.getItem('lova-project-v1');if(!raw)return;const d=JSON.parse(raw);if(Array.isArray(d.items)){items=d.items;$('projectName').value=d.name||'مشروعي الأول';zoom=d.zoom||1;}}
-    catch(e){/* Ignore invalid local browser data. */}
+  $('newProject').onclick=$('newProjectTop').onclick=()=>{if(items.length&&!confirm('بدء مشروع جديد؟ احفظ مشروعك الحالي أولاً إذا أردت الاحتفاظ به.'))return;items=[];selected=-1;zoom=1;undoStack=[];redoStack=[];$('projectName').value='مشروع جديد';$('projectPrompt').value='';$('saveStatus').textContent='مشروع جديد غير محفوظ';draw();updateHistoryButtons();};
+  const projectsKey='lova-projects-v1';
+  const makeId=()=>('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+  function readProjects(){try{const p=JSON.parse(localStorage.getItem(projectsKey)||'{}');return p&&typeof p==='object'?p:{};}catch(e){return {};}}
+  function currentProject(){return {name:$('projectName').value.trim()||'مشروع دون اسم',items:cloneState().items,zoom,savedAt:new Date().toISOString()};}
+  function saveProject(){
+    try{const all=readProjects(),id=window.lovaCurrentProjectId||makeId();all[id]=currentProject();localStorage.setItem(projectsKey,JSON.stringify(all));window.lovaCurrentProjectId=id;localStorage.setItem('lova-project-v1',JSON.stringify(all[id]));$('saveStatus').textContent='تم حفظ المشروع على هذا الجهاز';renderProjects();}
+    catch(e){$('saveStatus').textContent='تعذر الحفظ؛ قد تكون مساحة المتصفح ممتلئة.';}
   }
+  $('saveProject').onclick=saveProject;
+  function renderProjects(){
+    const list=$('projectsList');if(!list)return;const all=readProjects(),entries=Object.entries(all).sort((a,b)=>(b[1].savedAt||'').localeCompare(a[1].savedAt||''));
+    list.innerHTML='';
+    if(!entries.length){list.innerHTML='<div class="empty-projects">لا توجد مشاريع محفوظة بعد. احفظ مشروعك ليظهر هنا.</div>';return;}
+    entries.forEach(([id,p])=>{const row=document.createElement('div');row.className='project-row';const info=document.createElement('div');const title=document.createElement('strong');title.textContent=p.name||'مشروع دون اسم';const meta=document.createElement('small');meta.textContent=(Array.isArray(p.items)?p.items.length:0)+' عنصر · '+(p.savedAt?new Date(p.savedAt).toLocaleString('ar'): '');info.append(title,meta);const actions=document.createElement('div');actions.className='project-row-actions';const open=document.createElement('button');open.className='outline';open.textContent='فتح';open.onclick=()=>openProject(id);const del=document.createElement('button');del.className='outline';del.textContent='حذف';del.onclick=()=>{if(!confirm('حذف هذا المشروع المحفوظ نهائياً من هذا المتصفح؟'))return;const p=readProjects();delete p[id];localStorage.setItem(projectsKey,JSON.stringify(p));if(window.lovaCurrentProjectId===id)window.lovaCurrentProjectId=null;renderProjects();};actions.append(open,del);row.append(info,actions);list.appendChild(row);});
+  }
+  function openProject(id){
+    const p=readProjects()[id];if(!p||!Array.isArray(p.items))return;
+    items=p.items;zoom=Number(p.zoom)||1;selected=-1;window.lovaCurrentProjectId=id;$('projectName').value=p.name||'مشروع دون اسم';$('saveStatus').textContent='تم فتح المشروع المحفوظ';undoStack=[];redoStack=[];draw();updateHistoryButtons();$('projectsDrawer').hidden=true;
+  }
+  $('projectsToggle').onclick=()=>{const drawer=$('projectsDrawer');drawer.hidden=!drawer.hidden;if(!drawer.hidden)renderProjects();};
+  $('projectsClose').onclick=()=>$('projectsDrawer').hidden=true;
+  function loadSaved(){
+    try{const all=readProjects(),ids=Object.keys(all);if(ids.length){const latest=ids.sort((a,b)=>(all[b].savedAt||'').localeCompare(all[a].savedAt||''))[0];openProject(latest);return;}
+      const raw=localStorage.getItem('lova-project-v1');if(!raw)return;const d=JSON.parse(raw);if(Array.isArray(d.items)){items=d.items;$('projectName').value=d.name||'مشروعي الأول';zoom=d.zoom||1;}
+    }catch(e){/* Ignore invalid local browser data. */}
+  }
+  function downloadFile(name,content,type){
+    const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  }
+  const xmlEscape=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[ch]));
+  const fileBase=()=>($('projectName').value.trim()||'lova-project').replace(/[^\p{L}\p{N}_-]+/gu,'-').slice(0,60);
+  $('exportSVG').onclick=()=>{
+    const pad=20,minX=items.length?Math.min(...items.map(x=>x.x)):0,minY=items.length?Math.min(...items.map(x=>x.y)):0;
+    const maxX=items.length?Math.max(...items.map(x=>x.x+x.w)):300,maxY=items.length?Math.max(...items.map(x=>x.y+x.h)):200;
+    const width=Math.max(1,maxX-minX+pad*2),height=Math.max(1,maxY-minY+pad*2);
+    const shapes=items.map(it=>'<rect x="'+(it.x-minX+pad)+'" y="'+(it.y-minY+pad)+'" width="'+it.w+'" height="'+it.h+'" fill="'+xmlEscape(it.color||'#7b8956')+'" fill-opacity=".18" stroke="#59663c" stroke-width="2"/><text x="'+(it.x-minX+pad+it.w/2)+'" y="'+(it.y-minY+pad+it.h/2)+'" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="12">'+xmlEscape(it.name)+'</text>').join('');
+    downloadFile(fileBase()+'.svg','<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'">'+shapes+'</svg>','image/svg+xml;charset=utf-8');
+  };
+  $('exportDXF').onclick=()=>{
+    const out=['0','SECTION','2','ENTITIES'];
+    items.forEach(it=>{const x=it.x,y=-it.y,w=it.w,h=it.h;out.push('0','LWPOLYLINE','8','0','90','4','70','1','10',String(x),'20',String(y),'10',String(x+w),'20',String(y),'10',String(x+w),'20',String(y-h),'10',String(x),'20',String(y-h));});
+    out.push('0','ENDSEC','0','EOF');downloadFile(fileBase()+'.dxf',out.join('\n'),'application/dxf');
+  };
+  $('exportCSV').onclick=()=>{
+    const rows=[['name','x','y','width','height','area_px2','color'],...items.map(it=>[it.name,it.x,it.y,it.w,it.h,it.w*it.h,it.color||''])];
+    const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+    downloadFile(fileBase()+'-report.csv','\ufeff'+csv,'text/csv;charset=utf-8');
+  };
+  $('exportJSON').onclick=()=>downloadFile(fileBase()+'.json',JSON.stringify(currentProject(),null,2),'application/json;charset=utf-8');
+  $('importJSON').onchange=async e=>{
+    const file=e.target.files?.[0];if(!file)return;
+    try{const data=JSON.parse(await file.text());if(!data||!Array.isArray(data.items)||!data.items.every(it=>['x','y','w','h'].every(k=>Number.isFinite(Number(it[k])))&&typeof it.name==='string'))throw new Error('invalid');
+      recordHistory();items=data.items.map(it=>({x:Number(it.x),y:Number(it.y),w:Number(it.w),h:Number(it.h),name:it.name,color:typeof it.color==='string'?it.color:colors[0]}));zoom=Math.min(2.2,Math.max(.55,Number(data.zoom)||1));$('projectName').value=String(data.name||file.name.replace(/\.json$/i,''));window.lovaCurrentProjectId=null;draw();$('saveStatus').textContent='تم استيراد المشروع؛ احفظه لإضافته إلى مشاريعي.';
+    }catch(err){$('saveStatus').textContent='ملف المشروع غير صالح أو غير مدعوم.';}finally{e.target.value='';}
+  };
   function countArabic(text, word){
     const re=new RegExp('(?:'+word.join('|')+')\\s*(\\d{1,2}|واحدة|واحد|اثنتين|اثنان|ثلاث|ثلاثة|اربع|أربع|خمسة|خمس|ست|ستة|سبع|سبعة|ثمان|ثمانية)','i');
     const m=text.match(re);if(!m)return null;
@@ -116,7 +175,7 @@
     const planSteps=['قراءة الوصف واستخراج العناصر','تحديد توزيع المساحات','إنشاء عناصر المخطط','إكمال المخطط وإتاحته للتعديل'];
     planSteps.forEach(s=>{const li=document.createElement('li');li.textContent=s;steps.appendChild(li);});
     const lis=[...steps.children];$('generatePlan').disabled=true;
-    $('canvasMessage').textContent='يتم تكوين العناصر من الوصف الأولي.';
+    recordHistory();$('canvasMessage').textContent='يتم تكوين العناصر من الوصف الأولي.';
     const {w,h}=dims();const cols=Math.min(4,Math.ceil(Math.sqrt(names.length))), cellW=Math.min(150,(w-90)/cols), cellH=90;
     for(let i=0;i<names.length;i++){
       const col=i%cols,row=Math.floor(i/cols);
@@ -166,5 +225,5 @@
   };
   $('resetPricing').onclick=()=>{pricing={...pricingDefaults};localStorage.removeItem('lova-pricing-v1');loadPricing();$('pricingStatus').textContent='تمت استعادة القيم الأصلية.';};
 
-  loadSaved();loadPricing();resize();window.addEventListener('resize',resize);
+  loadSaved();renderProjects();loadPricing();resize();window.addEventListener('resize',resize);updateHistoryButtons();
 })();
