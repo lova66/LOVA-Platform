@@ -88,11 +88,11 @@
   $('zoomIn').onclick=()=>{zoom=Math.min(2.2,zoom+.15);draw();};
   $('zoomOut').onclick=()=>{zoom=Math.max(.55,zoom-.15);draw();};
   $('fitView').onclick=()=>{zoom=1;draw();};
-  $('newProject').onclick=$('newProjectTop').onclick=()=>{if(items.length&&!confirm('بدء مشروع جديد؟ احفظ مشروعك الحالي أولاً إذا أردت الاحتفاظ به.'))return;items=[];selected=-1;zoom=1;undoStack=[];redoStack=[];window.lovaCurrentProjectId=null;$('projectName').value='مشروع جديد';$('projectPrompt').value='';$('saveStatus').textContent='مشروع جديد غير محفوظ';draw();updateHistoryButtons();};
+  $('newProject').onclick=$('newProjectTop').onclick=()=>{if(items.length&&!confirm('بدء مشروع جديد؟ احفظ مشروعك الحالي أولاً إذا أردت الاحتفاظ به.'))return;items=[];selected=-1;zoom=1;undoStack=[];redoStack=[];window.lovaCurrentProjectId=null;$('projectName').value='مشروع جديد';$('specialtyName').value='';$('programName').value='';$('projectPrompt').value='';$('saveStatus').textContent='مشروع جديد غير محفوظ';draw();updateHistoryButtons();};
   const projectsKey='lova-projects-v1';
   const makeId=()=>('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
   function readProjects(){try{const p=JSON.parse(localStorage.getItem(projectsKey)||'{}');return p&&typeof p==='object'?p:{};}catch(e){return {};}}
-  function currentProject(){return {name:$('projectName').value.trim()||'مشروع دون اسم',items:cloneState().items,zoom,savedAt:new Date().toISOString()};}
+  function currentProject(){return {name:$('projectName').value.trim()||'مشروع دون اسم',specialty:$('specialtyName').value.trim(),program:$('programName').value.trim(),items:cloneState().items,zoom,savedAt:new Date().toISOString()};}
   function saveProject(){
     try{const all=readProjects(),id=window.lovaCurrentProjectId||makeId();all[id]=currentProject();localStorage.setItem(projectsKey,JSON.stringify(all));window.lovaCurrentProjectId=id;localStorage.setItem('lova-project-v1',JSON.stringify(all[id]));$('saveStatus').textContent='تم حفظ المشروع على هذا الجهاز';renderProjects();}
     catch(e){$('saveStatus').textContent='تعذر الحفظ؛ قد تكون مساحة المتصفح ممتلئة.';}
@@ -102,17 +102,17 @@
     const list=$('projectsList');if(!list)return;const all=readProjects(),entries=Object.entries(all).sort((a,b)=>(b[1].savedAt||'').localeCompare(a[1].savedAt||''));
     list.innerHTML='';
     if(!entries.length){list.innerHTML='<div class="empty-projects">لا توجد مشاريع محفوظة بعد. احفظ مشروعك ليظهر هنا.</div>';return;}
-    entries.forEach(([id,p])=>{const row=document.createElement('div');row.className='project-row';const info=document.createElement('div');const title=document.createElement('strong');title.textContent=p.name||'مشروع دون اسم';const meta=document.createElement('small');meta.textContent=(Array.isArray(p.items)?p.items.length:0)+' عنصر · '+(p.savedAt?new Date(p.savedAt).toLocaleString('ar'): '');info.append(title,meta);const actions=document.createElement('div');actions.className='project-row-actions';const open=document.createElement('button');open.className='outline';open.textContent='فتح';open.onclick=()=>openProject(id);const del=document.createElement('button');del.className='outline';del.textContent='حذف';del.onclick=()=>{if(!confirm('حذف هذا المشروع المحفوظ نهائياً من هذا المتصفح؟'))return;const p=readProjects();delete p[id];localStorage.setItem(projectsKey,JSON.stringify(p));if(window.lovaCurrentProjectId===id)window.lovaCurrentProjectId=null;renderProjects();};actions.append(open,del);row.append(info,actions);list.appendChild(row);});
+    entries.forEach(([id,p])=>{const row=document.createElement('div');row.className='project-row';const info=document.createElement('div');const title=document.createElement('strong');title.textContent=p.name||'مشروع دون اسم';const meta=document.createElement('small');meta.textContent=[p.specialty,p.program,(Array.isArray(p.items)?p.items.length:0)+' عنصر',p.savedAt?new Date(p.savedAt).toLocaleString('ar'):''].filter(Boolean).join(' · ');info.append(title,meta);const actions=document.createElement('div');actions.className='project-row-actions';const open=document.createElement('button');open.className='outline';open.textContent='فتح';open.onclick=()=>openProject(id);const del=document.createElement('button');del.className='outline';del.textContent='حذف';del.onclick=()=>{if(!confirm('حذف هذا المشروع المحفوظ نهائياً من هذا المتصفح؟'))return;const p=readProjects();delete p[id];localStorage.setItem(projectsKey,JSON.stringify(p));if(window.lovaCurrentProjectId===id)window.lovaCurrentProjectId=null;renderProjects();};actions.append(open,del);row.append(info,actions);list.appendChild(row);});
   }
   function openProject(id){
     const p=readProjects()[id];if(!p||!Array.isArray(p.items))return;
-    items=p.items;zoom=Number(p.zoom)||1;selected=-1;window.lovaCurrentProjectId=id;$('projectName').value=p.name||'مشروع دون اسم';$('saveStatus').textContent='تم فتح المشروع المحفوظ';undoStack=[];redoStack=[];draw();updateHistoryButtons();$('projectsDrawer').hidden=true;
+    items=p.items;zoom=Number(p.zoom)||1;selected=-1;window.lovaCurrentProjectId=id;$('projectName').value=p.name||'مشروع دون اسم';$('specialtyName').value=p.specialty||'';$('programName').value=p.program||'';$('saveStatus').textContent='تم فتح المشروع المحفوظ';undoStack=[];redoStack=[];draw();updateHistoryButtons();$('projectsDrawer').hidden=true;
   }
   $('projectsToggle').onclick=()=>{const drawer=$('projectsDrawer');drawer.hidden=!drawer.hidden;if(!drawer.hidden)renderProjects();};
   $('projectsClose').onclick=()=>$('projectsDrawer').hidden=true;
   function loadSaved(){
     try{const all=readProjects(),ids=Object.keys(all);if(ids.length){const latest=ids.sort((a,b)=>(all[b].savedAt||'').localeCompare(all[a].savedAt||''))[0];openProject(latest);return;}
-      const raw=localStorage.getItem('lova-project-v1');if(!raw)return;const d=JSON.parse(raw);if(Array.isArray(d.items)){items=d.items;$('projectName').value=d.name||'مشروعي الأول';zoom=d.zoom||1;}
+      const raw=localStorage.getItem('lova-project-v1');if(!raw)return;const d=JSON.parse(raw);if(Array.isArray(d.items)){items=d.items;$('projectName').value=d.name||'مشروعي الأول';$('specialtyName').value=d.specialty||'';$('programName').value=d.program||'';zoom=d.zoom||1;}
     }catch(e){/* Ignore invalid local browser data. */}
   }
   function downloadFile(name,content,type){
@@ -141,7 +141,7 @@
   $('importJSON').onchange=async e=>{
     const file=e.target.files?.[0];if(!file)return;
     try{const data=JSON.parse(await file.text());if(!data||!Array.isArray(data.items)||!data.items.every(it=>['x','y','w','h'].every(k=>Number.isFinite(Number(it[k])))&&typeof it.name==='string'))throw new Error('invalid');
-      recordHistory();items=data.items.map(it=>({x:Number(it.x),y:Number(it.y),w:Number(it.w),h:Number(it.h),name:it.name,color:typeof it.color==='string'?it.color:colors[0]}));zoom=Math.min(2.2,Math.max(.55,Number(data.zoom)||1));$('projectName').value=String(data.name||file.name.replace(/\.json$/i,''));window.lovaCurrentProjectId=null;draw();$('saveStatus').textContent='تم استيراد المشروع؛ احفظه لإضافته إلى مشاريعي.';
+      recordHistory();items=data.items.map(it=>({x:Number(it.x),y:Number(it.y),w:Number(it.w),h:Number(it.h),name:it.name,color:typeof it.color==='string'?it.color:colors[0]}));$('specialtyName').value=String(data.specialty||'');$('programName').value=String(data.program||'');zoom=Math.min(2.2,Math.max(.55,Number(data.zoom)||1));$('projectName').value=String(data.name||file.name.replace(/\.json$/i,''));window.lovaCurrentProjectId=null;draw();$('saveStatus').textContent='تم استيراد المشروع؛ احفظه لإضافته إلى مشاريعي.';
     }catch(err){$('saveStatus').textContent='ملف المشروع غير صالح أو غير مدعوم.';}finally{e.target.value='';}
   };
   function countArabic(text, word){
