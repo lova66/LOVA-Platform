@@ -150,6 +150,8 @@
     return Number(normalized)||numberWords[raw]||null;
   }
   function countFor(text,terms){
+    if(terms.some(t=>t.includes('حمام'))&&/حمامين|حمامتين/.test(text))return 2;
+    if(terms.some(t=>t.includes('غرف'))&&/غرفتين|غرفتي نوم/.test(text))return 2;
     const token='(\\d{1,2}|[٠-٩]{1,2}|واحدة|واحد|اثنتين|اثنان|اثنين|ثلاث|ثلاثة|ثلاثه|أربع|اربع|أربعة|أربعه|خمس|خمسة|ست|ستة|سبع|سبعة|ثمان|ثمانية)';
     const alternatives=terms.join('|');
     const before=new RegExp(token+'\\s*(?:'+alternatives+')','i').exec(text);
