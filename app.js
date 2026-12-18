@@ -178,7 +178,7 @@
     return rooms.slice(0,20);
   }
   function parseDimensions(text){
-    const m=/([0-9٠-٩]{1,3}(?:[.,][0-9٠-٩]+)?)\\s*[×xX*]\\s*([0-9٠-٩]{1,3}(?:[.,][0-9٠-٩]+)?)/.exec(text);
+    const m=/([0-9٠-٩]{1,3}(?:[.,][0-9٠-٩]+)?)\s*[×xX*]\s*([0-9٠-٩]{1,3}(?:[.,][0-9٠-٩]+)?)/.exec(text);
     if(!m)return null;
     const a=Number(m[1].replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(',','.'));
     const b=Number(m[2].replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(',','.'));
