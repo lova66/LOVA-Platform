@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#687342">
+  <title>LOVA | University Projects</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="LOVA"><span class="brand-mark">ل</span><span><b>LOVA</b><small>University Projects</small></span></a>
+    <nav><a href="#home">الرئيسية</a><a href="#workspace">مساحة العمل</a><a href="#about">عن لوفا</a></nav>
+    <button class="outline" id="newProjectTop">مشروع جديد</button>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <span class="eyebrow">LOVA PROJECT ENGINE</span>
+        <h1>فكرتك تتحول إلى <em>مشروع واضح.</em></h1>
+        <p>مساحة عمل للمشاريع الجامعية تجمع مساعد LOVA والإنشاء اليدوي في تجربة عربية واحدة.</p>
+        <a class="primary" href="#workspace">ادخل مساحة العمل <span>←</span></a>
+      </div>
+      <div class="hero-art" aria-label="مشهد معماري تجريدي">
+        <div class="scene-sun"></div><div class="scene-building b1"></div><div class="scene-building b2"></div><div class="scene-ground"></div>
+        <span class="scene-label">DESIGN · PLAN · CREATE</span>
+      </div>
+    </section>
+
+    <section class="cinema" aria-label="المشهد السينمائي">
+      <div class="cinema-content"><span class="eyebrow">LOVA EXPERIENCE</span><h2>المشهد السينمائي</h2><p>مساحة المشهد المخصص للعرض البصري وفق ملف المشروع المرجعي.</p><span class="cinema-note">مكان عرض المشهد السينمائي</span></div>
+    </section>
+
+    <section class="workspace-section" id="workspace">
+      <div class="section-heading"><div><span class="eyebrow">WORKSPACE</span><h2>مساحة العمل</h2></div><button class="primary small" id="newProject">+ مشروع جديد</button></div>
+      <div class="project-bar"><label for="projectName">اسم المشروع</label><input id="projectName" value="مشروعي الأول" maxlength="70"><button class="outline" id="saveProject">حفظ المشروع</button><span id="saveStatus" role="status">الحفظ محلياً في هذا المتصفح</span></div>
+
+      <div class="work-grid">
+        <aside class="side-panel">
+          <div class="tab-switch"><button class="tab active" data-tab="assistant">مساعد LOVA</button><button class="tab" data-tab="manual">الإنشاء اليدوي</button></div>
+          <div class="tab-panel active" id="assistantPanel">
+            <h3>صف مشروعك</h3>
+            <p class="muted">اكتب وصفاً أولياً للمخطط. يمكنك ذكر عدد الغرف والمساحة والأجزاء المطلوبة.</p>
+            <textarea id="projectPrompt" rows="6" placeholder="مثال: منزل بمساحة 180 متر مربع، يتكون من ثلاث غرف نوم وصالة ومطبخ وحمامين..."></textarea>
+            <button class="primary full" id="generatePlan">إنشاء مخطط من الوصف</button>
+            <div class="generation" id="generation" hidden><div class="generation-head"><b id="generationTitle">جارٍ إعداد المخطط</b><span id="generationPercent">0%</span></div><div class="progress"><span id="progressBar"></span></div><ol id="generationSteps"></ol></div>
+            <p class="hint">ملاحظة: مولّد الوصف في هذه النسخة أولي ويعتمد على كلمات ومساحات بسيطة؛ لا يمثل بعد نموذج ذكاء اصطناعي متصلاً.</p>
+          </div>
+          <div class="tab-panel" id="manualPanel" hidden>
+            <h3>أدوات الرسم اليدوي</h3>
+            <p class="muted">اختر أداة ثم ارسم مباشرة على مساحة المخطط باللمس أو الفأرة.</p>
+            <div class="tool-buttons"><button class="tool active" data-tool="select">تحديد وتحريك</button><button class="tool" data-tool="room">رسم غرفة</button><button class="tool" data-tool="erase">حذف عنصر</button></div>
+            <label class="field-label" for="roomLabel">اسم العنصر الجديد</label><input id="roomLabel" value="غرفة">
+            <button class="outline full" id="deleteSelected">حذف العنصر المحدد</button>
+            <p class="hint">اسحب على الشبكة لرسم مستطيل. اختر العنصر واسحبه لتحريكه.</p>
+          </div>
+          <div class="panel-divider"></div>
+          <h3>بيانات المخطط</h3>
+          <div class="stats"><div><small>العناصر</small><b id="elementCount">0</b></div><div><small>وضع العمل</small><b id="modeLabel">مساعد</b></div></div>
+          <button class="outline full" id="resetPlan">إعادة ضبط المخطط</button>
+        </aside>
+
+        <section class="drawing-area">
+          <div class="drawing-toolbar"><span>مخطط 2D CAD</span><div><button id="zoomOut" aria-label="تصغير">−</button><button id="zoomIn" aria-label="تكبير">+</button><button id="fitView">ملاءمة</button></div></div>
+          <div class="canvas-wrap"><canvas id="planCanvas" aria-label="مساحة رسم المخطط"></canvas></div>
+          <div class="drawing-footer"><span id="canvasMessage">اختر أداة الرسم أو ابدأ بوصف مشروعك.</span><span>GRID · 2D</span></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="about" id="about"><span class="eyebrow">ABOUT LOVA</span><h2>من الفكرة إلى مساحة عمل قابلة للتعديل</h2><p>تتيح مساحة العمل إنشاء المخطط من وصف المشروع أو رسمه يدوياً، ثم متابعة العناصر وتعديلها داخل لوحة واحدة.</p></section>
+  </main>
+  <footer><span class="brand-mini">LOVA</span><span>LOVA University Projects</span></footer>
+  <script src="app.js"></script>
+</body>
+</html>
