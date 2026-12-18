@@ -27,4 +27,7 @@ assert(app.includes('text/csv'), 'CSV report export must be implemented');
 assert(app.includes('syncItemProperties'), 'Selected-item property editor must be wired to the canvas');
 assert(app.includes("$('applyItemProperties').onclick"), 'Selected-item property updates must be actionable');
 assert(css.includes('.projects-drawer'), 'Saved-project drawer must be styled');
+assert(app.includes('function applyAssistantEdit(text)'), 'Arabic assistant edit handler must exist');
+assert(app.includes('const count=Math.max(1,Math.min(8,countFor(text,keys)))'), 'Assistant must support bounded multi-item additions');
+assert(app.includes('if(edit.handled)'), 'Assistant edit requests must not fall through to project regeneration');
 console.log('LOVA static checks passed: DOM references, workspace controls, editable item properties, pricing defaults, exports, PWA manifest and project UI.');
