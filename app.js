@@ -212,36 +212,88 @@
     return a>0&&b>0&&a<=500&&b<=500?{width:a,height:b}:null;
   }
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-  $('generatePlan').onclick=async()=>{
-    const text=$('projectPrompt').value.trim();
-    if(!text){$('canvasMessage').textContent='اكتب وصف المشروع أولاً.';$('projectPrompt').focus();return;}
-    const names=deriveRooms(text), box=$('generation'), steps=$('generationSteps');
-    box.hidden=false;steps.innerHTML='';items=[];selected=-1;draw();
-    const planSteps=['قراءة الوصف واستخراج العناصر','تحديد توزيع المساحات','إنشاء عناصر المخطط','إكمال المخطط وإتاحته للتعديل'];
+  function findTargetForEdit(text){
+    const words=[['فناء',['فناء','حديقة']],['مطبخ',['مطبخ']],['صالة',['صالة','مجلس','صالون']],['حمام',['حمام']],['غرفة نوم',['غرفة نوم','غرف نوم']],['مكتبة',['مكتبة']],['مختبر',['مختبر','معمل']],['فصل',['فصل','صف']]];
+    for(const [name,keys] of words){if(keys.some(k=>text.includes(k))){const idx=items.findIndex(it=>(it.name||'').includes(name)||keys.some(k=>(it.name||'').includes(k)));if(idx>=0)return idx;}}
+    return -1;
+  }
+  function applyAssistantEdit(text){
+    const lower=text.toLowerCase(), add=/أضف|اضف|إضافة|اضافة|أنشئ|انشئ|ضيف/.test(lower);
+    const remove=/احذف|حذف|أزل|ازل|إزالة|ازالة/.test(lower);
+    const enlarge=/كبر|كبّر|وسّع|وسع|اجعل.*أكبر|اجعل.*اكبر/.test(lower);
+    const shrink=/صغر|صغّر|قلل|قلّل/.test(lower);
+    if(!add&&!remove&&!enlarge&&!shrink)return false;
+    const target=findTargetForEdit(text);
+    if((enlarge||shrink)&&target>=0){
+      const it=items[target],factor=enlarge?1.2:.8;
+      recordHistory();
+      const nw=Math.max(24,it.w*factor),nh=Math.max(24,it.h*factor);
+      it.x-=(nw-it.w)/2;it.y-=(nh-it.h)/2;it.w=nw;it.h=nh;
+      $('canvasMessage').textContent='تم تعديل أبعاد «'+it.name+'» وفق أمر التعديل المحلي. راجع القياسات قبل اعتماد التصميم.';
+      draw();return true;
+    }
+    if(remove&&target>=0){
+      recordHistory();const name=items[target].name;items.splice(target,1);selected=-1;
+      $('canvasMessage').textContent='تم حذف «'+name+'» من المخطط.';draw();return true;
+    }
+    if(add){
+      const candidates=['غرفة نوم','غرفة','مطبخ','حمام','صالة','فناء','مكتبة','مختبر','فصل'];
+      const name=candidates.find(k=>text.includes(k));
+      if(!name)return false;
+      const boundary=items.find(it=>it.kind==='boundary');
+      const base=items.filter(it=>it.kind!=='boundary').length;
+      const w=boundary?Math.max(45,boundary.w/4):110,h=boundary?Math.max(40,boundary.h/4):80;
+      const x=boundary?boundary.x+12+(base%3)*(w+8):35+(base%3)*(w+8);
+      const y=boundary?boundary.y+12+Math.floor(base/3)*(h+8):35+Math.floor(base/3)*(h+8);
+      recordHistory();items.push({x,y,w,h,name:name+' '+(base+1),color:colors[base%colors.length]});
+      $('canvasMessage').textContent='تمت إضافة «'+name+'» إلى المخطط. اضبط موقعه وأبعاده يدوياً عند الحاجة.';
+      draw();return true;
+    }
+    return false;
+  }
+  async function generatePlanFromPrompt(text){
+    const box=$('generation'),steps=$('generationSteps');
+    box.hidden=false;steps.innerHTML='';
+    const planSteps=['قراءة الوصف واستخراج العناصر','تحديد أبعاد مساحة المشروع','توزيع العناصر على مساحة العمل','رسم العناصر وإتاحة تعديلها'];
     planSteps.forEach(s=>{const li=document.createElement('li');li.textContent=s;steps.appendChild(li);});
     const lis=[...steps.children];$('generatePlan').disabled=true;
-    recordHistory();$('canvasMessage').textContent='يتم تكوين العناصر من الوصف الأولي.';
-    const {w,h}=dims(),site=parseDimensions(text);
+    $('generationTitle').textContent='مساعد LOVA: إنشاء المخطط الأولي';
+    $('generationPercent').textContent='0%';$('progressBar').style.width='0%';
+    recordHistory();items=[];selected=-1;draw();
+    const names=deriveRooms(text),{w,h}=dims(),site=parseDimensions(text);
+    lis[0].classList.add('done');$('generationPercent').textContent='15%';$('progressBar').style.width='15%';
+    await wait(180);
     const roomCount=names.length,cols=Math.min(4,Math.ceil(Math.sqrt(roomCount))),rows=Math.ceil(roomCount/cols);
-    const scale=site?Math.min(15,(w-100)/site.width,(h-100)/site.height):1;
+    const scale=site?Math.max(.5,Math.min(15,(w-100)/site.width,(h-100)/site.height)):1;
     const planW=site?site.width*scale:Math.min(w-80,cols*145),planH=site?site.height*scale:Math.min(h-80,rows*100);
-    const startX=(w-planW)/2,startY=(h-planH)/2;
-    const gap=8,cellW=Math.max(48,(planW-gap*(cols+1))/cols),cellH=Math.max(42,(planH-gap*(rows+1))/rows);
+    const startX=(w-planW)/2,startY=(h-planH)/2,gap=8;
+    const cellW=Math.max(48,(planW-gap*(cols+1))/cols),cellH=Math.max(42,(planH-gap*(rows+1))/rows);
+    lis[1].classList.add('done');$('generationPercent').textContent='30%';$('progressBar').style.width='30%';
+    await wait(180);
     if(site)items.push({x:startX,y:startY,w:planW,h:planH,name:'حدود المشروع · '+site.width+' × '+site.height+' م',color:'#687342',kind:'boundary'});
     for(let i=0;i<roomCount;i++){
       const col=i%cols,row=Math.floor(i/cols);
       items.push({x:startX+gap+col*(cellW+gap),y:startY+gap+row*(cellH+gap),w:cellW,h:cellH,name:names[i],color:colors[i%colors.length]});
-      if(i===0)lis[0].classList.add('done');
-      if(i===Math.max(1,Math.floor(names.length/3)))lis[1].classList.add('done');
-      if(i===Math.max(2,Math.floor(names.length*2/3)))lis[2].classList.add('done');
-      $('generationPercent').textContent=Math.round((i+1)/names.length*100)+'%';
-      $('progressBar').style.width=((i+1)/names.length*100)+'%';draw();
-      await wait(100);
+      $('generationPercent').textContent=Math.round(30+(i+1)/roomCount*65)+'%';
+      $('progressBar').style.width=$('generationPercent').textContent;draw();
+      await wait(90);
     }
-    lis[3].classList.add('done');$('generationTitle').textContent='اكتمل إنشاء المخطط الأولي';
-    $('canvasMessage').textContent='يمكنك الانتقال إلى الإنشاء اليدوي لتعديل العناصر.';
+    lis[2].classList.add('done');lis[3].classList.add('done');
+    $('generationPercent').textContent='100%';$('progressBar').style.width='100%';
+    $('generationTitle').textContent='اكتمل إنشاء المخطط الأولي';
+    $('canvasMessage').textContent='أنشأ المساعد '+roomCount+' عنصراً من الوصف'+(site?' مع حدود '+site.width+' × '+site.height+' م':'')+'. هذه نتيجة تخطيط محلي أولي وليست مخططاً هندسياً معتمداً.';
     $('generatePlan').disabled=false;
     document.querySelector('[data-tab="manual"]').click();
+  }
+  $('generatePlan').onclick=async()=>{
+    const prompt=$('projectPrompt').value.trim();
+    if(!prompt){$('canvasMessage').textContent='اكتب وصف المشروع أو طلب التعديل أولاً.';$('projectPrompt').focus();return;}
+    if(items.length&&applyAssistantEdit(prompt)){
+      $('generation').hidden=true;
+      $('canvasMessage').textContent+=' (منفذ بقواعد محلية؛ لا يوجد نموذج لغوي متصل حالياً).';
+      document.querySelector('[data-tab="manual"]').click();return;
+    }
+    await generatePlanFromPrompt(prompt);
   };
 
   const pricingDefaults={rate:130,proMonthly:13,proYearly:105,uniYearly:400};
