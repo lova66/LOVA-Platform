@@ -1,23 +1,33 @@
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
+const vm = require('node:vm');
 
 const html = fs.readFileSync('index.html', 'utf8');
 const app = fs.readFileSync('app.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
 const css = fs.readFileSync('styles.css', 'utf8');
+const catalogSource = fs.readFileSync('specialties.js', 'utf8');
+const catalogSandbox = { window: {} };
+vm.runInNewContext(catalogSource, catalogSandbox);
+const catalog = catalogSandbox.window.LOVA_CATALOG;
 
 const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
 const references = [...app.matchAll(/\$\('([^']+)'\)/g)].map(match => match[1]);
 const missing = [...new Set(references.filter(id => !ids.has(id)))];
 assert.deepEqual(missing, [], 'Every app.js element reference must exist in index.html');
 
-for (const required of ['planCanvas', 'projectsDrawer', 'exportSVG', 'exportDXF', 'exportCSV', 'exportJSON', 'importJSON', 'specialtyName', 'programName', 'itemX', 'itemY', 'itemW', 'itemH', 'itemName', 'applyItemProperties']) {
+for (const required of ['planCanvas', 'projectsDrawer', 'exportSVG', 'exportDXF', 'exportCSV', 'exportJSON', 'importJSON', 'specialtyName', 'programName', 'itemX', 'itemY', 'itemW', 'itemH', 'itemName', 'applyItemProperties', 'entryCinema', 'skipIntro', 'specialtyWorkbench', 'workbenchTitle', 'workbenchDescription', 'workbenchTools']) {
   assert(ids.has(required), 'Missing required interface element: ' + required);
 }
 for (const required of ['./styles.css', './app.js', './manifest.webmanifest', './icons/lova.svg']) {
   assert(sw.includes(required), 'Service worker asset missing: ' + required);
 }
+assert(html.includes('<script src="specialties.js"></script>'), 'Specialty catalog must load before app.js');
+assert.equal(catalog.length, 24, 'LOVA must declare 24 specialties');
+assert.equal(catalog.reduce((sum, item) => sum + item.programs.length, 0), 60, 'LOVA must declare 60 work modes');
+assert.equal(new Set(catalog.map(item => item.id)).size, 24, 'Specialty IDs must be unique');
+assert(catalog.every(item => item.tools.length > 0), 'Every specialty must expose its workbench tool list');
 assert.equal(manifest.name, 'LOVA | University Projects');
 assert.equal(manifest.dir, 'rtl');
 assert(manifest.icons && manifest.icons.length > 0, 'PWA manifest must declare an icon');
@@ -27,7 +37,12 @@ assert(app.includes('text/csv'), 'CSV report export must be implemented');
 assert(app.includes('syncItemProperties'), 'Selected-item property editor must be wired to the canvas');
 assert(app.includes("$('applyItemProperties').onclick"), 'Selected-item property updates must be actionable');
 assert(css.includes('.projects-drawer'), 'Saved-project drawer must be styled');
+assert(css.includes('.entry-cinema'), 'Cinematic entry scene must be styled');
+assert(css.includes('.specialty-workbench'), 'Specialty workbench must be styled');
+assert(app.includes('function initCatalog()'), 'Specialty catalog must be wired into the workspace');
+assert(app.includes('function initEntryCinema()'), 'Cinematic entry must be wired to app startup');
+assert(sw.includes('./specialties.js'), 'Service worker must cache the specialty catalog');
 assert(app.includes('function applyAssistantEdit(text)'), 'Arabic assistant edit handler must exist');
 assert(app.includes('const count=Math.max(1,Math.min(8,countFor(text,keys)))'), 'Assistant must support bounded multi-item additions');
 assert(app.includes('if(edit.handled)'), 'Assistant edit requests must not fall through to project regeneration');
-console.log('LOVA static checks passed: DOM references, workspace controls, editable item properties, pricing defaults, exports, PWA manifest and project UI.');
+console.log('LOVA static checks passed: DOM references, workspace controls, editable item properties, 24 specialties, 60 work modes, cinematic entry, pricing defaults, exports and PWA assets.');
