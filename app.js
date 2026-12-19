@@ -188,7 +188,7 @@
   $('zoomIn').onclick=()=>{zoom=Math.min(2.2,zoom+.15);draw();};
   $('zoomOut').onclick=()=>{zoom=Math.max(.55,zoom-.15);draw();};
   $('fitView').onclick=()=>{zoom=1;draw();};
-  $('newProject').onclick=$('newProjectTop').onclick=()=>{if(items.length&&!confirm('بدء مشروع جديد؟ احفظ مشروعك الحالي أولاً إذا أردت الاحتفاظ به.'))return;items=[];selected=-1;zoom=1;undoStack=[];redoStack=[];window.lovaCurrentProjectId=null;$('projectName').value='مشروع جديد';$('specialtyName').value='';$('programName').value='';$('projectPrompt').value='';$('saveStatus').textContent='مشروع جديد غير محفوظ';draw();updateHistoryButtons();};
+  $('newProject').onclick=$('newProjectTop').onclick=()=>{if(items.length&&!confirm('بدء مشروع جديد؟ احفظ مشروعك الحالي أولاً إذا أردت الاحتفاظ به.'))return;items=[];selected=-1;zoom=1;undoStack=[];redoStack=[];window.lovaCurrentProjectId=null;$('projectName').value='مشروع جديد';setSpecialtyAndProgram('','');$('projectPrompt').value='';$('saveStatus').textContent='مشروع جديد غير محفوظ';draw();updateHistoryButtons();};
   const projectsKey='lova-projects-v1';
   const makeId=()=>('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
   function readProjects(){try{const p=JSON.parse(localStorage.getItem(projectsKey)||'{}');return p&&typeof p==='object'?p:{};}catch(e){return {};}}
