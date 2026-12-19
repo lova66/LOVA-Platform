@@ -2,6 +2,80 @@
   const canvas = document.getElementById('planCanvas');
   const ctx = canvas.getContext('2d');
   const $ = id => document.getElementById(id);
+  const catalog = Array.isArray(window.LOVA_CATALOG) ? window.LOVA_CATALOG : [];
+  function renderWorkbench(specialtyName, programName) {
+    const specialty = catalog.find(item => item.name === specialtyName);
+    const title = $('workbenchTitle'), description = $('workbenchDescription'), tools = $('workbenchTools');
+    if (!title || !description || !tools) return;
+    tools.replaceChildren();
+    if (!specialty) {
+      title.textContent = 'اختر تخصصاً لفتح مساحة العمل المناسبة';
+      description.textContent = 'تُعرض هنا مسارات العمل والأدوات المرتبطة بالتخصص المختار.';
+      return;
+    }
+    title.textContent = specialty.name + (programName ? ' · ' + programName : '');
+    description.textContent = 'مسارات العمل الداخلية لهذا التخصص. الأدوات المعروضة هي وظائف LOVA المدمجة، وليست روابط لبرامج خارجية.';
+    specialty.tools.forEach(name => {
+      const chip = document.createElement('span');
+      chip.textContent = name;
+      tools.appendChild(chip);
+    });
+  }
+  function fillPrograms(selectedProgram) {
+    const specialty = catalog.find(item => item.name === $('specialtyName').value);
+    const select = $('programName');
+    select.replaceChildren();
+    const first = document.createElement('option');
+    first.value = '';
+    first.textContent = specialty ? 'اختر مسار العمل' : 'اختر التخصص أولاً';
+    select.appendChild(first);
+    if (!specialty) { select.disabled = true; renderWorkbench('', ''); return; }
+    specialty.programs.forEach(name => {
+      const option = document.createElement('option');
+      option.value = name;
+      option.textContent = name;
+      select.appendChild(option);
+    });
+    select.disabled = false;
+    if (selectedProgram && !specialty.programs.includes(selectedProgram)) {
+      const option = document.createElement('option');
+      option.value = selectedProgram;
+      option.textContent = selectedProgram + ' · محفوظ سابقاً';
+      select.appendChild(option);
+    }
+    select.value = selectedProgram && [...select.options].some(o => o.value === selectedProgram) ? selectedProgram : specialty.programs[0];
+    renderWorkbench(specialty.name, select.value);
+  }
+  function setSpecialtyAndProgram(specialtyName, programName) {
+    const specialtySelect = $('specialtyName');
+    if (specialtyName && ![...specialtySelect.options].some(o => o.value === specialtyName)) {
+      const option = document.createElement('option');
+      option.value = specialtyName;
+      option.textContent = specialtyName + ' · محفوظ سابقاً';
+      specialtySelect.appendChild(option);
+    }
+    specialtySelect.value = specialtyName || '';
+    fillPrograms(programName || '');
+  }
+  function initCatalog() {
+    const select = $('specialtyName');
+    catalog.forEach(item => {
+      const option = document.createElement('option');
+      option.value = item.name;
+      option.textContent = item.name;
+      select.appendChild(option);
+    });
+    select.addEventListener('change', () => fillPrograms(''));
+    $('programName').addEventListener('change', () => renderWorkbench(select.value, $('programName').value));
+    fillPrograms('');
+  }
+  function initEntryCinema() {
+    const intro = $('entryCinema');
+    if (!intro) return;
+    const close = () => intro.classList.add('is-leaving');
+    $('skipIntro')?.addEventListener('click', close);
+    window.setTimeout(close, 4200);
+  }
   let items = [], selected = -1, tool = 'select', zoom = 1, pointer = null, dragOffset = null;
   let mode = 'مساعد';
   let showAxes=false,showGrid=true;
@@ -132,13 +206,13 @@
   }
   function openProject(id){
     const p=readProjects()[id];if(!p||!Array.isArray(p.items))return;
-    items=p.items;zoom=Number(p.zoom)||1;selected=-1;window.lovaCurrentProjectId=id;$('projectName').value=p.name||'مشروع دون اسم';$('specialtyName').value=p.specialty||'';$('programName').value=p.program||'';$('saveStatus').textContent='تم فتح المشروع المحفوظ';undoStack=[];redoStack=[];draw();updateHistoryButtons();$('projectsDrawer').hidden=true;
+    items=p.items;zoom=Number(p.zoom)||1;selected=-1;window.lovaCurrentProjectId=id;$('projectName').value=p.name||'مشروع دون اسم';setSpecialtyAndProgram(p.specialty||'',p.program||'');$('saveStatus').textContent='تم فتح المشروع المحفوظ';undoStack=[];redoStack=[];draw();updateHistoryButtons();$('projectsDrawer').hidden=true;
   }
   $('projectsToggle').onclick=()=>{const drawer=$('projectsDrawer');drawer.hidden=!drawer.hidden;if(!drawer.hidden)renderProjects();};
   $('projectsClose').onclick=()=>$('projectsDrawer').hidden=true;
   function loadSaved(){
     try{const all=readProjects(),ids=Object.keys(all);if(ids.length){const latest=ids.sort((a,b)=>(all[b].savedAt||'').localeCompare(all[a].savedAt||''))[0];openProject(latest);return;}
-      const raw=localStorage.getItem('lova-project-v1');if(!raw)return;const d=JSON.parse(raw);if(Array.isArray(d.items)){items=d.items;$('projectName').value=d.name||'مشروعي الأول';$('specialtyName').value=d.specialty||'';$('programName').value=d.program||'';zoom=d.zoom||1;}
+      const raw=localStorage.getItem('lova-project-v1');if(!raw)return;const d=JSON.parse(raw);if(Array.isArray(d.items)){items=d.items;$('projectName').value=d.name||'مشروعي الأول';setSpecialtyAndProgram(d.specialty||'',d.program||'');zoom=d.zoom||1;}
     }catch(e){/* Ignore invalid local browser data. */}
   }
   function downloadFile(name,content,type){
@@ -167,7 +241,7 @@
   $('importJSON').onchange=async e=>{
     const file=e.target.files?.[0];if(!file)return;
     try{const data=JSON.parse(await file.text());if(!data||!Array.isArray(data.items)||!data.items.every(it=>['x','y','w','h'].every(k=>Number.isFinite(Number(it[k])))&&Number(it.w)>0&&Number(it.h)>0&&Number(it.w)<=100000&&Number(it.h)<=100000&&typeof it.name==='string'&&it.name.length<=120))throw new Error('invalid');
-      recordHistory();items=data.items.map(it=>({x:Number(it.x),y:Number(it.y),w:Number(it.w),h:Number(it.h),name:it.name,color:typeof it.color==='string'&&/^#[0-9a-f]{6}$/i.test(it.color)?it.color:colors[0]}));$('specialtyName').value=String(data.specialty||'');$('programName').value=String(data.program||'');zoom=Math.min(2.2,Math.max(.55,Number(data.zoom)||1));$('projectName').value=String(data.name||file.name.replace(/\.json$/i,''));window.lovaCurrentProjectId=null;draw();$('saveStatus').textContent='تم استيراد المشروع؛ احفظه لإضافته إلى مشاريعي.';
+      recordHistory();items=data.items.map(it=>({x:Number(it.x),y:Number(it.y),w:Number(it.w),h:Number(it.h),name:it.name,color:typeof it.color==='string'&&/^#[0-9a-f]{6}$/i.test(it.color)?it.color:colors[0]}));setSpecialtyAndProgram(String(data.specialty||''),String(data.program||''));zoom=Math.min(2.2,Math.max(.55,Number(data.zoom)||1));$('projectName').value=String(data.name||file.name.replace(/\.json$/i,''));window.lovaCurrentProjectId=null;draw();$('saveStatus').textContent='تم استيراد المشروع؛ احفظه لإضافته إلى مشاريعي.';
     }catch(err){$('saveStatus').textContent='ملف المشروع غير صالح أو غير مدعوم.';}finally{e.target.value='';}
   };
   const numberWords={'واحدة':1,'واحد':1,'واحدةً':1,'اثنتين':2,'اثنان':2,'اثنين':2,'ثلاث':3,'ثلاثة':3,'ثلاثه':3,'أربع':4,'اربع':4,'أربعة':4,'أربعه':4,'خمس':5,'خمسة':5,'ست':6,'ستة':6,'سبع':7,'سبعة':7,'ثمان':8,'ثمانية':8};
@@ -350,5 +424,5 @@
   };
   window.addEventListener('appinstalled',()=>{$('installApp').hidden=true;$('saveStatus').textContent='تم تثبيت LOVA على الجهاز.';});
 
-  loadSaved();renderProjects();loadPricing();resize();window.addEventListener('resize',resize);updateHistoryButtons();
+  initCatalog();initEntryCinema();loadSaved();renderProjects();loadPricing();resize();window.addEventListener('resize',resize);updateHistoryButtons();
 })();
