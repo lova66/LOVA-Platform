@@ -41,6 +41,7 @@ assert(css.includes('.entry-cinema'), 'Cinematic entry scene must be styled');
 assert(css.includes('.specialty-workbench'), 'Specialty workbench must be styled');
 assert(app.includes('function initCatalog()'), 'Specialty catalog must be wired into the workspace');
 assert(app.includes('function initEntryCinema()'), 'Cinematic entry must be wired to app startup');
+assert(app.includes("setSpecialtyAndProgram('','')"), 'Starting a new project must clear both specialty and work mode');
 assert(sw.includes('./specialties.js'), 'Service worker must cache the specialty catalog');
 assert(app.includes('function applyAssistantEdit(text)'), 'Arabic assistant edit handler must exist');
 assert(app.includes('const count=Math.max(1,Math.min(8,countFor(text,keys)))'), 'Assistant must support bounded multi-item additions');
