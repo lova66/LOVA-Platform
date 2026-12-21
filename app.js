@@ -169,7 +169,7 @@
   function hit(p){for(let i=items.length-1;i>=0;i--){const a=items[i];if(p.x>=a.x&&p.x<=a.x+a.w&&p.y>=a.y&&p.y<=a.y+a.h)return i;}return -1;}
   canvas.addEventListener('pointerdown',e=>{
     e.preventDefault();canvas.setPointerCapture(e.pointerId);const p=point(e);
-    if(['room','wall','door','window'].includes(tool)){recordHistory();pointer={start:p,current:p};draw();return;}
+    if(['room','wall','door','window','furniture'].includes(tool)){recordHistory();pointer={start:p,current:p};draw();return;}
     const idx=hit(p);
     if(tool==='erase'){if(idx>=0){recordHistory();items.splice(idx,1);}selected=-1;draw();return;}
     selected=idx;
@@ -196,7 +196,7 @@
           if(w>=h){shape.h=Math.max(8,Math.min(16,h));shape.y=y+(h-shape.h)/2;}
           else{shape.w=Math.max(8,Math.min(16,w));shape.x=x+(w-shape.w)/2;}
         }
-        const defaults={room:'مساحة',wall:'جدار',door:'باب',window:'نافذة'};
+        const defaults={room:'مساحة',wall:'جدار',door:'باب',window:'نافذة',furniture:'قطعة أثاث'};
         items.push({...shape,name:$('roomLabel').value.trim()||defaults[kind],color:$('itemColor').value||colors[items.length%colors.length],kind});
         selected=items.length-1;
       }
@@ -212,7 +212,7 @@
   }));
   document.querySelectorAll('[data-tool]').forEach(btn=>btn.addEventListener('click',()=>{
     tool=btn.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===btn));
-    const messages={room:'اسحب لرسم مساحة معمارية.',wall:'اسحب لتحديد اتجاه وطول الجدار.',door:'اسحب لتحديد موضع وحجم الباب.',window:'اسحب لتحديد موضع وحجم النافذة.',erase:'المس العنصر لحذفه.',select:'اختر عنصراً لتحريكه.'};
+    const messages={room:'اسحب لرسم مساحة معمارية.',wall:'اسحب لتحديد اتجاه وطول الجدار.',door:'اسحب لتحديد موضع وحجم الباب.',window:'اسحب لتحديد موضع وحجم النافذة.',furniture:'اسحب لرسم قطعة أثاث داخل الفراغ.',erase:'المس العنصر لحذفه.',select:'اختر عنصراً لتحريكه.'};
     $('canvasMessage').textContent=messages[tool]||'اختر أداة الرسم.';
   }));
   $('deleteSelected').onclick=()=>{if(selected>=0){recordHistory();items.splice(selected,1);selected=-1;draw();}};
