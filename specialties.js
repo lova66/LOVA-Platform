@@ -31,7 +31,15 @@ window.LOVA_CATALOG = [
     {name:"Robot Structural Analysis",status:"غير مدمج",detail:"لا يوجد محرك Robot أو تحليل إنشائي متصل به."},
     {name:"SAFE",status:"غير مدمج",detail:"لا يوجد محرك SAFE أو تحليل وتصميم أساسات وبلاطات."}
   ],tools:["شبكة المحاور","رسم الكمرات","رسم الأعمدة","رسم البلاطات","قياس الأطوال","حساب المساحات","جدول كميات أولي","تصدير DXF / CSV / JSON"]},
-  {id:"graphic",name:"التصميم الغرافيكي",programs:["لوحة تصميم متجهي","تخطيط الملصقات","تكوينات وأشكال"],tools:["أشكال متجهية","نصوص","ألوان","محاذاة"]},
+  {id:"graphic",name:"التصميم الغرافيكي",programs:["Adobe Photoshop","Adobe Illustrator","Adobe InDesign","CorelDRAW","Affinity Designer","Figma","Canva"],workModes:["لوحة تصميم متجهي","تخطيط الملصقات","تكوينات وأشكال"],programInfo:[
+    {name:"Adobe Photoshop",status:"غير مدمج",detail:"لا يوجد محرك Photoshop أو تحرير PSD أصلي داخل مساحة LOVA."},
+    {name:"Adobe Illustrator",status:"غير مدمج",detail:"لا يوجد محرك Illustrator أو تحرير AI أصلي؛ أدوات LOVA المتجهية ليست بديلاً عن البرنامج."},
+    {name:"Adobe InDesign",status:"غير مدمج",detail:"لا يوجد محرك InDesign أو تحرير INDD وتخطيط نشر احترافي أصلي."},
+    {name:"CorelDRAW",status:"غير مدمج",detail:"لا يوجد محرك CorelDRAW أو تحرير CDR أصلي."},
+    {name:"Affinity Designer",status:"غير مدمج",detail:"لا يوجد محرك Affinity Designer أو تحرير ملفات المشروع الأصلية."},
+    {name:"Figma",status:"غير مدمج",detail:"لا يوجد اتصال Figma API أو استيراد/تصدير ملفات Figma الأصلية."},
+    {name:"Canva",status:"غير مدمج",detail:"لا يوجد تكامل Canva API أو تحرير تصاميم Canva من داخل LOVA."}
+  ],tools:["أشكال متجهية","نصوص وعناوين","ألوان","محاذاة","تخطيط الملصقات"]},
   {id:"branding",name:"الشعارات والهوية البصرية",programs:["استوديو الشعارات","نظام الهوية","دليل العلامة"],tools:["أشكال الشعار","لوحة الألوان","شبكة الهوية","تصدير SVG"]},
   {id:"programming",name:"البرمجة",programs:["محرر المنطق والخوارزميات","مخطط تدفق","تصميم بنية البيانات"],tools:["مخطط تدفق","عقد وخطوات","توثيق المنطق","تصدير JSON"]},
   {id:"webapp",name:"تطوير الويب والتطبيقات",programs:["مخطط واجهات المستخدم","خريطة تدفق الشاشات","مخطط بنية التطبيق"],tools:["إطارات الواجهات","تدفق الشاشات","مكونات الواجهة","تصدير SVG"]},
