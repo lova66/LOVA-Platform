@@ -17,7 +17,7 @@ const references = [...app.matchAll(/\$\('([^']+)'\)/g)].map(match => match[1]);
 const missing = [...new Set(references.filter(id => !ids.has(id)))];
 assert.deepEqual(missing, [], 'Every app.js element reference must exist in index.html');
 
-for (const required of ['planCanvas', 'projectsDrawer', 'exportSVG', 'exportDXF', 'exportCSV', 'exportJSON', 'importJSON', 'specialtyName', 'programName', 'itemX', 'itemY', 'itemW', 'itemH', 'itemName', 'itemColor', 'applyItemColor', 'applyItemProperties', 'entryCinema', 'skipIntro', 'specialtyWorkbench', 'workbenchTitle', 'workbenchDescription', 'workbenchTools']) {
+for (const required of ['planCanvas', 'projectsDrawer', 'exportSVG', 'exportDXF', 'exportCSV', 'exportJSON', 'importJSON', 'specialtyName', 'programName', 'itemX', 'itemY', 'itemW', 'itemH', 'itemName', 'itemColor', 'applyItemColor', 'applyItemProperties', 'workbenchProgramStatus', 'entryCinema', 'skipIntro', 'specialtyWorkbench', 'workbenchTitle', 'workbenchDescription', 'workbenchTools']) {
   assert(ids.has(required), 'Missing required interface element: ' + required);
 }
 for (const required of ['./styles.css', './app.js', './manifest.webmanifest', './icons/lova.svg']) {
@@ -25,6 +25,10 @@ for (const required of ['./styles.css', './app.js', './manifest.webmanifest', '.
 }
 assert(html.includes('<script src="specialties.js"></script>'), 'Specialty catalog must load before app.js');
 assert.equal(catalog.length, 24, 'LOVA must declare 24 specialties');
+assert.deepEqual(Array.from(catalog[0].programs), ['Blender','FreeCAD','BlenderBIM / Bonsai','LibreCAD','OpenSCAD','OpenStudio','That Open Engine','Speckle']);
+assert.equal(catalog[0].programInfo.length, 8, 'Architecture must document all eight listed programs');
+assert(catalog[0].programInfo.every(p => p.status && p.detail), 'Every architecture program must disclose integration status and limits');
+assert(catalog[0].tools.includes('رسم الجدران') && catalog[0].tools.includes('إضافة الأبواب والنوافذ'), 'Architecture must expose architectural drawing tools');
 assert.equal(catalog.reduce((sum, item) => sum + item.programs.length, 0), 60, 'LOVA must declare 60 work modes');
 assert.equal(new Set(catalog.map(item => item.id)).size, 24, 'Specialty IDs must be unique');
 assert(catalog.every(item => item.tools.length > 0), 'Every specialty must expose its workbench tool list');
@@ -42,6 +46,9 @@ assert(css.includes('.projects-drawer'), 'Saved-project drawer must be styled');
 assert(css.includes('.entry-cinema'), 'Cinematic entry scene must be styled');
 assert(css.includes('.specialty-workbench'), 'Specialty workbench must be styled');
 assert(app.includes('function initCatalog()'), 'Specialty catalog must be wired into the workspace');
+assert(app.includes("['room','wall','door','window'].includes(tool)"), 'Architecture drawing tools must start a drawing gesture');
+assert(app.includes("const defaults={room:'مساحة',wall:'جدار',door:'باب',window:'نافذة'}"), 'Architecture tools must create typed elements');
+assert(app.includes('workbenchProgramStatus'), 'Selected external program integration status must be visible');
 assert(app.includes('function initEntryCinema()'), 'Cinematic entry must be wired to app startup');
 assert(app.includes("setSpecialtyAndProgram('','')"), 'Starting a new project must clear both specialty and work mode');
 assert(sw.includes('./specialties.js'), 'Service worker must cache the specialty catalog');
