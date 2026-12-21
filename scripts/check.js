@@ -49,7 +49,7 @@ assert(css.includes('.projects-drawer'), 'Saved-project drawer must be styled');
 assert(css.includes('.entry-cinema'), 'Cinematic entry scene must be styled');
 assert(css.includes('.specialty-workbench'), 'Specialty workbench must be styled');
 assert(app.includes('function initCatalog()'), 'Specialty catalog must be wired into the workspace');
-assert(app.includes("['room','wall','door','window'].includes(tool)"), 'Architecture drawing tools must start a drawing gesture');
+assert(app.includes("['room','wall','door','window','furniture'].includes(tool)"), 'Architecture and interior drawing tools must start a drawing gesture');
 assert(app.includes("const defaults={room:'مساحة',wall:'جدار',door:'باب',window:'نافذة',furniture:'قطعة أثاث'}"), 'Architecture and interior tools must create typed elements');
 assert(app.includes("['room','wall','door','window','furniture'].includes(tool)"), 'Interior furniture tool must start a drawing gesture');
 assert(app.includes('workbenchProgramStatus'), 'Selected external program integration status must be visible');
