@@ -31,6 +31,17 @@
       chip.textContent = name;
       tools.appendChild(chip);
     });
+    if (specialty.id === 'programming') {
+      const actions = programName === 'محرر المنطق والخوارزميات'
+        ? [['flow-start','إضافة بداية'],['flow-input','إضافة إدخال'],['flow-process','إضافة معالجة'],['flow-decision','إضافة قرار'],['flow-output','إضافة إخراج'],['flow-end','إضافة نهاية']]
+        : programName === 'مخطط تدفق'
+          ? [['flow-template','إنشاء مخطط أساسي'],['flow-start','عقدة بداية'],['flow-process','عقدة معالجة'],['flow-decision','عقدة قرار'],['flow-end','عقدة نهاية']]
+          : [['data-entity','إضافة كيان بيانات'],['data-fields','إضافة حقول'],['data-relation','إضافة علاقة'],['data-template','إنشاء نموذج بيانات']];
+      actions.forEach(([action,label]) => {
+        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
+        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+      });
+    }
     if (specialty.id === 'branding') {
       const actions = programName === 'استوديو الشعارات'
         ? [['logo-grid','إنشاء شبكة شعار'],['logo-symbol','تكوين رمز متجهي'],['brand-palette','إنشاء لوحة ألوان'],['type-specimen','بطاقة الخطوط']]
@@ -156,6 +167,28 @@
       batch=[add(startX,startY,280,190,'مساحة أمان الشعار','#eee7d7'),add(startX+50,startY+38,180,110,'حدود الشعار','#687342'),add(startX+70,startY+58,140,70,'منطقة الاستخدام','#d47b3d')];
     }else if(action==='brand-applications'){
       batch=[add(startX,startY,320,190,'تطبيقات الهوية','#eee7d7'),add(startX+15,startY+40,85,125,'بطاقة العمل','#687342'),add(startX+115,startY+40,85,125,'الغلاف','#d47b3d'),add(startX+215,startY+40,90,125,'المنشور','#263b2d')];
+    }else if(action==='flow-start'){
+      batch=[add(startX,startY,190,48,'بداية','#687342','flow-start')];
+    }else if(action==='flow-input'){
+      batch=[add(startX,startY,220,58,'إدخال البيانات','#d47b3d','flow-input')];
+    }else if(action==='flow-process'){
+      batch=[add(startX,startY,220,64,'معالجة / تنفيذ خطوة','#eee7d7','flow-process')];
+    }else if(action==='flow-decision'){
+      batch=[add(startX,startY,150,90,'شرط؟ نعم / لا','#9a9b83','flow-decision')];
+    }else if(action==='flow-output'){
+      batch=[add(startX,startY,220,58,'إخراج النتيجة','#d7dfc5','flow-output')];
+    }else if(action==='flow-end'){
+      batch=[add(startX,startY,190,48,'نهاية','#263b2d','flow-end')];
+    }else if(action==='flow-template'){
+      batch=[add(startX,startY,190,48,'بداية','#687342','flow-start'),add(startX+10,startY+72,220,58,'إدخال البيانات','#d47b3d','flow-input'),add(startX+10,startY+154,220,64,'تنفيذ المعالجة','#eee7d7','flow-process'),add(startX+45,startY+244,150,90,'هل تحقق الشرط؟','#9a9b83','flow-decision'),add(startX+10,startY+360,220,58,'إخراج النتيجة','#d7dfc5','flow-output'),add(startX,startY+444,190,48,'نهاية','#263b2d','flow-end')];
+    }else if(action==='data-entity'){
+      batch=[add(startX,startY,260,150,'كيان جديد · Entity','#eee7d7','data-entity'),add(startX+12,startY+40,236,28,'id · المفتاح الأساسي','#d7dfc5','data-field'),add(startX+12,startY+76,236,28,'name · نص','#d7dfc5','data-field'),add(startX+12,startY+112,236,24,'created_at · تاريخ','#d7dfc5','data-field')];
+    }else if(action==='data-fields'){
+      batch=[add(startX,startY,270,150,'حقول الكيان','#eee7d7','data-entity'),add(startX+12,startY+40,246,28,'field_1 · نوع البيانات','#d7dfc5','data-field'),add(startX+12,startY+76,246,28,'field_2 · نوع البيانات','#d7dfc5','data-field'),add(startX+12,startY+112,246,24,'field_3 · نوع البيانات','#d7dfc5','data-field')];
+    }else if(action==='data-relation'){
+      batch=[add(startX,startY,150,86,'كيان A','#687342','data-entity'),add(startX+210,startY,150,86,'كيان B','#d47b3d','data-entity'),add(startX+160,startY+32,34,24,'1:N','#eee7d7','data-relation')];
+    }else if(action==='data-template'){
+      batch=[add(startX,startY,230,130,'المستخدمون · Users','#eee7d7','data-entity'),add(startX+12,startY+38,206,24,'id · PK','#d7dfc5','data-field'),add(startX+12,startY+70,206,24,'email · UNIQUE','#d7dfc5','data-field'),add(startX+12,startY+102,206,18,'created_at · TIMESTAMP','#d7dfc5','data-field'),add(startX+280,startY,230,130,'المشاريع · Projects','#eee7d7','data-entity'),add(startX+292,startY+38,206,24,'id · PK','#d7dfc5','data-field'),add(startX+292,startY+70,206,24,'user_id · FK','#d7dfc5','data-field'),add(startX+292,startY+102,206,18,'title · TEXT','#d7dfc5','data-field')];
     }else if(action==='brand-cover'){
       batch=[add(startX,startY,320,210,'دليل الهوية البصرية','#eee7d7'),add(startX+22,startY+50,120,120,'رمز العلامة','#687342'),add(startX+160,startY+70,140,24,'اسم العلامة','#d47b3d'),add(startX+160,startY+108,120,16,'إصدار الدليل 01','#263b2d')];
     }
