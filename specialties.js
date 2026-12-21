@@ -1,7 +1,16 @@
 /* LOVA native specialty workbench catalog.
    These are in-platform work modes, not claims of compatibility with commercial software. */
 window.LOVA_CATALOG = [
-  {id:"architecture",name:"الهندسة المعمارية",programs:["مخططات معمارية 2D","تخطيط الكتل والواجهات","دراسة المساحات والوظائف"],tools:["مخطط 2D","توزيع الفراغات","قياس المساحات","واجهات ومقاطع"]},
+  {id:"architecture",name:"الهندسة المعمارية",programs:["Blender","FreeCAD","BlenderBIM / Bonsai","LibreCAD","OpenSCAD","OpenStudio","That Open Engine","Speckle"],workModes:["مخططات معمارية 2D","تخطيط الكتل والواجهات","دراسة المساحات والوظائف"],programInfo:[
+    {name:"Blender",status:"غير مدمج",detail:"برنامج مستقل للنمذجة ثلاثية الأبعاد؛ لا يوجد محرك Blender داخل LOVA حالياً."},
+    {name:"FreeCAD",status:"غير مدمج",detail:"برنامج CAD مستقل؛ لا يوجد تشغيل أو تحرير لملفات FreeCAD الأصلية داخل LOVA حالياً."},
+    {name:"BlenderBIM / Bonsai",status:"غير مدمج",detail:"إضافة BIM تعمل ضمن Blender؛ لا يوجد تكامل تشغيلي معها داخل LOVA حالياً."},
+    {name:"LibreCAD",status:"تبادل DXF فقط",detail:"يدعم LOVA تصدير DXF، لكن LibreCAD نفسه غير مدمج ولا يوجد تبادل ثنائي الاتجاه."},
+    {name:"OpenSCAD",status:"غير مدمج",detail:"لا يوجد محرك OpenSCAD أو معاينة/ترجمة SCAD داخل LOVA حالياً."},
+    {name:"OpenStudio",status:"غير مدمج",detail:"لا يوجد تشغيل لمحاكاة الطاقة أو قراءة/كتابة نماذج OpenStudio داخل LOVA حالياً."},
+    {name:"That Open Engine",status:"غير مدمج",detail:"محرك ويب مرشح لعرض نماذج BIM؛ لم تتم إضافة مكتباته أو عارضه إلى مساحة العمل بعد."},
+    {name:"Speckle",status:"غير مدمج",detail:"لا يوجد اتصال بخدمات Speckle أو مصادقة أو مزامنة نماذج حالياً."}
+  ],tools:["مخطط معماري 2D","رسم الجدران","إضافة الأبواب والنوافذ","توزيع الفراغات","قياس المساحات","خصائص العناصر","تصدير DXF / SVG / JSON"]},
   {id:"interior",name:"التصميم الداخلي",programs:["تخطيط الفراغات الداخلية","توزيع الأثاث","لوحة المواد والألوان"],tools:["مخطط الأثاث","توزيع العناصر","لوحة المواد","مساحات الحركة"]},
   {id:"civil",name:"الهندسة المدنية والإنشائية",programs:["حسابات أولية للعناصر","شبكة المحاور والأبعاد","تقدير الكميات"],tools:["شبكة المحاور","قياس الأطوال","حساب المساحات","جدول الكميات الأولي"]},
   {id:"graphic",name:"التصميم الغرافيكي",programs:["لوحة تصميم متجهي","تخطيط الملصقات","تكوينات وأشكال"],tools:["أشكال متجهية","نصوص","ألوان","محاذاة"]},
