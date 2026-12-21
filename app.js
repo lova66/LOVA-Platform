@@ -118,7 +118,7 @@
     ctx.restore(); $('elementCount').textContent=items.length;
   }
   function syncItemProperties(){
-    const fields=['itemX','itemY','itemW','itemH','itemName','applyItemProperties'];
+    const fields=['itemX','itemY','itemW','itemH','itemName','itemColor','applyItemColor','applyItemProperties'];
     const active=selected>=0&&selected<items.length;
     fields.forEach(id=>{const el=$(id);if(el)el.disabled=!active;});
     if(!active)return;
@@ -128,7 +128,16 @@
     $('itemW').value=Math.round(it.w*100)/100;
     $('itemH').value=Math.round(it.h*100)/100;
     $('itemName').value=it.name||'';
+    $('itemColor').value=/^#[0-9a-f]{6}$/i.test(it.color||'')?it.color:'#7b8956';
   }
+  $('applyItemColor').onclick=()=>{
+    if(selected<0||!items[selected])return;
+    const color=$('itemColor').value;
+    if(!/^#[0-9a-f]{6}$/i.test(color))return;
+    recordHistory();items[selected].color=color;
+    $('canvasMessage').textContent='تم تطبيق اللون الجديد على العنصر المحدد.';
+    draw();
+  };
   $('applyItemProperties').onclick=()=>{
     if(selected<0||!items[selected])return;
     const values=['itemX','itemY','itemW','itemH'].map(id=>Number($(id).value));
@@ -165,7 +174,7 @@
   function endPointer(){
     if(pointer){const x=Math.min(pointer.start.x,pointer.current.x),y=Math.min(pointer.start.y,pointer.current.y);
       const w=Math.abs(pointer.current.x-pointer.start.x),h=Math.abs(pointer.current.y-pointer.start.y);
-      if(w>12&&h>12)items.push({x,y,w,h,name:$('roomLabel').value.trim()||'عنصر',color:colors[items.length%colors.length]});
+      if(w>12&&h>12){items.push({x,y,w,h,name:$('roomLabel').value.trim()||'عنصر',color:$('itemColor').value||colors[items.length%colors.length]});selected=items.length-1;}
     }
     pointer=null;dragOffset=null;draw();
   }
