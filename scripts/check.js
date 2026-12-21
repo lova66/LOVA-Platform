@@ -29,7 +29,7 @@ assert.deepEqual(Array.from(catalog[0].programs), ['Blender','FreeCAD','BlenderB
 assert.equal(catalog[0].programInfo.length, 8, 'Architecture must document all eight listed programs');
 assert(catalog[0].programInfo.every(p => p.status && p.detail), 'Every architecture program must disclose integration status and limits');
 assert(catalog[0].tools.includes('رسم الجدران') && catalog[0].tools.includes('إضافة الأبواب والنوافذ'), 'Architecture must expose architectural drawing tools');
-assert.equal(catalog.reduce((sum, item) => sum + item.programs.length, 0), 60, 'LOVA must declare 60 work modes');
+assert.equal(catalog.reduce((sum, item) => sum + (item.workModes || item.programs).length, 0), 60, 'LOVA must declare 60 work modes');
 assert.equal(new Set(catalog.map(item => item.id)).size, 24, 'Specialty IDs must be unique');
 assert(catalog.every(item => item.tools.length > 0), 'Every specialty must expose its workbench tool list');
 assert.equal(manifest.name, 'LOVA | University Projects');
