@@ -31,6 +31,17 @@
       chip.textContent = name;
       tools.appendChild(chip);
     });
+    if (specialty.id === 'webapp') {
+      const actions = programName === 'مخطط واجهات المستخدم'
+        ? [['ui-screen','إنشاء شاشة تطبيق'],['ui-navbar','إضافة شريط تنقل'],['ui-heading','إضافة عنوان'],['ui-button','إضافة زر'],['ui-input','إضافة حقل إدخال'],['ui-card','إضافة بطاقة محتوى']]
+        : programName === 'خريطة تدفق الشاشات'
+          ? [['ui-flow-template','إنشاء تدفق شاشتين'],['ui-screen','إضافة شاشة'],['ui-flow-link','ربط انتقال']]
+          : [['app-architecture','إنشاء بنية تطبيق'],['app-layer','إضافة طبقة'],['app-service','إضافة خدمة'],['app-data','إضافة طبقة بيانات']];
+      actions.forEach(([action,label]) => {
+        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
+        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+      });
+    }
     if (specialty.id === 'programming') {
       const actions = programName === 'محرر المنطق والخوارزميات'
         ? [['flow-start','إضافة بداية'],['flow-input','إضافة إدخال'],['flow-process','إضافة معالجة'],['flow-decision','إضافة قرار'],['flow-output','إضافة إخراج'],['flow-end','إضافة نهاية']]
@@ -136,6 +147,9 @@
     if(showAxes){ctx.save();ctx.strokeStyle='#9da38b';ctx.lineWidth=1;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#687342';ctx.font='10px sans-serif';ctx.fillText('X',w-14,h/2-7);ctx.fillText('Y',w/2+8,12);ctx.restore();}
     syncItemProperties();
     items.forEach((it,i)=>{
+      if(it.kind==='ui-flow-link'){
+        ctx.save();ctx.strokeStyle=it.color||'#d47b3d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(it.x,it.y);ctx.lineTo(it.w,it.h);ctx.stroke();ctx.fillStyle=it.color||'#d47b3d';ctx.beginPath();ctx.arc(it.w,it.h,4,0,Math.PI*2);ctx.fill();ctx.restore();return;
+      }
       ctx.fillStyle = (it.color || colors[i%colors.length]) + '30';
       ctx.strokeStyle = i===selected ? '#d47b3d' : '#59663c';
       ctx.lineWidth = i===selected ? 3 : 2;
@@ -189,6 +203,30 @@
       batch=[add(startX,startY,150,86,'كيان A','#687342','data-entity'),add(startX+210,startY,150,86,'كيان B','#d47b3d','data-entity'),add(startX+160,startY+32,34,24,'1:N','#eee7d7','data-relation')];
     }else if(action==='data-template'){
       batch=[add(startX,startY,230,130,'المستخدمون · Users','#eee7d7','data-entity'),add(startX+12,startY+38,206,24,'id · PK','#d7dfc5','data-field'),add(startX+12,startY+70,206,24,'email · UNIQUE','#d7dfc5','data-field'),add(startX+12,startY+102,206,18,'created_at · TIMESTAMP','#d7dfc5','data-field'),add(startX+280,startY,230,130,'المشاريع · Projects','#eee7d7','data-entity'),add(startX+292,startY+38,206,24,'id · PK','#d7dfc5','data-field'),add(startX+292,startY+70,206,24,'user_id · FK','#d7dfc5','data-field'),add(startX+292,startY+102,206,18,'title · TEXT','#d7dfc5','data-field')];
+    }else if(action==='ui-screen'){
+      batch=[add(startX,startY,330,500,'شاشة التطبيق · 390 × 844','#eee7d7','ui-screen'),add(startX+14,startY+18,302,36,'شريط الحالة والتنقل','#687342','ui-navbar'),add(startX+24,startY+82,280,48,'عنوان الصفحة الرئيسي','#d7dfc5','ui-heading'),add(startX+24,startY+150,280,90,'بطاقة محتوى رئيسية','#eee7d7','ui-card'),add(startX+24,startY+260,280,48,'زر الإجراء الأساسي','#d47b3d','ui-button'),add(startX+24,startY+330,280,48,'حقل إدخال النص','#d7dfc5','ui-input')];
+    }else if(action==='ui-navbar'){
+      batch=[add(startX,startY,320,48,'شريط التنقل · شعار / روابط / حساب','#687342','ui-navbar')];
+    }else if(action==='ui-heading'){
+      batch=[add(startX,startY,280,48,'عنوان الصفحة · اكتب العنوان','#d7dfc5','ui-heading')];
+    }else if(action==='ui-button'){
+      batch=[add(startX,startY,180,48,'زر إجراء · اضغط هنا','#d47b3d','ui-button')];
+    }else if(action==='ui-input'){
+      batch=[add(startX,startY,260,48,'حقل إدخال · النص التوضيحي','#d7dfc5','ui-input')];
+    }else if(action==='ui-card'){
+      batch=[add(startX,startY,280,120,'بطاقة محتوى · عنوان ووصف وصورة','#eee7d7','ui-card')];
+    }else if(action==='ui-flow-template'){
+      batch=[add(startX,startY,220,300,'الشاشة A · الرئيسية','#eee7d7','ui-screen'),add(startX+20,startY+45,180,38,'زر الانتقال','#d47b3d','ui-button'),add(startX+330,startY,220,300,'الشاشة B · التفاصيل','#eee7d7','ui-screen'),add(startX+350,startY+45,180,38,'محتوى التفاصيل','#d7dfc5','ui-card'),add(startX+220,startY+64,startX+330,startY+64,'انتقال المستخدم','#d47b3d','ui-flow-link')];
+    }else if(action==='ui-flow-link'){
+      batch=[add(startX,startY,startX+240,startY+100,'انتقال إلى الشاشة التالية','#d47b3d','ui-flow-link')];
+    }else if(action==='app-architecture'){
+      batch=[add(startX,startY,300,62,'طبقة الواجهة · UI','#687342','app-layer'),add(startX,startY+110,300,62,'طبقة منطق الأعمال · Services','#d47b3d','app-layer'),add(startX,startY+220,300,62,'طبقة البيانات · Database','#9a9b83','app-layer'),add(startX+35,startY+70,230,30,'طلبات ونتائج','#eee7d7','app-connector'),add(startX+35,startY+180,230,30,'قراءة وكتابة البيانات','#eee7d7','app-connector')];
+    }else if(action==='app-layer'){
+      batch=[add(startX,startY,300,62,'طبقة جديدة · Module','#687342','app-layer')];
+    }else if(action==='app-service'){
+      batch=[add(startX,startY,280,62,'خدمة التطبيق · API / Service','#d47b3d','app-layer')];
+    }else if(action==='app-data'){
+      batch=[add(startX,startY,280,62,'مصدر البيانات · Data Store','#9a9b83','app-layer')];
     }else if(action==='brand-cover'){
       batch=[add(startX,startY,320,210,'دليل الهوية البصرية','#eee7d7'),add(startX+22,startY+50,120,120,'رمز العلامة','#687342'),add(startX+160,startY+70,140,24,'اسم العلامة','#d47b3d'),add(startX+160,startY+108,120,16,'إصدار الدليل 01','#263b2d')];
     }
