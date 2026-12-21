@@ -5,16 +5,27 @@
   const catalog = Array.isArray(window.LOVA_CATALOG) ? window.LOVA_CATALOG : [];
   function renderWorkbench(specialtyName, programName) {
     const specialty = catalog.find(item => item.name === specialtyName);
-    const title = $('workbenchTitle'), description = $('workbenchDescription'), tools = $('workbenchTools');
+    const title = $('workbenchTitle'), description = $('workbenchDescription'), tools = $('workbenchTools'), status = $('workbenchProgramStatus');
     if (!title || !description || !tools) return;
     tools.replaceChildren();
     if (!specialty) {
       title.textContent = 'اختر تخصصاً لفتح مساحة العمل المناسبة';
       description.textContent = 'تُعرض هنا مسارات العمل والأدوات المرتبطة بالتخصص المختار.';
+      if (status) { status.hidden = true; status.replaceChildren(); }
       return;
     }
     title.textContent = specialty.name + (programName ? ' · ' + programName : '');
-    description.textContent = 'مسارات العمل الداخلية لهذا التخصص. الأدوات المعروضة هي وظائف LOVA المدمجة، وليست روابط لبرامج خارجية.';
+    const program = (specialty.programInfo || []).find(item => item.name === programName);
+    description.textContent = 'أدوات LOVA الأصلية لهذا التخصص. اختيار اسم برنامج خارجي لا يعني أن محركه مدمج.';
+    if (status) {
+      status.hidden = !program;
+      status.replaceChildren();
+      if (program) {
+        const heading = document.createElement('strong'); heading.textContent = program.name + ' — ' + program.status;
+        const detail = document.createElement('p'); detail.textContent = program.detail;
+        status.append(heading, detail);
+      }
+    }
     specialty.tools.forEach(name => {
       const chip = document.createElement('span');
       chip.textContent = name;
@@ -158,7 +169,7 @@
   function hit(p){for(let i=items.length-1;i>=0;i--){const a=items[i];if(p.x>=a.x&&p.x<=a.x+a.w&&p.y>=a.y&&p.y<=a.y+a.h)return i;}return -1;}
   canvas.addEventListener('pointerdown',e=>{
     e.preventDefault();canvas.setPointerCapture(e.pointerId);const p=point(e);
-    if(tool==='room'){recordHistory();pointer={start:p,current:p};draw();return;}
+    if(['room','wall','door','window'].includes(tool)){recordHistory();pointer={start:p,current:p};draw();return;}
     const idx=hit(p);
     if(tool==='erase'){if(idx>=0){recordHistory();items.splice(idx,1);}selected=-1;draw();return;}
     selected=idx;
@@ -174,7 +185,21 @@
   function endPointer(){
     if(pointer){const x=Math.min(pointer.start.x,pointer.current.x),y=Math.min(pointer.start.y,pointer.current.y);
       const w=Math.abs(pointer.current.x-pointer.start.x),h=Math.abs(pointer.current.y-pointer.start.y);
-      if(w>12&&h>12){items.push({x,y,w,h,name:$('roomLabel').value.trim()||'عنصر',color:$('itemColor').value||colors[items.length%colors.length]});selected=items.length-1;}
+      if(w>12&&h>12){
+        const kind=tool;
+        let shape={x,y,w,h};
+        if(kind==='wall'){
+          const thickness=Math.max(7,Math.min(16,Math.min(w,h)||9));
+          if(w>=h){shape.y=y+h/2-thickness/2;shape.h=thickness;}else{shape.x=x+w/2-thickness/2;shape.w=thickness;}
+        }
+        if(kind==='door'||kind==='window'){
+          if(w>=h){shape.h=Math.max(8,Math.min(16,h));shape.y=y+(h-shape.h)/2;}
+          else{shape.w=Math.max(8,Math.min(16,w));shape.x=x+(w-shape.w)/2;}
+        }
+        const defaults={room:'مساحة',wall:'جدار',door:'باب',window:'نافذة'};
+        items.push({...shape,name:$('roomLabel').value.trim()||defaults[kind],color:$('itemColor').value||colors[items.length%colors.length],kind});
+        selected=items.length-1;
+      }
     }
     pointer=null;dragOffset=null;draw();
   }
@@ -187,7 +212,8 @@
   }));
   document.querySelectorAll('[data-tool]').forEach(btn=>btn.addEventListener('click',()=>{
     tool=btn.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===btn));
-    $('canvasMessage').textContent=tool==='room'?'اسحب على الشبكة لرسم عنصر جديد.':tool==='erase'?'المس العنصر لحذفه.':'اختر عنصراً لتحريكه.';
+    const messages={room:'اسحب لرسم مساحة معمارية.',wall:'اسحب لتحديد اتجاه وطول الجدار.',door:'اسحب لتحديد موضع وحجم الباب.',window:'اسحب لتحديد موضع وحجم النافذة.',erase:'المس العنصر لحذفه.',select:'اختر عنصراً لتحريكه.'};
+    $('canvasMessage').textContent=messages[tool]||'اختر أداة الرسم.';
   }));
   $('deleteSelected').onclick=()=>{if(selected>=0){recordHistory();items.splice(selected,1);selected=-1;draw();}};
   $('undoAction').onclick=undo;$('redoAction').onclick=redo;
