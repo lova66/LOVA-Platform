@@ -36,6 +36,10 @@ assert(catalog[4].programInfo.every(p => p.status === 'محرك LOVA أصلي' &
 for (const action of ['logo-grid','logo-symbol','brand-palette','type-specimen','logo-safe-area','brand-applications','brand-cover']) assert(app.includes(action), 'Missing native branding engine action: ' + action);
 assert(app.includes('function executeNativeEngine(action)'), 'Brand identity engine actions must be implemented');
 assert(app.includes("button.addEventListener('click',()=>executeNativeEngine(action))"), 'Brand identity engine controls must be actionable');
+assert.deepEqual(Array.from(catalog[5].programs), ['محرر المنطق والخوارزميات','مخطط تدفق','تصميم بنية البيانات']);
+assert.equal(catalog[5].programInfo.length, 3, 'Programming specialty must provide a native engine for each program');
+assert(catalog[5].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Programming engines must disclose their native scope');
+for (const action of ['flow-start','flow-input','flow-process','flow-decision','flow-output','flow-end','flow-template','data-entity','data-fields','data-relation','data-template']) assert(app.includes(action), 'Missing programming engine action: ' + action);
 assert.equal(catalog[3].programInfo.length, 7, 'Graphic design must document all seven listed programs');
 assert(catalog[3].programInfo.every(p => p.status && p.detail), 'Every graphic design program must disclose integration status and limits');
 assert.equal(catalog[2].programInfo.length, 8, 'Civil engineering must document all eight listed programs');
