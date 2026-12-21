@@ -17,7 +17,7 @@ const references = [...app.matchAll(/\$\('([^']+)'\)/g)].map(match => match[1]);
 const missing = [...new Set(references.filter(id => !ids.has(id)))];
 assert.deepEqual(missing, [], 'Every app.js element reference must exist in index.html');
 
-for (const required of ['planCanvas', 'projectsDrawer', 'exportSVG', 'exportDXF', 'exportCSV', 'exportJSON', 'importJSON', 'specialtyName', 'programName', 'itemX', 'itemY', 'itemW', 'itemH', 'itemName', 'applyItemProperties', 'entryCinema', 'skipIntro', 'specialtyWorkbench', 'workbenchTitle', 'workbenchDescription', 'workbenchTools']) {
+for (const required of ['planCanvas', 'projectsDrawer', 'exportSVG', 'exportDXF', 'exportCSV', 'exportJSON', 'importJSON', 'specialtyName', 'programName', 'itemX', 'itemY', 'itemW', 'itemH', 'itemName', 'itemColor', 'applyItemColor', 'applyItemProperties', 'entryCinema', 'skipIntro', 'specialtyWorkbench', 'workbenchTitle', 'workbenchDescription', 'workbenchTools']) {
   assert(ids.has(required), 'Missing required interface element: ' + required);
 }
 for (const required of ['./styles.css', './app.js', './manifest.webmanifest', './icons/lova.svg']) {
@@ -36,6 +36,8 @@ assert(app.includes('LWPOLYLINE'), 'DXF export must emit actual CAD polylines');
 assert(app.includes('text/csv'), 'CSV report export must be implemented');
 assert(app.includes('syncItemProperties'), 'Selected-item property editor must be wired to the canvas');
 assert(app.includes("$('applyItemProperties').onclick"), 'Selected-item property updates must be actionable');
+assert(app.includes("$('applyItemColor').onclick"), 'Selected-item color changes must be actionable');
+assert(app.includes("color:$('itemColor').value"), 'New manually drawn items must use the selected color');
 assert(css.includes('.projects-drawer'), 'Saved-project drawer must be styled');
 assert(css.includes('.entry-cinema'), 'Cinematic entry scene must be styled');
 assert(css.includes('.specialty-workbench'), 'Specialty workbench must be styled');
