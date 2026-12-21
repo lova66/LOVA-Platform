@@ -29,6 +29,9 @@ assert.deepEqual(Array.from(catalog[0].programs), ['Blender','FreeCAD','BlenderB
 assert.equal(catalog[0].programInfo.length, 8, 'Architecture must document all eight listed programs');
 assert.deepEqual(Array.from(catalog[1].programs), ['3ds Max + V-Ray','AutoCAD','SketchUp','Revit','Blender','Enscape','Twinmotion','Chief Architect']);
 assert.deepEqual(Array.from(catalog[2].programs), ['ETABS','SAP2000','AutoCAD Civil 3D','Revit','Tekla Structures','Autodesk InfraWorks','Robot Structural Analysis','SAFE']);
+assert.deepEqual(Array.from(catalog[3].programs), ['Adobe Photoshop','Adobe Illustrator','Adobe InDesign','CorelDRAW','Affinity Designer','Figma','Canva']);
+assert.equal(catalog[3].programInfo.length, 7, 'Graphic design must document all seven listed programs');
+assert(catalog[3].programInfo.every(p => p.status && p.detail), 'Every graphic design program must disclose integration status and limits');
 assert.equal(catalog[2].programInfo.length, 8, 'Civil engineering must document all eight listed programs');
 assert(catalog[2].programInfo.every(p => p.status && p.detail), 'Every civil program must disclose integration status and limits');
 assert.equal(catalog[1].programInfo.length, 8, 'Interior design must document all eight listed programs');
