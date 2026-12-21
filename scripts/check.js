@@ -36,6 +36,11 @@ assert(catalog[4].programInfo.every(p => p.status === 'محرك LOVA أصلي' &
 for (const action of ['logo-grid','logo-symbol','brand-palette','type-specimen','logo-safe-area','brand-applications','brand-cover']) assert(app.includes(action), 'Missing native branding engine action: ' + action);
 assert(app.includes('function executeNativeEngine(action)'), 'Brand identity engine actions must be implemented');
 assert(app.includes("button.addEventListener('click',()=>executeNativeEngine(action))"), 'Brand identity engine controls must be actionable');
+assert.deepEqual(Array.from(catalog[6].programs), ['مخطط واجهات المستخدم','خريطة تدفق الشاشات','مخطط بنية التطبيق']);
+assert.equal(catalog[6].programInfo.length, 3, 'Web and app specialty must document all three native engines');
+assert(catalog[6].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Web/app engines must disclose their scope and limits');
+for (const action of ['ui-screen','ui-navbar','ui-heading','ui-button','ui-input','ui-card','ui-flow-template','ui-flow-link','app-architecture','app-layer','app-service','app-data']) assert(app.includes(action), 'Missing web/app engine action: ' + action);
+assert(app.includes("it.kind==='ui-flow-link'"), 'Screen-flow connectors must render as visible lines');
 assert.deepEqual(Array.from(catalog[5].programs), ['محرر المنطق والخوارزميات','مخطط تدفق','تصميم بنية البيانات']);
 assert.equal(catalog[5].programInfo.length, 3, 'Programming specialty must provide a native engine for each program');
 assert(catalog[5].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Programming engines must disclose their native scope');
