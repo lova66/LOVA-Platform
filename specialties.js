@@ -21,7 +21,7 @@ window.LOVA_CATALOG = [
     {name:"Twinmotion",status:"غير مدمج",detail:"لا يوجد محرك Twinmotion أو مزامنة مشاهد معه داخل LOVA."},
     {name:"Chief Architect",status:"غير مدمج",detail:"لا يوجد تشغيل Chief Architect أو دعم ملفات المشروع الأصلية حالياً."}
   ],tools:["تخطيط الفراغات الداخلية","رسم الجدران","الأبواب والنوافذ","توزيع الأثاث","لوحة المواد والألوان","مسارات الحركة","قياس المساحات","تصدير DXF / SVG / JSON"]},
-  {id:"civil",name:"الهندسة المدنية والإنشائية",programs:["ETABS","SAP2000","AutoCAD Civil 3D","Revit","Tekla Structures","Autodesk InfraWorks","Robot Structural Analysis","SAFE"],workModes:["شبكة المحاور الإنشائية","رسم الكمرات والأعمدة والبلاطات","قياس الأطوال والمساحات","جدول كميات أولي"],programInfo:[
+  {id:"civil",name:"الهندسة المدنية والإنشائية",programs:["ETABS","SAP2000","AutoCAD Civil 3D","Revit","Tekla Structures","Autodesk InfraWorks","Robot Structural Analysis","SAFE"],workModes:["شبكة المحاور الإنشائية","رسم الكمرات والأعمدة والبلاطات","قياس الأطوال والمساحات وجدول الكميات الأولي"],programInfo:[
     {name:"ETABS",status:"غير مدمج",detail:"لا يوجد محرك تحليل ETABS أو استيراد/تصدير نماذجه الأصلية داخل LOVA."},
     {name:"SAP2000",status:"غير مدمج",detail:"لا يوجد محرك تحليل إنشائي SAP2000 أو اتصال API به."},
     {name:"AutoCAD Civil 3D",status:"تبادل DXF فقط",detail:"يتوفر تصدير DXF ثنائي الأبعاد؛ لا يوجد محرك Civil 3D أو تحرير DWG/سطوح/محاور أصلية."},
