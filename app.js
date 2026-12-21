@@ -31,6 +31,17 @@
       chip.textContent = name;
       tools.appendChild(chip);
     });
+    if (specialty.id === 'branding') {
+      const actions = programName === 'استوديو الشعارات'
+        ? [['logo-grid','إنشاء شبكة شعار'],['logo-symbol','تكوين رمز متجهي'],['brand-palette','إنشاء لوحة ألوان'],['type-specimen','بطاقة الخطوط']]
+        : programName === 'نظام الهوية'
+          ? [['brand-palette','بناء لوحة الهوية'],['brand-applications','تطبيقات الهوية'],['logo-safe-area','مساحة أمان الشعار'],['type-specimen','نظام الخطوط']]
+          : [['brand-cover','إنشاء غلاف الدليل'],['brand-palette','صفحة الألوان'],['logo-safe-area','قواعد الشعار'],['brand-applications','صفحات التطبيقات']];
+      actions.forEach(([action,label]) => {
+        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
+        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+      });
+    }
   }
   function fillPrograms(selectedProgram) {
     const specialty = catalog.find(item => item.name === $('specialtyName').value);
@@ -127,6 +138,31 @@
       ctx.setLineDash([5,4]);ctx.strokeStyle='#d47b3d';ctx.strokeRect(x,y,Math.abs(pointer.current.x-pointer.start.x),Math.abs(pointer.current.y-pointer.start.y));ctx.setLineDash([]);
     }
     ctx.restore(); $('elementCount').textContent=items.length;
+  }
+  function executeNativeEngine(action){
+    const palette=['#687342','#d47b3d','#eee7d7','#263b2d','#9a9b83'];
+    const add=(x,y,w,h,name,color,kind='brand')=>({x,y,w,h,name,color,kind});
+    const startX=30+(items.length%3)*18,startY=30+(items.length%4)*16;
+    let batch=[];
+    if(action==='logo-grid'){
+      batch=[add(startX,startY,260,180,'شبكة بناء الشعار','#eee7d7'),add(startX+35,startY+30,70,70,'منطقة الرمز','#687342'),add(startX+125,startY+48,105,28,'اسم العلامة','#d47b3d'),add(startX+125,startY+88,90,16,'الوصف المختصر','#263b2d')];
+    }else if(action==='logo-symbol'){
+      batch=[add(startX,startY,190,190,'حاوية الرمز','#eee7d7'),add(startX+35,startY+35,120,120,'الكتلة الأساسية','#687342'),add(startX+65,startY+65,60,60,'العنصر الداخلي','#d47b3d')];
+    }else if(action==='brand-palette'){
+      batch=[add(startX,startY,300,105,'لوحة ألوان الهوية','#eee7d7'),...palette.map((c,i)=>add(startX+12+i*56,startY+35,46,46,c,c))];
+    }else if(action==='type-specimen'){
+      batch=[add(startX,startY,320,150,'نظام الخطوط','#eee7d7'),add(startX+18,startY+30,284,28,'عنوان رئيسي · Aa','#687342'),add(startX+18,startY+68,284,24,'عنوان فرعي · Aa','#d47b3d'),add(startX+18,startY+102,284,18,'نص أساسي · Aa','#263b2d')];
+    }else if(action==='logo-safe-area'){
+      batch=[add(startX,startY,280,190,'مساحة أمان الشعار','#eee7d7'),add(startX+50,startY+38,180,110,'حدود الشعار','#687342'),add(startX+70,startY+58,140,70,'منطقة الاستخدام','#d47b3d')];
+    }else if(action==='brand-applications'){
+      batch=[add(startX,startY,320,190,'تطبيقات الهوية','#eee7d7'),add(startX+15,startY+40,85,125,'بطاقة العمل','#687342'),add(startX+115,startY+40,85,125,'الغلاف','#d47b3d'),add(startX+215,startY+40,90,125,'المنشور','#263b2d')];
+    }else if(action==='brand-cover'){
+      batch=[add(startX,startY,320,210,'دليل الهوية البصرية','#eee7d7'),add(startX+22,startY+50,120,120,'رمز العلامة','#687342'),add(startX+160,startY+70,140,24,'اسم العلامة','#d47b3d'),add(startX+160,startY+108,120,16,'إصدار الدليل 01','#263b2d')];
+    }
+    if(!batch.length)return;
+    recordHistory();items.push(...batch);selected=items.length-1;draw();
+    $('canvasMessage').textContent='تم إنشاء عناصر محرك الهوية الأصلي؛ يمكنك تحديد كل عنصر وتغيير اسمه وأبعاده ولونه ثم تصدير اللوحة SVG.';
+    document.querySelector('[data-tab="manual"]')?.click();
   }
   function syncItemProperties(){
     const fields=['itemX','itemY','itemW','itemH','itemName','itemColor','applyItemColor','applyItemProperties'];
