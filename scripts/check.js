@@ -30,6 +30,12 @@ assert.equal(catalog[0].programInfo.length, 8, 'Architecture must document all e
 assert.deepEqual(Array.from(catalog[1].programs), ['3ds Max + V-Ray','AutoCAD','SketchUp','Revit','Blender','Enscape','Twinmotion','Chief Architect']);
 assert.deepEqual(Array.from(catalog[2].programs), ['ETABS','SAP2000','AutoCAD Civil 3D','Revit','Tekla Structures','Autodesk InfraWorks','Robot Structural Analysis','SAFE']);
 assert.deepEqual(Array.from(catalog[3].programs), ['Adobe Photoshop','Adobe Illustrator','Adobe InDesign','CorelDRAW','Affinity Designer','Figma','Canva']);
+assert.deepEqual(Array.from(catalog[4].programs), ['استوديو الشعارات','نظام الهوية','دليل العلامة']);
+assert.equal(catalog[4].programInfo.length, 3, 'Brand identity specialty must provide a native engine for each program');
+assert(catalog[4].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Brand identity engines must disclose their native scope');
+for (const action of ['logo-grid','logo-symbol','brand-palette','type-specimen','logo-safe-area','brand-applications','brand-cover']) assert(app.includes(action), 'Missing native branding engine action: ' + action);
+assert(app.includes('function executeNativeEngine(action)'), 'Brand identity engine actions must be implemented');
+assert(app.includes("button.addEventListener('click',()=>executeNativeEngine(action))"), 'Brand identity engine controls must be actionable');
 assert.equal(catalog[3].programInfo.length, 7, 'Graphic design must document all seven listed programs');
 assert(catalog[3].programInfo.every(p => p.status && p.detail), 'Every graphic design program must disclose integration status and limits');
 assert.equal(catalog[2].programInfo.length, 8, 'Civil engineering must document all eight listed programs');
