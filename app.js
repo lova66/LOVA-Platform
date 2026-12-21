@@ -169,7 +169,7 @@
   function hit(p){for(let i=items.length-1;i>=0;i--){const a=items[i];if(p.x>=a.x&&p.x<=a.x+a.w&&p.y>=a.y&&p.y<=a.y+a.h)return i;}return -1;}
   canvas.addEventListener('pointerdown',e=>{
     e.preventDefault();canvas.setPointerCapture(e.pointerId);const p=point(e);
-    if(['room','wall','door','window','furniture'].includes(tool)){recordHistory();pointer={start:p,current:p};draw();return;}
+    if(['room','wall','door','window','furniture','beam','column','slab'].includes(tool)){recordHistory();pointer={start:p,current:p};draw();return;}
     const idx=hit(p);
     if(tool==='erase'){if(idx>=0){recordHistory();items.splice(idx,1);}selected=-1;draw();return;}
     selected=idx;
@@ -192,11 +192,14 @@
           const thickness=Math.max(7,Math.min(16,Math.min(w,h)||9));
           if(w>=h){shape.y=y+h/2-thickness/2;shape.h=thickness;}else{shape.x=x+w/2-thickness/2;shape.w=thickness;}
         }
+        if(kind==='beam'){const thickness=Math.max(10,Math.min(22,Math.min(w,h)||14));if(w>=h){shape.y=y+h/2-thickness/2;shape.h=thickness;}else{shape.x=x+w/2-thickness/2;shape.w=thickness;}}
+        if(kind==='column'){const side=Math.max(18,Math.min(36,Math.min(w,h)));shape={x:x+w/2-side/2,y:y+h/2-side/2,w:side,h:side};}
+        if(kind==='slab'){shape.kind='slab';}
         if(kind==='door'||kind==='window'){
           if(w>=h){shape.h=Math.max(8,Math.min(16,h));shape.y=y+(h-shape.h)/2;}
           else{shape.w=Math.max(8,Math.min(16,w));shape.x=x+(w-shape.w)/2;}
         }
-        const defaults={room:'مساحة',wall:'جدار',door:'باب',window:'نافذة',furniture:'قطعة أثاث'};
+        const defaults={room:'مساحة',wall:'جدار',door:'باب',window:'نافذة',furniture:'قطعة أثاث',beam:'كمرة',column:'عمود',slab:'بلاطة'};
         items.push({...shape,name:$('roomLabel').value.trim()||defaults[kind],color:$('itemColor').value||colors[items.length%colors.length],kind});
         selected=items.length-1;
       }
@@ -212,7 +215,7 @@
   }));
   document.querySelectorAll('[data-tool]').forEach(btn=>btn.addEventListener('click',()=>{
     tool=btn.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x===btn));
-    const messages={room:'اسحب لرسم مساحة معمارية.',wall:'اسحب لتحديد اتجاه وطول الجدار.',door:'اسحب لتحديد موضع وحجم الباب.',window:'اسحب لتحديد موضع وحجم النافذة.',furniture:'اسحب لرسم قطعة أثاث داخل الفراغ.',erase:'المس العنصر لحذفه.',select:'اختر عنصراً لتحريكه.'};
+    const messages={room:'اسحب لرسم مساحة معمارية.',wall:'اسحب لتحديد اتجاه وطول الجدار.',door:'اسحب لتحديد موضع وحجم الباب.',window:'اسحب لتحديد موضع وحجم النافذة.',furniture:'اسحب لرسم قطعة أثاث داخل الفراغ.',beam:'اسحب لرسم كمرة أفقية أو رأسية.',column:'اسحب لتحديد موضع العمود الإنشائي.',slab:'اسحب لرسم حدود البلاطة.',erase:'المس العنصر لحذفه.',select:'اختر عنصراً لتحريكه.'};
     $('canvasMessage').textContent=messages[tool]||'اختر أداة الرسم.';
   }));
   $('deleteSelected').onclick=()=>{if(selected>=0){recordHistory();items.splice(selected,1);selected=-1;draw();}};
