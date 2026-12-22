@@ -109,7 +109,7 @@ function findFileInput(root,acceptPart){if(root.tagName==='input'&&String(root.a
  assert(findInteriorAction(kritaPanel.host,'إعادة'),'Interior Krita must expose redo');
  const paintCanvas=(function findCanvas(n){if(n.tagName==='canvas')return n;for(const child of n.children||[]){const found=findCanvas(child);if(found)return found;}return null;})(kritaPanel.host);assert(paintCanvas&&paintCanvas.listeners.pointerdown,'Interior Krita must accept brush pointer input');
  paintCanvas.listeners.pointerdown[0]({clientX:12,clientY:18});paintCanvas.listeners.pointerup[0]();
- findInteriorAction(kritaPanel.host,'تراجع').click();findInteriorAction(kritaPanel.host,'إعادة').click();
+ findInteriorAction(kritaPanel.host,'تراجع').click();findInteriorAction(kritaPanel.host,'إعادة').click();findInteriorAction(kritaPanel.host,'حفظ الرسم داخل المشروع').click();assert.equal(kritaItems[0].kind,'krita-raster');assert(String(kritaItems[0].raster).startsWith('data:image/png;base64,'),'Krita must persist raster PNG data in the project');
  const qgisRuntime=makeRuntime('architecture-suite.js','LOVA_ARCH_SUITE'),qgisItems=[],qgisHistory={count:0},qgisPanel=mount(qgisRuntime,'QGIS',qgisItems,qgisHistory);
  const geoInput=findFileInput(qgisPanel.host,'.geojson');assert(geoInput,'Architecture QGIS must expose GeoJSON import');
  geoInput.files=[{text:async()=>JSON.stringify({type:'FeatureCollection',features:[{type:'Feature',properties:{name:'Site boundary'},geometry:{type:'Polygon',coordinates:[[[0,0],[6,0],[6,4],[0,4],[0,0]]]}}]})}];await geoInput.listeners.change[0]();
