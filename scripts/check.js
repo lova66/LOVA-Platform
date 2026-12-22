@@ -80,7 +80,7 @@ function findFileInput(root,acceptPart){if(root.tagName==='input'&&String(root.a
  assert.equal(grassImportItems.length,1);assert.equal(grassImportItems[0].landscape.analysis,'user-supplied-elevation-csv');
  assert.equal(grassImportItems[0].landscape.min,10);assert.equal(grassImportItems[0].landscape.max,15);assert.equal(grassImportItems[0].landscape.mean,12.5);
  findInteriorAction(grassImportPanel.host,'تصدير شبكة الارتفاعات CSV').click();
- assert(grassImportRuntime.blobs.some(b=>b.type==='text/csv'&&String(b.parts[0]).includes('10,11,12')),'GRASS GIS must export the imported elevation grid');
+ assert(grassImportRuntime.blobs.some(b=>b.type==='text/csv;charset=utf-8'&&String(b.parts[0]).includes('10,11,12')),'GRASS GIS must export the imported elevation grid');
  const badGrassRuntime=makeRuntime('landscape-suite.js','LOVA_LANDSCAPE_SUITE'),badGrassItems=[],badGrassHistory={count:0},badGrassPanel=mount(badGrassRuntime,'GRASS GIS',badGrassItems,badGrassHistory);
  const badGrassCsv=(function findTextarea(n){if(n.tagName==='textarea')return n;for(const child of n.children||[]){const found=findTextarea(child);if(found)return found;}return null;})(badGrassPanel.host);badGrassCsv.value='1,2\n3,nope';
  findInteriorAction(badGrassPanel.host,'استيراد شبكة ارتفاعات CSV').click();assert.equal(badGrassItems.length,0,'Invalid elevation values must be rejected');
