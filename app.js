@@ -234,15 +234,10 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
-    if (specialty.id === 'science') {
-      const actions = programName === 'مخطط التجربة العلمية'
-        ? [['science-experiment','إنشاء مخطط تجربة'],['science-step','إضافة خطوة تجربة'],['science-variable','إضافة متغير / أداة']]
-        : programName === 'تنظيم بيانات التجربة'
-          ? [['science-data-table','إنشاء جدول قياسات'],['science-data-row','إضافة صف قياس']]
-          : [['science-relationship-plot','إنشاء رسم علاقات علمية'],['science-plot-point','إضافة مجموعة بيانات توضيحية']];
-      actions.forEach(([action,label]) => {
-        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
-        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+    if (specialty.id === 'science' && programName && window.LOVA_SCIENCE_SUITE) {
+      window.LOVA_SCIENCE_SUITE.mount({tools,programName,
+        addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر التجربة والقياسات والرسم العلمي إلى المشروع.';},
+        getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'health' && programName && window.LOVA_HEALTH_SUITE) {
