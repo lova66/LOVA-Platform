@@ -212,15 +212,10 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
-    if (specialty.id === 'electrical') {
-      const actions = programName === 'مخطط الدوائر'
-        ? [['elec-circuit','إنشاء دائرة أساسية'],['elec-component','إضافة عنصر دائرة'],['elec-ground','إضافة رمز تأريض']]
-        : programName === 'توزيع الأحمال'
-          ? [['elec-load-board','إنشاء لوحة توزيع أحمال'],['elec-load','إضافة حمل']]
-          : [['elec-wiring','إنشاء مخطط توصيلات'],['elec-terminal','إضافة نقطة توصيل']];
-      actions.forEach(([action,label]) => {
-        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
-        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+    if (specialty.id === 'electrical' && programName && window.LOVA_ELECTRICAL_SUITE) {
+      window.LOVA_ELECTRICAL_SUITE.mount({tools,programName,
+        addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر الدوائر والأحمال والتوصيلات إلى المشروع.';},
+        getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'mechanical' && programName && window.LOVA_MECHANICAL_SUITE) {
