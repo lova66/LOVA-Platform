@@ -38,6 +38,13 @@ assert(app.includes('function executeNativeEngine(action)'), 'Brand identity eng
 assert(app.includes("button.addEventListener('click',()=>executeNativeEngine(action))"), 'Brand identity engine controls must be actionable');
 assert.deepEqual(Array.from(catalog[7].programs), ['تخطيط الحقول','تصميم شبكة الري','تخطيط المحاصيل وتقدير المساحات']);
 assert.deepEqual(Array.from(catalog[8].programs), ['مخطط إجراءات الرعاية','تنظيم مساحة العيادة','مخطط التوعية الصحية']);
+assert.deepEqual(Array.from(catalog[9].programs), ['مخطط التجربة العلمية','تنظيم بيانات التجربة','رسم العلاقات العلمية']);
+assert.equal(catalog[9].programInfo.length, 3, 'Science specialty must document all three native engines');
+assert(catalog[9].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Science engines must disclose scope and limitations');
+for (const action of ['science-experiment','science-step','science-variable','science-data-table','science-data-row','science-relationship-plot','science-plot-point']) assert(app.includes("action==='"+action+"'"), 'Missing science engine action: ' + action);
+for (const kind of ['science-step','science-table','science-plot']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing science canvas renderer: ' + kind);
+assert(app.includes("specialty.id === 'science'"), 'Science workbench must expose native actions');
+
 assert.equal(catalog[8].programInfo.length, 3, 'Health specialty must document all three native engines');
 assert(catalog[8].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Health engines must disclose scope and clinical limits');
 for (const action of ['health-care-flow','health-care-step','health-decision','health-clinic-plan','health-room','health-service-zone','health-awareness-board','health-poster-title','health-message']) assert(app.includes(action), 'Missing health engine action: ' + action);
