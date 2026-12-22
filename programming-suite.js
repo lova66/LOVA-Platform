@@ -1,0 +1,52 @@
+/* LOVA Programming Suite — algorithm design, flowcharts and data modelling. */
+(()=>{'use strict';
+const E=(t,a={},s='')=>{const n=document.createElement(t);Object.entries(a).forEach(([k,v])=>n.setAttribute(k,v));if(s)n.textContent=s;return n;};
+const B=(s,f)=>{const b=E('button',{type:'button',class:'engine-action'},s);b.addEventListener('click',f);return b;};
+const F=(s,v,t='text')=>{const l=E('label',{class:'arch-field'},s),i=E('input',{type:t,value:String(v)});l.appendChild(i);return{wrap:l,input:i};};
+const D=(n,data,type='application/json')=>{const u=URL.createObjectURL(new Blob([data],{type})),a=E('a',{href:u,download:n});document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(u);};
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function mount({tools,programName,addItems,getItems,getSelectedItem,recordHistory,refresh}){
+const panel=E('section',{class:'arch-suite-panel programming-suite-panel'}),title=E('h3',{},'LOVA · '+programName),desc=E('p',{class:'arch-suite-note'},'محرك برمجة بصري أصلي؛ يحفظ المخططات وبيانات النمذجة ضمن المشروع. لا ينفذ شيفرات غير موثوقة ولا ينشئ قاعدة بيانات فعلية.'),status=E('p',{class:'arch-suite-status','aria-live':'polite'},'جاهز.');
+const name=F('اسم العنصر / المتغير','value'),detail=F('الوصف أو التعبير','أدخل قيمة'),x=F('موضع X',70,'number'),y=F('موضع Y',60,'number');
+const fields=E('div',{class:'interior-engine-fields'});[name.wrap,detail.wrap,x.wrap,y.wrap].forEach(n=>fields.appendChild(n));panel.append(title,desc,fields);
+const items=()=>getItems().filter(o=>o.programming?.suite==='LOVA-PROGRAMMING');
+const safePos=()=>{const X=Number(x.input.value),Y=Number(y.input.value);if(!Number.isFinite(X)||!Number.isFinite(Y)||Math.abs(X)>10000||Math.abs(Y)>10000)throw Error('الموضع غير صالح؛ استخدم قيماً بين -10000 و10000.');return{X,Y};};
+const add=(kind,label,meta={})=>{const {X,Y}=safePos(),n=items().length;const shape=({start:[190,48],input:[220,58],process:[220,64],decision:[150,90],output:[220,58],end:[190,48],entity:[260,150],field:[230,30],relation:[150,42],connector:[160,24]})[meta.shape]||[220,64];const item={x:X,y:Y+n*8,w:shape[0],h:shape[1],name:name.input.value||label,color:meta.color||'#eee7d7',kind,programming:{suite:'LOVA-PROGRAMMING',program:programName,label,description:detail.input.value,...meta}};addItems([item]);status.textContent='أضيف: '+label;};
+const act=(label,fn)=>panel.appendChild(B(label,()=>{try{fn();}catch(e){status.textContent=e.message;}}));
+const exportJson=()=>D('lova-programming-'+slug(programName)+'.json',JSON.stringify({format:'LOVA-PROGRAMMING-1',program:programName,elements:items()},null,2));
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'workspace';
+const csv=rows=>rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n');
+if(programName==='محرر المنطق والخوارزميات'){
+const variable=F('اسم المتغير','total'),operator=E('select',{class:'arch-select'});[['assign','إسناد'],['add','جمع'],['subtract','طرح'],['compare','مقارنة'],['loop','تكرار']].forEach(([v,t])=>operator.appendChild(new Option(t,v)));const ol=E('label',{class:'arch-field'},'نوع العملية');ol.appendChild(operator);panel.appendChild(ol);panel.appendChild(variable.wrap);
+act('إضافة بداية',()=>add('flow-start','بداية',{shape:'start',algorithm:{opcode:'START'}}));
+act('إضافة إدخال متغير',()=>add('flow-input','إدخال',{shape:'input',algorithm:{opcode:'INPUT',variable:variable.input.value}}));
+act('إضافة عملية حسابية',()=>add('flow-process','عملية',{shape:'process',algorithm:{opcode:operator.value,variable:variable.input.value,expression:detail.input.value}}));
+act('إضافة شرط',()=>add('flow-decision','شرط',{shape:'decision',algorithm:{opcode:'IF',condition:detail.input.value||'condition'}}));
+act('إضافة إخراج',()=>add('flow-output','إخراج',{shape:'output',algorithm:{opcode:'OUTPUT',expression:detail.input.value||variable.input.value}}));
+act('إضافة نهاية',()=>add('flow-end','نهاية',{shape:'end',algorithm:{opcode:'END'}}));
+act('إنشاء خوارزمية مجموع الأعداد',()=>{const steps=[['flow-start','بداية','START'],['flow-input','إدخال n','INPUT'],['flow-process','total = 0','ASSIGN'],['flow-process','i = 1 إلى n','LOOP'],['flow-process','total = total + i','ADD'],['flow-output','اطبع total','OUTPUT'],['flow-end','نهاية','END']];const {X,Y}=safePos();addItems(steps.map((s,i)=>({x:X+12,y:Y+i*82,w:220,h:58,name:s[1],color:['#687342','#d47b3d','#eee7d7','#9a9b83','#eee7d7','#d7dfc5','#263b2d'][i],kind:s[0],programming:{suite:'LOVA-PROGRAMMING',program:programName,label:s[1],algorithm:{opcode:s[2],order:i+1}}})));status.textContent='أنشئت خوارزمية الجمع من 7 خطوات.';});
+act('تصدير خطوات الخوارزمية CSV',()=>D('lova-algorithm-steps.csv',csv([['Order','Opcode','Name','Expression'],...items().filter(o=>o.programming.algorithm).map((o,i)=>[i+1,o.programming.algorithm.opcode,o.name,o.programming.algorithm.expression||o.programming.algorithm.condition||''])]),'text/csv'));
+}else if(programName==='مخطط تدفق'){
+const decision=E('select',{class:'arch-select'});[['yes-no','نعم / لا'],['true-false','صحيح / خطأ'],['case','حالات متعددة']].forEach(([v,t])=>decision.appendChild(new Option(t,v)));const dl=E('label',{class:'arch-field'},'مخارج القرار');dl.appendChild(decision);panel.appendChild(dl);
+act('إضافة عقدة بداية',()=>add('flow-start','بداية',{shape:'start',flow:{nodeType:'terminator'}}));
+act('إضافة إدخال / إخراج',()=>add('flow-input','إدخال / إخراج',{shape:'input',flow:{nodeType:'io'}}));
+act('إضافة عملية',()=>add('flow-process','عملية',{shape:'process',flow:{nodeType:'process'}}));
+act('إضافة قرار متشعب',()=>add('flow-decision','قرار',{shape:'decision',flow:{nodeType:'decision',branches:decision.value}}));
+act('إضافة نهاية',()=>add('flow-end','نهاية',{shape:'end',flow:{nodeType:'terminator'}}));
+act('إنشاء تدفق تحقق تسجيل الدخول',()=>{const {X,Y}=safePos(),steps=[['flow-start','بدء'],['flow-input','إدخال اسم المستخدم وكلمة المرور'],['flow-decision','هل البيانات صحيحة؟'],['flow-output','فتح لوحة المستخدم'],['flow-output','عرض رسالة خطأ'],['flow-end','نهاية']];addItems(steps.map((s,i)=>({x:X+(i===4?250:0),y:Y+(i===4?245:i*82),w:i===2?160:240,h:i===2?90:58,name:s[1],color:['#687342','#d47b3d','#9a9b83','#d7dfc5','#f2c8a9','#263b2d'][i],kind:s[0],programming:{suite:'LOVA-PROGRAMMING',program:programName,label:s[1],flow:{nodeType:['terminator','io','decision','process','process','terminator'][i],branch:i===3?'yes':i===4?'no':null,sequence:i+1}}})));status.textContent='أضيف نموذج تدفق تسجيل الدخول؛ حرّك العقد واربطها من مساحة العمل.';});
+act('تصدير مخطط التدفق JSON',exportJson);
+}else if(programName==='تصميم بنية البيانات'){
+const entity=F('اسم الكيان','User'),field=F('اسم الحقل','id'),type=E('select',{class:'arch-select'});[['INTEGER','INTEGER'],['TEXT','TEXT'],['BOOLEAN','BOOLEAN'],['DATE','DATE'],['TIMESTAMP','TIMESTAMP'],['DECIMAL','DECIMAL'],['UUID','UUID']].forEach(([v,t])=>type.appendChild(new Option(t,v)));const tl=E('label',{class:'arch-field'},'نوع الحقل');tl.appendChild(type);panel.append(entity.wrap,field.wrap,tl);
+const relation=E('select',{class:'arch-select'});[['1:1','واحد إلى واحد'],['1:N','واحد إلى متعدد'],['N:M','متعدد إلى متعدد']].forEach(([v,t])=>relation.appendChild(new Option(t,v)));const rl=E('label',{class:'arch-field'},'نوع العلاقة');rl.appendChild(relation);panel.appendChild(rl);
+act('إنشاء كيان',()=>{const e=entity.input.value.trim();if(!/^[A-Za-z_][A-Za-z0-9_]{0,39}$/.test(e))throw Error('اسم الكيان يجب أن يبدأ بحرف أو _ ويحتوي أحرفاً وأرقاماً فقط.');add('data-entity','كيان '+e,{shape:'entity',entity:{name:e,fields:[]}});});
+act('إضافة حقل للكيان',()=>{const e=entity.input.value.trim(),f=field.input.value.trim();if(!/^[A-Za-z_][A-Za-z0-9_]{0,39}$/.test(e)||!/^[A-Za-z_][A-Za-z0-9_]{0,39}$/.test(f))throw Error('اسم الكيان والحقل غير صالح.');add('data-field','حقل '+f,{shape:'field',entity:{name:e,field:f,type:type.value,nullable:true,primaryKey:f==='id'}});});
+act('إضافة علاقة',()=>{const a=entity.input.value.trim(),b=detail.input.value.trim();if(!/^[A-Za-z_][A-Za-z0-9_]{0,39}$/.test(a)||!/^[A-Za-z_][A-Za-z0-9_]{0,39}$/.test(b)||a===b)throw Error('أدخل اسم كيانين مختلفين وصالحين: الكيان الأول في اسمه والثاني في الوصف.');add('data-relation','علاقة '+a+' → '+b,{shape:'relation',entity:{relationType:relation.value,from:a,to:b}});});
+act('إنشاء نموذج مستخدمين ومشاريع',()=>{const {X,Y}=safePos();const rows=[['User','id','UUID'],['User','email','TEXT'],['User','created_at','TIMESTAMP'],['Project','id','UUID'],['Project','user_id','UUID'],['Project','title','TEXT']];addItems(rows.map((r,i)=>({x:X+(i>2?310:0),y:Y+(i%3)*54,w:250,h:38,name:r[0]+'.'+r[1],color:'#d7dfc5',kind:'data-field',programming:{suite:'LOVA-PROGRAMMING',program:programName,label:'حقل',entity:{name:r[0],field:r[1],type:r[2],primaryKey:r[1]==='id',nullable:r[1]!=='id'}}})));addItems([{x:X,y:Y+170,w:250,h:110,name:'User',color:'#eee7d7',kind:'data-entity',programming:{suite:'LOVA-PROGRAMMING',program:programName,entity:{name:'User'}}},{x:X+310,y:Y+170,w:250,h:110,name:'Project',color:'#eee7d7',kind:'data-entity',programming:{suite:'LOVA-PROGRAMMING',entity:{name:'Project'}}},{x:X+240,y:Y+210,w:90,h:35,name:'1:N',color:'#d47b3d',kind:'data-relation',programming:{suite:'LOVA-PROGRAMMING',entity:{from:'User',to:'Project',relationType:'1:N'}}}]);status.textContent='أنشئ نموذج User / Project مع الحقول والعلاقة.';});
+act('تصدير SQL DDL',()=>{const entities={};items().forEach(o=>{const e=o.programming.entity;if(e?.name&&e.field){(entities[e.name]??=[]).push(e);}});const names=Object.keys(entities);if(!names.length)throw Error('أضف حقولاً للكيانات قبل تصدير SQL.');const sql=names.map(n=>'CREATE TABLE "'+n+'" (\n'+entities[n].map(f=>'  "'+f.field+'" '+f.type+(f.primaryKey?' PRIMARY KEY':'')+(f.nullable?'':' NOT NULL')).join(',\n')+'\n);').join('\n\n');D('lova-data-model.sql',sql,'text/sql');});
+act('تصدير قاموس البيانات CSV',()=>D('lova-data-dictionary.csv',csv([['Entity','Field','Type','Primary Key','Nullable'],...items().filter(o=>o.programming.entity?.field).map(o=>{const e=o.programming.entity;return[e.name,e.field,e.type,e.primaryKey?'yes':'no',e.nullable?'yes':'no'];})]),'text/csv'));
+}
+act('تصدير بيانات مساحة البرمجة JSON',exportJson);
+panel.appendChild(status);tools.appendChild(panel);
+}
+window.LOVA_PROGRAMMING_SUITE={mount,programs:['محرر المنطق والخوارزميات','مخطط تدفق','تصميم بنية البيانات']};
+})();
