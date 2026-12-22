@@ -28,6 +28,8 @@ act('إضافة بطاقة مادة',()=>add('product-material','مادة الم
 act('إضافة خاصية / مواصفة',()=>add('product-property','خاصية المنتج',{property:{name:property.input.value,value:propertyValue.input.value,source:'user-entered',verified:false}}));
 act('تصدير جدول المواصفات CSV',()=>D('lova-product-specifications.csv',csv([['Name','Material','Property','Value','Description'],...items().map(o=>[o.name,o.product.material?.name||'',o.product.property?.name||'',o.product.property?.value||'',o.product.description])]),'text/csv'));
 }
+const svg=()=>{const rows=items().map(o=>'<g><rect x="'+Number(o.x||0)+'" y="'+Number(o.y||0)+'" width="'+Number(o.w||180)+'" height="'+Number(o.h||70)+'" rx="5" fill="'+String(o.color||'#d7dfc5')+'" stroke="#59663c"/><text x="'+(Number(o.x||0)+Number(o.w||180)/2)+'" y="'+(Number(o.y||0)+24)+'" text-anchor="middle" font-size="13" fill="#303728">'+String(o.name||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</text></g>').join('');return '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">'+rows+'</svg>';};
+act('تصدير معاينة SVG',()=>D('lova-product-preview.svg',svg(),'image/svg+xml'));
 act('تصدير بيانات المنتج JSON',json);p.appendChild(status);tools.appendChild(p);
 }
 window.LOVA_PRODUCT_SUITE={mount,programs:['تخطيط المنتج ومكوناته','لوحة مواصفات المنتج']};
