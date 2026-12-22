@@ -44,6 +44,15 @@ assert.deepEqual(Array.from(catalog[11].programs), ['مخطط الدوائر','�
 assert.deepEqual(Array.from(catalog[12].programs), ['تخطيط خطوط الإنتاج','مخطط سير العمليات']);
 
 assert.deepEqual(Array.from(catalog[13].programs), ['تقييم الأثر البيئي','تخطيط موارد الطاقة']);
+
+assert.deepEqual(Array.from(catalog[14].programs), ['تخطيط المنتج ومكوناته','لوحة مواصفات المنتج']);
+assert.equal(catalog[14].workModes.length, 2, 'Product design specialty must preserve two declared work modes');
+assert.equal(catalog[14].programInfo.length, 2, 'Product design specialty must document both native engines');
+assert(catalog[14].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Product design engine scope and limitations must be disclosed');
+for (const action of ['product-plan','product-component','product-dimension','product-spec-board','product-material','product-property']) assert(app.includes("action==='"+action+"'"), 'Missing product design action: ' + action);
+for (const kind of ['product-component','product-dimension','product-material','product-property','product-board','product-spec-board']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing product design canvas renderer: ' + kind);
+assert(app.includes("specialty.id === 'product'"), 'Product design workbench must expose native actions');
+
 assert.equal(catalog[13].workModes.length, 2, 'Environment and energy specialty must preserve two declared work modes');
 assert.equal(catalog[13].programInfo.length, 2, 'Environment and energy specialty must document both native engines');
 assert(catalog[13].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Environment and energy engine scope and limitations must be disclosed');
