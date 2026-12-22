@@ -45,6 +45,12 @@ assert.deepEqual(Array.from(catalog[12].programs), ['تخطيط خطوط الإ�
 
 assert.deepEqual(Array.from(catalog[13].programs), ['تقييم الأثر البيئي','تخطيط موارد الطاقة']);
 
+assert.deepEqual(Array.from(catalog[21].programs), ['مخطط استعمالات الأراضي','تخطيط الأحياء']);
+assert.equal(catalog[21].programInfo.length, 2, 'Urban planning must document both native engines');
+assert(catalog[21].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Urban engines must disclose scope and limits');
+for (const action of ['urban-landuse-board','urban-zone','urban-road','urban-facility','urban-green','urban-note','urban-neighborhood-board','urban-block','urban-service','urban-access']) assert(app.includes("action==='"+action+"'"), 'Missing urban action: ' + action);
+for (const kind of ['urban-landuse-board','urban-neighborhood-board','urban-zone','urban-road','urban-facility','urban-green','urban-block','urban-service','urban-note','urban-access']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing urban renderer: ' + kind);
+assert(app.includes("specialty.id === 'urban'"), 'Urban workbench must expose native actions');
 assert.deepEqual(Array.from(catalog[20].programs), ['نموذج العمل التجاري','خطة الحملة التسويقية']);
 assert.equal(catalog[20].programInfo.length, 2, 'Business must document both native engines');
 assert(catalog[20].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Business engines must disclose scope and limits');
