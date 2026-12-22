@@ -11,6 +11,7 @@ const catalogSource = fs.readFileSync('specialties.js', 'utf8');
 const externalSource = fs.readFileSync('external-tools.js', 'utf8');
 const scadSource = fs.readFileSync('architecture-openscad.js', 'utf8');
 const suiteSource = fs.readFileSync('architecture-suite.js', 'utf8');
+const blenderSource = suiteSource.slice(suiteSource.indexOf("if(programName==='Blender')"), suiteSource.indexOf("if(programName==='FreeCAD')"));
 const scadSandbox = { window: {} };
 vm.runInNewContext(scadSource, scadSandbox);
 const catalogSandbox = { window: {} };
@@ -285,3 +286,7 @@ assert.equal((app.match(/window\.LOVA_ARCH_SUITE\.mount\(/g)||[]).length, 1, 'Ar
 assert(suiteSource.includes("kind:'blender-3d-primitive'"), 'Blender primitives must be stored as project canvas items');
 assert(suiteSource.includes("scene=()=>getItems().filter(o=>o.kind==='blender-3d-primitive')"), 'Blender scene must be reconstructed from saved project items');
 assert(app.includes("if(it.kind==='blender-3d-primitive')"), 'Blender primitives must render on the shared canvas and SVG export');
+
+assert(blenderSource.includes("o.sceneKind==='box'"), 'Blender preview and OBJ export must branch on the saved primitive type');
+assert(blenderSource.includes('const bottom=off+32,top=off+33'), 'Blender cylinder OBJ mesh must include cap center vertices');
+assert(blenderSource.includes("fs.push('f '+bottom") && blenderSource.includes("fs.push('f '+top"), 'Blender cylinder OBJ mesh must include triangulated end caps');
