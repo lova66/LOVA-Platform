@@ -671,10 +671,10 @@ assert.equal(agricultureItems.at(-1).agriculture.geometry.type,'MultiLineString'
 assert.equal(agricultureItems.at(-1).agriculture.rowCount,13);
 assert(agricultureHistory>=3,'Agricultural objects must enter the project history pipeline');
 
-const healthSource=fs.readFileSync('health-suite.js','utf8');
+const healthSuiteRuntimeSource=fs.readFileSync('health-suite.js','utf8');
 const healthBlobs=[];
 const suiteHealthSandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},URL:{createObjectURL:blob=>{healthBlobs.push(blob);return 'blob:health-test';},revokeObjectURL:()=>{}},Blob:function(parts,options){this.parts=parts;this.type=options?.type||'';}};
-vm.runInNewContext(healthSource,suiteHealthSandbox);
+vm.runInNewContext(healthSuiteRuntimeSource,suiteHealthSandbox);
 assert.deepEqual(Array.from(suiteHealthSandbox.window.LOVA_HEALTH_SUITE.programs),Array.from(catalog[8].programs),'Health suite must declare all exact catalog programs');
 let healthItems=[],healthHistory=0;
 const findHealthButton=(node,label)=>{if(node.tagName==='button'&&node.textContent===label)return node;for(const child of node.children||[]){const found=findHealthButton(child,label);if(found)return found;}return null;};
