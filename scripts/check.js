@@ -45,6 +45,12 @@ assert.deepEqual(Array.from(catalog[12].programs), ['تخطيط خطوط الإ�
 
 assert.deepEqual(Array.from(catalog[13].programs), ['تقييم الأثر البيئي','تخطيط موارد الطاقة']);
 
+assert.deepEqual(Array.from(catalog[16].programs), ['لوحة تصميم الأزياء','تخطيط مجموعة الأزياء']);
+assert.equal(catalog[16].programInfo.length, 2, 'Fashion specialty must document both native engines');
+assert(catalog[16].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Fashion engines must disclose their scope and limits');
+for (const action of ['fashion-design-board','fashion-garment','fashion-detail','fashion-swatch','fashion-collection','fashion-look','fashion-note']) assert(app.includes("action==='"+action+"'"), 'Missing fashion engine action: ' + action);
+for (const kind of ['fashion-board','fashion-garment','fashion-piece','fashion-swatch','fashion-collection','fashion-look','fashion-note']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing fashion canvas renderer: ' + kind);
+assert(app.includes("specialty.id === 'fashion'"), 'Fashion workbench must expose native actions');
 assert.deepEqual(Array.from(catalog[15].programs), ['مخطط قطعة الأثاث','قائمة القص والتجميع']);
 assert.equal(catalog[15].programInfo.length, 2, 'Furniture specialty must document both native engines');
 assert(catalog[15].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Furniture engines must disclose their scope and manufacturing limits');
