@@ -71,6 +71,15 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
+    if (specialty.id === 'film') {
+      const actions = programName === 'لوحة المشاهد'
+        ? [['film-scene-board','إنشاء لوحة المشاهد'],['film-scene','إضافة مشهد'],['film-shot','إضافة لقطة'],['film-location','إضافة موقع تصوير']]
+        : [['film-schedule-board','إنشاء جدول التصوير'],['film-schedule-row','إضافة بند للجدول'],['film-production-note','إضافة ملاحظة إنتاج']];
+      actions.forEach(([action,label]) => {
+        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
+        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+      });
+    }
     if (specialty.id === 'photo') {
       const actions = programName === 'تخطيط جلسة التصوير'
         ? [['photo-session-board','إنشاء خطة جلسة تصوير'],['photo-shot','إضافة لقطة'],['photo-lighting','إضافة ملاحظة إضاءة']]
@@ -271,6 +280,14 @@
       if(it.kind==='photo-shot'||it.kind==='photo-frame'||it.kind==='photo-lighting'||it.kind==='photo-note'){
         ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'aa';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);
         ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
+      }
+      if(it.kind==='film-scene'||it.kind==='film-shot'||it.kind==='film-location'||it.kind==='film-schedule-row'||it.kind==='film-production-note'){
+        ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'aa';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);
+        ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
+      }
+      if(it.kind==='film-scene-board'||it.kind==='film-schedule-board'){
+        ctx.save();ctx.fillStyle='#f4efe3';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#687342';ctx.fillRect(it.x,it.y,it.w,34);ctx.fillStyle='#fff';ctx.font='bold 12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+22);
+        const cols=it.kind==='film-scene-board'?3:2;ctx.strokeStyle='#c5b98d';ctx.lineWidth=1;for(let col=1;col<cols;col++){const x=it.x+it.w*col/cols;ctx.beginPath();ctx.moveTo(x,it.y+44);ctx.lineTo(x,it.y+it.h-10);ctx.stroke();}for(let row=1;row<=(it.kind==='film-scene-board'?1:3);row++){const y=it.y+34+(it.h-34)*row/(it.kind==='film-scene-board'?2:4);ctx.beginPath();ctx.moveTo(it.x+8,y);ctx.lineTo(it.x+it.w-8,y);ctx.stroke();}ctx.restore();return;
       }
       if(it.kind==='photo-session-board'||it.kind==='photo-storyboard'){
         ctx.save();ctx.fillStyle='#f4efe3';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#687342';ctx.fillRect(it.x,it.y,it.w,34);ctx.fillStyle='#fff';ctx.font='bold 12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+22);
@@ -575,6 +592,20 @@
       batch=[add(startX,startY,300,60,'عنوان توعوي قابل للتحرير','#687342','health-poster')];
     }else if(action==='health-message'){
       batch=[add(startX,startY,300,90,'مساحة رسالة ومعلومة موثوقة','#d7dfc5','health-poster')];
+    }else if(action==='film-scene-board'){
+      batch=[add(startX,startY,510,260,'لوحة المشاهد · Storyboard','#eee7d7','film-scene-board'),add(startX+12,startY+52,150,170,'مشهد 01 · تأسيس المكان','#d7dfc5','film-scene'),add(startX+180,startY+52,150,170,'مشهد 02 · الحدث الرئيسي','#eee7d7','film-scene'),add(startX+348,startY+52,150,170,'مشهد 03 · الخاتمة','#d7dfc5','film-scene')];
+    }else if(action==='film-scene'){
+      batch=[add(startX,startY,150,110,'مشهد جديد · الوصف والرقم','#d7dfc5','film-scene')];
+    }else if(action==='film-shot'){
+      batch=[add(startX,startY,150,76,'لقطة · حجم الكادر وحركة الكاميرا','#eee7d7','film-shot')];
+    }else if(action==='film-location'){
+      batch=[add(startX,startY,210,76,'موقع تصوير · العنوان ومتطلبات الموقع','#c5b98d','film-location')];
+    }else if(action==='film-schedule-board'){
+      batch=[add(startX,startY,440,310,'جدول التصوير · خطة الإنتاج','#eee7d7','film-schedule-board'),add(startX+12,startY+52,198,54,'اليوم 1 · المشاهد 01–03','#d7dfc5','film-schedule-row'),add(startX+230,startY+52,198,54,'اليوم 2 · المشاهد 04–06','#eee7d7','film-schedule-row'),add(startX+12,startY+124,198,54,'الموقع · داخلي / استوديو','#eee7d7','film-schedule-row'),add(startX+230,startY+124,198,54,'الموقع · خارجي','#d7dfc5','film-schedule-row')];
+    }else if(action==='film-schedule-row'){
+      batch=[add(startX,startY,210,58,'موعد تصوير جديد · اليوم والمشهد','#d7dfc5','film-schedule-row')];
+    }else if(action==='film-production-note'){
+      batch=[add(startX,startY,230,78,'ملاحظة إنتاج · الطاقم والتجهيزات','#c5b98d','film-production-note')];
     }else if(action==='photo-session-board'){
       batch=[add(startX,startY,420,300,'خطة جلسة التصوير · Shot List','#eee7d7','photo-session-board'),add(startX+14,startY+48,190,68,'لقطة واسعة · زاوية أمامية','#d7dfc5','photo-shot'),add(startX+216,startY+48,190,68,'لقطة متوسطة · مستوى العين','#eee7d7','photo-shot'),add(startX+14,startY+132,190,68,'لقطة تفصيلية · إضاءة ناعمة','#eee7d7','photo-shot'),add(startX+216,startY+132,190,68,'لقطة ختامية · تكوين حر','#d7dfc5','photo-shot')];
     }else if(action==='photo-shot'){
