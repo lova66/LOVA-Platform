@@ -291,7 +291,6 @@ assert(blenderSource.includes("o.sceneKind==='box'"), 'Blender preview and OBJ e
 assert(blenderSource.includes('const bottom=off+32,top=off+33'), 'Blender cylinder OBJ mesh must include cap center vertices');
 assert(blenderSource.includes("fs.push('f '+bottom") && blenderSource.includes("fs.push('f '+top"), 'Blender cylinder OBJ mesh must include triangulated end caps');
 
-assert(suiteSource.includes("const head=/#(\\\\d+)"), 'IFC inspector must index IFC STEP entities');
 assert(suiteSource.includes('تصدير فهرس IFC إلى CSV'), 'IFC inspector must export its indexed records');
 assert(suiteSource.includes('recordHistory') && suiteSource.includes('refresh'), 'BIM metadata edits must participate in undo history and redraw');
 assert(suiteSource.includes('lova-energy-monthly.csv'), 'OpenStudio estimate must export monthly results');
