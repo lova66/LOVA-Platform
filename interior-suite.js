@@ -38,7 +38,13 @@ act('إضافة خامة PBR',()=>add('interior-material','خامة PBR',{materi
 }else if(programName==='Chief Architect'){
 act('إنشاء غرفة وحساب المساحة',()=>add('interior-room','غرفة',{roomAreaM2:+((N(w,'العرض')*N(d,'العمق'))/10000).toFixed(2),roomPerimeterM:+(2*(+w.input.value + +d.input.value)/100).toFixed(2),roomType:'Living'}));act('إضافة جدار',()=>add('interior-wall','جدار',{wallType:'interior',thickness:15}));act('إضافة باب',()=>add('interior-door','باب',{openingWidth:90,openingHeight:210}));act('إضافة نافذة',()=>add('interior-window','نافذة',{openingWidth:120,openingHeight:120,sillHeight:90}));act('تصدير جدول الغرف CSV',()=>{const rows=[['Room','Width cm','Depth cm','Area m2','Perimeter m'],...all().filter(x=>x.kind==='interior-room').map(x=>[x.name,x.w,x.h,(x.w*x.h/10000).toFixed(2),(2*(x.w+x.h)/100).toFixed(2)])];save('lova-chief-rooms.csv',rows.map(r=>r.join(',')).join('\n'),'text/csv');});
 }
-act('تصدير عناصر هذا البرنامج JSON',json);p.append(status);tools.append(p);
+else {
+const type=programName;
+act('إنشاء عنصر عمل',()=>add(type==='Sweet Home 3D'?'interior-room':type==='Inkscape'?'interior-vector':type==='GIMP'?'interior-image-layer':type==='Material Maker'?'interior-material':'interior-material',type,{engine:type,operation:'create',color:color.value,material:{baseColor:color.value,roughness:.5,metalness:0}}));
+act('إضافة مكوّن / طبقة',()=>add(type==='GIMP'?'interior-image-layer':type==='Inkscape'?'interior-vector':'interior-component','مكوّن جديد',{engine:type,operation:'component',layer:all().length+1,material:{baseColor:color.value,roughness:.5,metalness:0}}));
+act('حساب مساحة العنصر',()=>{const W=N(w,'العرض'),D=N(d,'العمق');status.textContent='المساحة: '+(W*D/10000).toFixed(3)+' م² · المحيط: '+(2*(W+D)/100).toFixed(2)+' م';});
+act('تصدير قائمة العناصر CSV',()=>{const rows=[['name','kind','width_cm','depth_cm','height_cm','engine'],...all().map(o=>[o.name,o.kind,o.w,o.h,o.interior.height,type])];save('lova-'+type.replace(/[^a-z0-9]+/gi,'-')+'.csv',rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\\n'),'text/csv');});
+}act('تصدير عناصر هذا البرنامج JSON',json);p.append(status);tools.append(p);
 }
 window.LOVA_INTERIOR_SUITE={mount,programs:['3ds Max + V-Ray','AutoCAD','SketchUp','Revit','Blender','Enscape','Twinmotion','Chief Architect']};
 })();
