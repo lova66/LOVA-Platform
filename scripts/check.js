@@ -79,7 +79,7 @@ function findFileInput(root,acceptPart){if(root.tagName==='input'&&String(root.a
  const materialRuntime=makeRuntime('interior-suite.js','LOVA_INTERIOR_SUITE'),materialItems=[],materialHistory={count:0},materialPanel=mount(materialRuntime,'Material Maker',materialItems,materialHistory);
  findInteriorAction(materialPanel.host,'توليد خامة إجرائية PNG').click();
  assert.equal(materialItems.length,1);assert.equal(materialItems[0].kind,'interior-material');
- assert.equal(materialItems[0].material.pattern,'noise-grid');assert.match(materialItems[0].material.textureData,/^data:image\\/png;base64,/);
+ assert.equal(materialItems[0].material.pattern,'noise-grid');assert(String(materialItems[0].material.textureData).startsWith('data:image/png;base64,'),'Material Maker must store a PNG data URL');
  assert.equal(materialItems[0].material.width,256);assert.equal(materialItems[0].material.height,256);
  const ocioRuntime=makeRuntime('interior-suite.js','LOVA_INTERIOR_SUITE'),ocioItems=[],ocioHistory={count:0},ocioPanel=mount(ocioRuntime,'OpenMaterialIO',ocioItems,ocioHistory);
  findInteriorAction(ocioPanel.host,'حساب تحويل sRGB إلى Linear RGB').click();
