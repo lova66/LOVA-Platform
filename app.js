@@ -56,6 +56,12 @@
         refresh: () => draw()
       });
     }
+    if (specialty.id === 'landscape' && programName && window.LOVA_LANDSCAPE_SUITE) {
+      window.LOVA_LANDSCAPE_SUITE.mount({tools,programName,
+        addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر تنسيق الموقع إلى المشروع.';},
+        getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
+      });
+    }
     if (specialty.id === 'interior' && programName && window.LOVA_INTERIOR_SUITE) {
       window.LOVA_INTERIOR_SUITE.mount({tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر مسار التصميم الداخلي إلى المشروع.';},
