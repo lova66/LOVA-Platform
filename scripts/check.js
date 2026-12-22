@@ -448,3 +448,17 @@ const dataHost=new TestElement('div');programmingSandbox.window.LOVA_PROGRAMMING
 const fieldButton=findProgrammingButton(dataHost,'إضافة حقل للكيان');assert(fieldButton);fieldButton.click();assert.equal(programmingItems.at(-1).programming.entity.type,'UUID');
 const invalidName=dataHost.children[0].children.find(n=>n.tagName==='div')?.children?.[0]?.children?.[0];
 assert(programmingHistory>0,'Programming changes must enter project history');
+
+
+assert(app.includes("specialty.id === 'webapp' && programName && window.LOVA_WEBAPP_SUITE"),'Web and app design suite must mount in the shared workbench');
+assert(html.includes('webapp-suite.js')&&sw.includes('webapp-suite.js'),'Webapp suite must load and cache offline');
+const webappSource=fs.readFileSync('webapp-suite.js','utf8');
+const webappSandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},Option:function(label,value){this.text=label;this.value=value;}};
+vm.runInNewContext(webappSource,webappSandbox);
+assert.deepEqual(Array.from(webappSandbox.window.LOVA_WEBAPP_SUITE.programs),Array.from(catalog[6].programs),'All three webapp program names must have engines');
+let webappItems=[],webappHistory=0;
+const findWebappButton=(node,label)=>{if(node.tagName==='button'&&node.textContent===label)return node;for(const child of node.children||[]){const found=findWebappButton(child,label);if(found)return found;}return null;};
+for(const program of catalog[6].programs){const host=new TestElement('div');webappSandbox.window.LOVA_WEBAPP_SUITE.mount({tools:host,programName:program,addItems:batch=>{webappHistory++;webappItems.push(...batch)},getItems:()=>webappItems,getSelectedItem:()=>webappItems.at(-1)||null,recordHistory:()=>webappHistory++,refresh:()=>{}});assert(host.children.length===1&&host.children[0].children.some(n=>n.tagName==='button'),'Webapp engine panel missing: '+program);}
+const uiHost=new TestElement('div');webappSandbox.window.LOVA_WEBAPP_SUITE.mount({tools:uiHost,programName:'مخطط واجهات المستخدم',addItems:batch=>{webappHistory++;webappItems.push(...batch)},getItems:()=>webappItems,getSelectedItem:()=>webappItems.at(-1)||null,recordHistory:()=>webappHistory++,refresh:()=>{}});const loginButton=findWebappButton(uiHost,'إنشاء شاشة تسجيل دخول');assert(loginButton);loginButton.click();assert.equal(webappItems.filter(o=>o.webapp?.program==='مخطط واجهات المستخدم').length,5,'Login wireframe should create five UI elements');
+const flowHost=new TestElement('div');webappSandbox.window.LOVA_WEBAPP_SUITE.mount({tools:flowHost,programName:'خريطة تدفق الشاشات',addItems:batch=>{webappHistory++;webappItems.push(...batch)},getItems:()=>webappItems,getSelectedItem:()=>webappItems.at(-1)||null,recordHistory:()=>webappHistory++,refresh:()=>{}});const routeButton=findWebappButton(flowHost,'إنشاء مسار مستخدم أساسي');assert(routeButton);routeButton.click();assert.equal(webappItems.filter(o=>o.webapp?.program==='خريطة تدفق الشاشات').length,4,'User flow should create four screen nodes');
+assert(webappHistory>0,'Webapp authoring actions must participate in project history');
