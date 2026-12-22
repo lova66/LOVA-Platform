@@ -215,6 +215,8 @@ assert(app.includes('workbenchProgramStatus'), 'Selected external program integr
 assert(app.includes('function initEntryCinema()'), 'Cinematic entry must be wired to app startup');
 assert(app.includes("setSpecialtyAndProgram('','')"), 'Starting a new project must clear both specialty and work mode');
 assert(sw.includes('./specialties.js'), 'Service worker must cache the specialty catalog');
+assert(app.includes("kind:typeof it.kind==='string'&&/^[a-z][a-z0-9-]{0,63}$/.test(it.kind)?it.kind:'brand'"), 'JSON import must preserve valid native engine item kinds and default legacy items safely');
+assert(app.includes("data.items.length>10000") && app.includes("Math.abs(Number(it.x))<=100000") && app.includes("Math.abs(Number(it.y))<=100000"), 'JSON import must bound item count and coordinates');
 assert(app.includes('function applyAssistantEdit(text)'), 'Arabic assistant edit handler must exist');
 assert(app.includes('const count=Math.max(1,Math.min(8,countFor(text,keys)))'), 'Assistant must support bounded multi-item additions');
 assert(app.includes('if(edit.handled)'), 'Assistant edit requests must not fall through to project regeneration');
