@@ -226,3 +226,7 @@ for (const action of ['arch-plan','arch-room','arch-wall','arch-door','arch-wind
 for (const kind of ['arch-room','arch-wall','arch-door','arch-window','arch-dimension','arch-grid']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing architecture canvas renderer: '+kind);
 assert(app.includes("if(it.kind==='arch-door')return '<path"), 'Architecture door geometry must be preserved in SVG export');
 assert(app.includes("if(it.kind==='arch-window')return '<rect"), 'Architecture window geometry must be preserved in SVG export');
+
+assert(app.includes("if (specialty.id === 'interior')"), 'Interior specialty must expose its native LOVA engine');
+for (const action of ['interior-plan','interior-sofa','interior-bed','interior-table','interior-storage','interior-light','interior-material-board']) assert(app.includes(action), 'Missing interior engine action: '+action);
+for (const kind of ['interior-room','interior-wall','interior-sofa','interior-bed','interior-table','interior-storage','interior-light','interior-material-board','interior-material']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing interior canvas renderer: '+kind);
