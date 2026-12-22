@@ -77,7 +77,7 @@ function findFileInput(root,acceptPart){if(root.tagName==='input'&&String(root.a
  findInteriorAction(pathPanel.host,'إنشاء مسار بارامتري').click();
  assert.equal(pathItems[0].landscape.x,20);assert.equal(pathItems[0].landscape.y,20);
  findInteriorAction(pathPanel.host,'تصدير حدود DXF R12').click();
- const pathDxf=pathRuntime.blobs.find(b=>b.type==='application/dxf');assert(pathDxf,'Landscape FreeCAD mode must export DXF');
+ const pathDxf=pathRuntime.blobs.find(b=>b.type==='application/dxf');assert(pathDxf,'Landscape FreeCAD mode must export DXF');const pathDxfText=String(pathDxf.parts[0]);assert(pathDxfText.includes('LINE')&&!pathDxfText.includes('LWPOLYLINE'),'Landscape FreeCAD DXF R12 must use LINE entities');assert.equal((pathDxfText.match(/LINE/g)||[]).length,4,'Landscape path boundary must export four line segments');
  assert(!String(pathDxf.parts[0]).includes('undefined'),'Landscape DXF coordinates must be finite');
  const grassRuntime=makeRuntime('landscape-suite.js','LOVA_LANDSCAPE_SUITE'),grassItems=[],grassHistory={count:0},grassPanel=mount(grassRuntime,'GRASS GIS',grassItems,grassHistory);
  findInteriorAction(grassPanel.host,'تحليل شبكة ارتفاعات محلية').click();
