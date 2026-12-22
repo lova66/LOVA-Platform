@@ -15,6 +15,11 @@ const add=(kind,label,meta={})=>{const q=pos();addItems([{x:q.X,y:q.Y,w:meta.w||
 const act=(s,fn)=>p.appendChild(B(s,()=>{try{fn();}catch(e){status.textContent=e.message;}}));
 const json=()=>D('lova-electrical-'+slug(programName)+'.json',JSON.stringify({format:'LOVA-ELECTRICAL-1',program:programName,items:items()},null,2));
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'workspace';
+const xml=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const exportSVG=()=>{const rows=items(),maxX=Math.max(640,...rows.map(o=>Number(o.x||0)+Number(o.w||0)+30)),maxY=Math.max(420,...rows.map(o=>Number(o.y||0)+Number(o.h||0)+50));const shapes=rows.map(o=>{const x=Number(o.x||0),y=Number(o.y||0),w=Math.max(1,Number(o.w||120)),h=Math.max(1,Number(o.h||60)),fill=xml(o.color||'#d7dfc5'),label=xml(o.name);if(o.kind==='electrical-wire')return '<path d="M '+x+' '+(y+h/2)+' H '+(x+w)+'" stroke="'+fill+'" stroke-width="4" fill="none"/><circle cx="'+x+'" cy="'+(y+h/2)+'" r="4" fill="'+fill+'"/><circle cx="'+(x+w)+'" cy="'+(y+h/2)+'" r="4" fill="'+fill+'"/>';
+return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="'+fill+'" stroke="#687342" stroke-width="2"/><text x="'+(x+w/2)+'" y="'+(y+h/2)+'" text-anchor="middle" dominant-baseline="middle" font-size="13" fill="#263b2d">'+label+'</text>';}).join('');
+D('lova-electrical-'+slug(programName)+'.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+maxX+' '+maxY+'"><rect width="100%" height="100%" fill="#fffdf6"/>'+shapes+'</svg>','image/svg+xml');};
+
 if(programName==='مخطط الدوائر'){
 const component=E('select',{class:'arch-select'});[['source','مصدر'],['resistor','مقاومة'],['capacitor','مكثف'],['switch','مفتاح'],['lamp','مصباح'],['ground','تأريض']].forEach(([v,t])=>component.appendChild(new Option(t,v)));const cl=E('label',{class:'arch-field'},'نوع العنصر');cl.appendChild(component);p.appendChild(cl);
 act('إنشاء لوحة دائرة',()=>add('electrical-wiring','لوحة الدائرة',{w:420,h:260,circuit:{diagram:true,notation:'generic-schematic'}}));
@@ -35,7 +40,7 @@ act('إضافة طرف توصيل',()=>add('electrical-symbol','طرف '+termina
 act('إضافة وصلة بين طرفين',()=>{const a=from.input.value.trim(),b=to.input.value.trim();if(!a||!b||a===b)throw Error('أدخل طرفين مختلفين.');add('electrical-wire','وصلة '+a+' → '+b,{w:220,h:12,color:'#3d8290',wiring:{wireId:'C'+(items().length+1),from:a,to:b,description:detail.input.value}});});
 act('تصدير جدول التوصيلات CSV',()=>D('lova-wiring-list.csv',csv([['Wire ID','From','To','Description'],...items().filter(o=>o.electrical.wiring?.wireId).map(o=>[o.electrical.wiring.wireId,o.electrical.wiring.from,o.electrical.wiring.to,o.electrical.wiring.description])]),'text/csv'));
 }
-act('تصدير بيانات المشروع JSON',json);p.appendChild(status);tools.appendChild(p);
+act('تصدير معاينة SVG',exportSVG);\nact('تصدير بيانات المشروع JSON',json);p.appendChild(status);tools.appendChild(p);
 }
 window.LOVA_ELECTRICAL_SUITE={mount,programs:['مخطط الدوائر','توزيع الأحمال','مخطط التوصيلات']};
 })();
