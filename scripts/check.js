@@ -8,7 +8,7 @@ const sw = fs.readFileSync('sw.js', 'utf8');
 const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
 const css = fs.readFileSync('styles.css', 'utf8');
 const catalogSource = fs.readFileSync('specialties.js', 'utf8');
-const externalSource = fs.readFileSync('external-tools.js', 'utf8');
+const externalSource = fs.readFileSync('external-tools.js', 'utf8');\nconst scadSource = fs.readFileSync('architecture-openscad.js', 'utf8');\nconst scadSandbox = { window: {} };\nvm.runInNewContext(scadSource, scadSandbox);
 const catalogSandbox = { window: {} };
 vm.runInNewContext(catalogSource, catalogSandbox);
 const catalog = catalogSandbox.window.LOVA_CATALOG;
@@ -252,3 +252,16 @@ assert(app.includes("if(it.kind==='arch-dimension')return"), 'Architectural dime
 assert(app.includes("if(it.kind==='arch-note')return"), 'Architectural notes must retain their label and fill in SVG export');
 
 for (const kind of ['interior-room','interior-wall','interior-sofa','interior-bed','interior-table','interior-storage','interior-light','interior-material-board','interior-material']) assert(app.includes("if(it.kind==='"+kind+"'"), 'Interior element must preserve its distinct geometry in SVG export: '+kind);
+
+\nconst scad = scadSandbox.window.LOVA_SCAD2D;
+assert(scad && typeof scad.compile === 'function', 'LOVA SCAD-2D compiler must be available');
+const scadModel = scad.compile('square([100,80]); translate([50,40]) { color([1,0,0]) { circle(r=10); } }');
+assert.equal(scadModel.length, 2, 'SCAD-2D must compile square and translated circle');
+assert.equal(scadModel[0].kind, 'scad-square');
+assert.equal(scadModel[1].kind, 'scad-circle');
+assert.equal(scadModel[1].x, 300, 'Translated circle must use millimetre-to-canvas scale');
+assert.throws(() => scad.compile('cube([10,10,10]);'), /غير مدعومة/, 'Unsupported 3D commands must fail clearly');
+assert.throws(() => scad.compile('square([-1,10]);'), /موجبة/, 'Negative dimensions must be rejected');
+assert( html.includes('architecture-openscad.js') && sw.includes('architecture-openscad.js'), 'SCAD engine must load and be cached offline');
+assert(app.includes('window.LOVA_SCAD2D.compile') && app.includes("it.kind==='scad-circle'"), 'OpenSCAD program workspace must compile and render its native 2D output');
+assert(catalog[0].programInfo.find(p=>p.name==='OpenSCAD').status.includes('محدود'), 'OpenSCAD catalog must disclose limited LOVA compatibility');
