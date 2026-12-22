@@ -223,15 +223,10 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
-    if (specialty.id === 'mechanical') {
-      const actions = programName === 'رسم أجزاء ميكانيكية 2D'
-        ? [['mech-part','إنشاء جزء ميكانيكي 2D'],['mech-hole','إضافة فتحة / محور']]
-        : programName === 'مخطط التجميع'
-          ? [['mech-assembly','إنشاء مخطط تجميع'],['mech-component','إضافة مكوّن']]
-          : [['mech-calculation','إنشاء بطاقة حساب هندسي'],['mech-input','إضافة مدخل حساب']];
-      actions.forEach(([action,label]) => {
-        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
-        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+    if (specialty.id === 'mechanical' && programName && window.LOVA_MECHANICAL_SUITE) {
+      window.LOVA_MECHANICAL_SUITE.mount({tools,programName,
+        addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر الرسم والتجميع والحساب الميكانيكي إلى المشروع.';},
+        getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'science' && programName && window.LOVA_SCIENCE_SUITE) {
