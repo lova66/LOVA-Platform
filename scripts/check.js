@@ -250,3 +250,5 @@ assert(app.includes("if(it.kind==='arch-room')return"), 'Architectural room geom
 assert(app.includes("if(it.kind==='arch-grid'){"), 'Architectural axis grid must preserve its grid lines in SVG export');
 assert(app.includes("if(it.kind==='arch-dimension')return"), 'Architectural dimension lines and labels must be preserved in SVG export');
 assert(app.includes("if(it.kind==='arch-note')return"), 'Architectural notes must retain their label and fill in SVG export');
+
+for (const kind of ['interior-room','interior-wall','interior-sofa','interior-bed','interior-table','interior-storage','interior-light','interior-material-board','interior-material']) assert(app.includes("if(it.kind==='"+kind+"'"), 'Interior element must preserve its distinct geometry in SVG export: '+kind);
