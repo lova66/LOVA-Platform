@@ -53,6 +53,17 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
+    if (specialty.id === 'science') {
+      const actions = programName === 'مخطط التجربة العلمية'
+        ? [['science-experiment','إنشاء مخطط تجربة'],['science-step','إضافة خطوة تجربة'],['science-variable','إضافة متغير / أداة']]
+        : programName === 'تنظيم بيانات التجربة'
+          ? [['science-data-table','إنشاء جدول قياسات'],['science-data-row','إضافة صف قياس']]
+          : [['science-relationship-plot','إنشاء رسم علاقات علمية'],['science-plot-point','إضافة مجموعة بيانات توضيحية']];
+      actions.forEach(([action,label]) => {
+        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
+        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+      });
+    }
     if (specialty.id === 'health') {
       const actions = programName === 'مخطط إجراءات الرعاية'
         ? [['health-care-flow','إنشاء مسار إجراءات الرعاية'],['health-care-step','إضافة خطوة رعاية'],['health-decision','إضافة نقطة قرار']]
@@ -169,6 +180,15 @@
     if(showAxes){ctx.save();ctx.strokeStyle='#9da38b';ctx.lineWidth=1;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#687342';ctx.font='10px sans-serif';ctx.fillText('X',w-14,h/2-7);ctx.fillText('Y',w/2+8,12);ctx.restore();}
     syncItemProperties();
     items.forEach((it,i)=>{
+      if(it.kind==='science-step'){
+        ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'88';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
+      }
+      if(it.kind==='science-table'){
+        ctx.save();ctx.fillStyle='#f4efe3';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#687342';ctx.fillRect(it.x,it.y,it.w,30);ctx.strokeStyle='#a6aa91';ctx.lineWidth=1;for(let n=1;n<4;n++){const y=it.y+30+(it.h-30)*n/4;ctx.beginPath();ctx.moveTo(it.x,y);ctx.lineTo(it.x+it.w,y);ctx.stroke();}for(let n=1;n<3;n++){const x=it.x+it.w*n/3;ctx.beginPath();ctx.moveTo(x,it.y);ctx.lineTo(x,it.y+it.h);ctx.stroke();}ctx.fillStyle='#fff';ctx.font='11px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText('العينة',it.x+it.w/6,it.y+20);ctx.fillText('المتغير',it.x+it.w/2,it.y+20);ctx.fillText('القياس',it.x+it.w*5/6,it.y+20);ctx.restore();return;
+      }
+      if(it.kind==='science-plot'){
+        ctx.save();ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.strokeStyle='#59663c';ctx.beginPath();ctx.moveTo(it.x+32,it.y+it.h-28);ctx.lineTo(it.x+it.w-12,it.y+it.h-28);ctx.moveTo(it.x+32,it.y+it.h-28);ctx.lineTo(it.x+32,it.y+14);ctx.stroke();ctx.strokeStyle='#3d8290';ctx.lineWidth=2;ctx.beginPath();for(let n=0;n<5;n++){const px=it.x+48+n*(it.w-76)/4,py=it.y+it.h-42-(n*n/(16))*(it.h-72);if(n===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}ctx.stroke();ctx.fillStyle='#d47b3d';for(let n=0;n<5;n++){const px=it.x+48+n*(it.w-76)/4,py=it.y+it.h-42-(n*n/16)*(it.h-72);ctx.beginPath();ctx.arc(px,py,4,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#303728';ctx.font='11px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h-8);ctx.restore();return;
+      }
       if(it.kind==='health-room'){
         ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'66';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.strokeStyle='#d47b3d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(it.x+it.w/2-7,it.y+it.h/2);ctx.lineTo(it.x+it.w/2+7,it.y+it.h/2);ctx.moveTo(it.x+it.w/2,it.y+it.h/2-7);ctx.lineTo(it.x+it.w/2,it.y+it.h/2+7);ctx.stroke();ctx.restore();return;
       }
@@ -279,6 +299,20 @@
       batch=[add(startX,startY,300,180,'منطقة قياس المساحة','#8b9b62','ag-field'),add(startX+24,startY+24,252,132,'منطقة صافية قابلة للقياس','#c5b98d','ag-field')];
     }else if(action==='ag-water-zones'){
       batch=[add(startX,startY,340,220,'قطاعات توزيع المياه','#3d8290','ag-irrigation'),add(startX+18,startY+18,304,184,'خطوط فرعية ونقاط توزيع','#3d8290','ag-irrigation')];
+    }else if(action==='science-experiment'){
+      batch=[add(startX,startY,250,54,'سؤال التجربة والفرضية','#d7dfc5','science-step'),add(startX,startY+82,250,54,'تحديد المتغيرات','#eee7d7','science-step'),add(startX,startY+164,250,54,'الأدوات والمواد','#d7dfc5','science-step'),add(startX,startY+246,250,54,'تنفيذ وتسجيل الملاحظات','#eee7d7','science-step'),add(startX,startY+328,250,54,'مراجعة النتائج','#d7dfc5','science-step')];
+    }else if(action==='science-step'){
+      batch=[add(startX,startY,250,58,'خطوة تجربة جديدة · وصف وملاحظة','#d7dfc5','science-step')];
+    }else if(action==='science-variable'){
+      batch=[add(startX,startY,210,70,'متغير / أداة تجربة','#c5b98d','science-step')];
+    }else if(action==='science-data-table'){
+      batch=[add(startX,startY,390,220,'جدول بيانات التجربة','#eee7d7','science-table')];
+    }else if(action==='science-data-row'){
+      batch=[add(startX,startY,300,48,'صف قياس جديد · عينة / متغير / قيمة','#d7dfc5','science-step')];
+    }else if(action==='science-relationship-plot'){
+      batch=[add(startX,startY,390,270,'العلاقة بين المتغيرات · بيانات توضيحية','#eee7d7','science-plot')];
+    }else if(action==='science-plot-point'){
+      batch=[add(startX,startY,390,270,'مجموعة بيانات توضيحية جديدة','#eee7d7','science-plot')];
     }else if(action==='health-care-flow'){
       batch=[add(startX,startY,240,54,'استقبال الحالة وتسجيلها','#d7dfc5','health-flow'),add(startX,startY+92,240,54,'تقييم أولي بواسطة المختص','#eee7d7','health-flow'),add(startX,startY+184,240,54,'تنفيذ الإجراء المعتمد','#d7dfc5','health-flow'),add(startX,startY+276,240,54,'توثيق ومتابعة الحالة','#eee7d7','health-flow')];
     }else if(action==='health-care-step'){
