@@ -281,7 +281,7 @@ assert( html.includes('architecture-openscad.js') && sw.includes('architecture-o
 assert(app.includes('window.LOVA_SCAD2D.compile') && app.includes("it.kind==='scad-circle'"), 'OpenSCAD program workspace must compile and render its native 2D output');
 assert(catalog[0].programInfo.find(p=>p.name==='OpenSCAD').status.includes('محدود'), 'OpenSCAD catalog must disclose limited LOVA compatibility');
 
-assert.equal((app.match(/window\\.LOVA_ARCH_SUITE\\.mount\\(/g)||[]).length, 1, 'Architecture suite must mount exactly once per render path');
+assert.equal((app.match(/window\.LOVA_ARCH_SUITE\.mount\(/g)||[]).length, 1, 'Architecture suite must mount exactly once per render path');
 assert(suiteSource.includes("kind:'blender-3d-primitive'"), 'Blender primitives must be stored as project canvas items');
 assert(suiteSource.includes("scene=()=>getItems().filter(o=>o.kind==='blender-3d-primitive')"), 'Blender scene must be reconstructed from saved project items');
 assert(app.includes("if(it.kind==='blender-3d-primitive')"), 'Blender primitives must render on the shared canvas and SVG export');
