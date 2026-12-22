@@ -103,11 +103,11 @@ function findFileInput(root,acceptPart){if(root.tagName==='input'&&String(root.a
  findInteriorAction(materialPanel.host,'توليد خامة إجرائية PNG').click();
  assert.equal(materialItems.length,1);assert.equal(materialItems[0].kind,'interior-material');
  assert.equal(materialItems[0].material.pattern,'noise-grid');assert(String(materialItems[0].material.textureData).startsWith('data:image/png;base64,'),'Material Maker must store a PNG data URL');
- assert.equal(materialItems[0].material.width,256);assert.equal(materialItems[0].material.height,256);
+ assert.equal(materialItems[0].material.width,256);assert.equal(materialItems[0].material.height,256);findInteriorAction(materialPanel.host,'تصدير مكتبة المواد JSON').click();const materialJson=materialRuntime.blobs.find(b=>b.type==='application/json');assert(materialJson&&String(materialJson.parts[0]).includes('textureData'),'Material Maker JSON export must include the generated texture payload');
  const ocioRuntime=makeRuntime('interior-suite.js','LOVA_INTERIOR_SUITE'),ocioItems=[],ocioHistory={count:0},ocioPanel=mount(ocioRuntime,'OpenMaterialIO',ocioItems,ocioHistory);
  findInteriorAction(ocioPanel.host,'حساب تحويل sRGB إلى Linear RGB').click();
  assert.equal(ocioItems.length,1);assert.equal(ocioItems[0].interior.colorConfig.from,'sRGB');assert.equal(ocioItems[0].interior.colorConfig.to,'Linear-sRGB');
- assert.equal(ocioItems[0].interior.colorConfig.linearRGB.length,3);assert(ocioItems[0].interior.colorConfig.linearRGB.every(v=>Number.isFinite(v)&&v>=0&&v<=1));
+ assert.equal(ocioItems[0].interior.colorConfig.linearRGB.length,3);assert(ocioItems[0].interior.colorConfig.linearRGB.every(v=>Number.isFinite(v)&&v>=0&&v<=1));findInteriorAction(ocioPanel.host,'تصدير إعدادات إدارة اللون').click();const ocioJson=ocioRuntime.blobs.find(b=>b.type==='application/json');assert(ocioJson&&String(ocioJson.parts[0]).includes('Linear-sRGB'),'OpenMaterialIO configuration export must preserve computed color space settings');
  const kritaRuntime=makeRuntime('interior-suite.js','LOVA_INTERIOR_SUITE'),kritaItems=[],kritaHistory={count:0},kritaPanel=mount(kritaRuntime,'Krita',kritaItems,kritaHistory);
  assert(findInteriorAction(kritaPanel.host,'تراجع'),'Interior Krita must expose undo');
  assert(findInteriorAction(kritaPanel.host,'إعادة'),'Interior Krita must expose redo');
