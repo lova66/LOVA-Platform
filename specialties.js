@@ -2,14 +2,14 @@
    These are in-platform work modes, not claims of compatibility with commercial software. */
 window.LOVA_CATALOG = [
   {id:"architecture",name:"الهندسة المعمارية",programs:["Blender","FreeCAD","BlenderBIM / Bonsai","LibreCAD","OpenSCAD","OpenStudio","That Open Engine","Speckle"],workModes:["مخططات معمارية 2D","تخطيط الكتل والواجهات","دراسة المساحات والوظائف"],programInfo:[
-    {name:"Blender",status:"غير مدمج",detail:"برنامج مستقل للنمذجة ثلاثية الأبعاد؛ لا يوجد محرك Blender داخل LOVA حالياً."},
-    {name:"FreeCAD",status:"غير مدمج",detail:"برنامج CAD مستقل؛ لا يوجد تشغيل أو تحرير لملفات FreeCAD الأصلية داخل LOVA حالياً."},
-    {name:"BlenderBIM / Bonsai",status:"غير مدمج",detail:"إضافة BIM تعمل ضمن Blender؛ لا يوجد تكامل تشغيلي معها داخل LOVA حالياً."},
-    {name:"LibreCAD",status:"تبادل DXF فقط",detail:"يدعم LOVA تصدير DXF، لكن LibreCAD نفسه غير مدمج ولا يوجد تبادل ثنائي الاتجاه."},
-    {name:"OpenSCAD",status:"محرك LOVA SCAD-2D محدود",detail:"يوفر LOVA محرراً ومفسراً أصلياً محدوداً لأوامر square/circle/translate/color/union ثنائية الأبعاد فقط. محرك OpenSCAD الرسمي وعمليات CSG و3D وملفات SCAD الكاملة غير مدمجة."},
-    {name:"OpenStudio",status:"غير مدمج",detail:"لا يوجد تشغيل لمحاكاة الطاقة أو قراءة/كتابة نماذج OpenStudio داخل LOVA حالياً."},
-    {name:"That Open Engine",status:"غير مدمج",detail:"محرك ويب مرشح لعرض نماذج BIM؛ لم تتم إضافة مكتباته أو عارضه إلى مساحة العمل بعد."},
-    {name:"Speckle",status:"غير مدمج",detail:"لا يوجد اتصال بخدمات Speckle أو مصادقة أو مزامنة نماذج حالياً."}
+    {name:"Blender",status:"محرك LOVA ثلاثي الأبعاد أولي",detail:"مساحة نمذجة LOVA تنشئ صناديق وأسطوانات بإحداثيات XYZ وتعرض معاينة إسقاطية وتصدر OBJ. لا تشغّل Blender ولا تفتح BLEND أو توفر خامات وتحريكاً."},
+    {name:"FreeCAD",status:"محرر LOVA Parametric Sketch 2D",detail:"ينشئ مستطيلات ودوائر بأبعاد mm كعناصر قابلة للتحرير والتصدير. لا يشغّل نواة FreeCAD ولا يفتح FCStd أو يحل القيود الهندسية."},
+    {name:"BlenderBIM / Bonsai",status:"مدير بيانات BIM من LOVA",detail:"يسند أنواع IFC وخصائص الطابق والمادة وتصنيف الحريق ويصدر سجل BIM JSON. لا يشغّل Bonsai ولا ينتج IFC STEP معتمداً."},
+    {name:"LibreCAD",status:"تبادل DXF محدود",detail:"استيراد DXF ASCII للكيانات LINE وCIRCLE وتصدير DXF R12 لعناصر LOVA المدعومة. لا يشغّل LibreCAD ولا يقرأ DWG أو كل كيانات DXF."},
+    {name:"OpenSCAD",status:"محرك LOVA SCAD-2D محدود",detail:"محرر ومفسر لأوامر square/circle/translate/color ثنائية الأبعاد فقط. لا يدعم CSG أو 3D أو لغة SCAD الكاملة ولا يدمج محرك OpenSCAD الرسمي."},
+    {name:"OpenStudio",status:"حاسبة طاقة LOVA أولية",detail:"تقدير مبسط للتدفئة والتبريد من المساحة ومعامل U ودرجات الأيام والتشغيل. ليست محاكاة OpenStudio/EnergyPlus ولا تستخدم طقساً فعلياً."},
+    {name:"That Open Engine",status:"قارئ بيانات IFC من LOVA",detail:"يفهرس أسماء ومعرّفات مجموعة من كيانات IFC STEP النصية. ليس That Open Engine ولا عارض BIM ثلاثي الأبعاد ولا يحلل الهندسة الكاملة."},
+    {name:"Speckle",status:"حزم تبادل محلية من LOVA",detail:"استيراد وتصدير حزم JSON محلية لعناصر المشروع وبيانات BIM. لا يوجد اتصال بخادم Speckle أو مصادقة أو مزامنة سحابية."}
   ],tools:["مخطط معماري 2D","رسم الجدران","إضافة الأبواب والنوافذ","توزيع الفراغات","قياس المساحات","خصائص العناصر","تصدير DXF / SVG / JSON"]},
   {id:"interior",name:"التصميم الداخلي",programs:["3ds Max + V-Ray","AutoCAD","SketchUp","Revit","Blender","Enscape","Twinmotion","Chief Architect"],workModes:["تخطيط الفراغات الداخلية","توزيع الأثاث","لوحة المواد والألوان"],programInfo:[
     {name:"3ds Max + V-Ray",status:"غير مدمج",detail:"لا يوجد محرك 3ds Max أو V-Ray أو تصييرهما داخل LOVA."},
