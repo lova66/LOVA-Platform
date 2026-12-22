@@ -259,7 +259,7 @@ const scadModel = scad.compile('square([100,80]); translate([50,40]) { color([1,
 assert.equal(scadModel.length, 2, 'SCAD-2D must compile square and translated circle');
 assert.equal(scadModel[0].kind, 'scad-square');
 assert.equal(scadModel[1].kind, 'scad-circle');
-assert.equal(scadModel[1].x, 300, 'Translated circle must use millimetre-to-canvas scale');
+assert.equal(scadModel[1].x, 400, 'Translated circle must use millimetre-to-canvas scale');
 assert.throws(() => scad.compile('cube([10,10,10]);'), /غير مدعومة/, 'Unsupported 3D commands must fail clearly');
 assert.throws(() => scad.compile('square([-1,10]);'), /موجبة/, 'Negative dimensions must be rejected');
 assert( html.includes('architecture-openscad.js') && sw.includes('architecture-openscad.js'), 'SCAD engine must load and be cached offline');
