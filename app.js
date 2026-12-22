@@ -277,15 +277,10 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
-    if (specialty.id === 'branding') {
-      const actions = programName === 'استوديو الشعارات'
-        ? [['logo-grid','إنشاء شبكة شعار'],['logo-symbol','تكوين رمز متجهي'],['brand-palette','إنشاء لوحة ألوان'],['type-specimen','بطاقة الخطوط']]
-        : programName === 'نظام الهوية'
-          ? [['brand-palette','بناء لوحة الهوية'],['brand-applications','تطبيقات الهوية'],['logo-safe-area','مساحة أمان الشعار'],['type-specimen','نظام الخطوط']]
-          : [['brand-cover','إنشاء غلاف الدليل'],['brand-palette','صفحة الألوان'],['logo-safe-area','قواعد الشعار'],['brand-applications','صفحات التطبيقات']];
-      actions.forEach(([action,label]) => {
-        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
-        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+    if (specialty.id === 'branding' && programName && window.LOVA_BRAND_SUITE) {
+      window.LOVA_BRAND_SUITE.mount({tools,programName,
+        addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر الهوية البصرية إلى المشروع.';},
+        getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
   }
