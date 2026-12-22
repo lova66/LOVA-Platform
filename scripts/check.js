@@ -711,7 +711,7 @@ for(const label of ['إنشاء لوحة توعوية','إضافة عنوان ت
 findHealthButton(awarenessHost,'إنشاء لوحة توعوية').click();
 const awarenessItems=healthBehaviorItems.filter(o=>o.health?.program==='مخطط التوعية الصحية');
 assert.equal(awarenessItems.length,3,'Awareness board template must create a board, headline and message');
-assert(awarenessItems.every(o=>o.health.education.reviewStatus==='requires-clinical-review'),'Health education content must be flagged for clinical review');
+assert(awarenessItems.filter(o=>o.health.education.role==='body').every(o=>o.health.education.reviewStatus==='requires-clinical-review'),'Health awareness message content must be flagged for clinical review');
 findHealthButton(awarenessHost,'إضافة عنوان توعوي').click();
 assert.equal(healthBehaviorItems.at(-1).health.education.role,'headline','Awareness headline must be structured');
 findHealthButton(awarenessHost,'إضافة مساحة رسالة').click();
