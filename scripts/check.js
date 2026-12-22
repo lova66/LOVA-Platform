@@ -299,7 +299,7 @@ assert(suiteSource.includes("'blender-3d-primitive'"), 'Model exchange must reta
 
 class TestElement {
   constructor(tag){this.tagName=tag;this.children=[];this.attributes={};this.listeners={};this.value='';this.textContent='';this.hidden=false;this.files=[];this.className='';}
-  setAttribute(name,value){this.attributes[name]=String(value);if(name==='value')this.value=String(value);}
+  setAttribute(name,value){this.attributes[name]=String(value);if(name==='value')this.value=String(value);if(name==='class')this.className=String(value);}
   append(...nodes){this.children.push(...nodes);}
   replaceChildren(...nodes){this.children=[...nodes];}
   add(node){this.children.push(node);if(!this.value&&node&&node.value!==undefined)this.value=node.value;}
