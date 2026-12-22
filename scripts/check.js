@@ -57,6 +57,12 @@ assert(catalog[21].programInfo.every(p => p.status === 'محرك LOVA أصلي' 
 for (const action of ['urban-landuse-board','urban-zone','urban-road','urban-facility','urban-green','urban-note','urban-neighborhood-board','urban-block','urban-service','urban-access']) assert(app.includes("action==='"+action+"'"), 'Missing urban action: ' + action);
 for (const kind of ['urban-landuse-board','urban-neighborhood-board','urban-zone','urban-road','urban-facility','urban-green','urban-block','urban-service','urban-note','urban-access']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing urban renderer: ' + kind);
 assert(app.includes("specialty.id === 'urban'"), 'Urban workbench must expose native actions');
+assert.deepEqual(Array.from(catalog[23].programs), ['مخطط المسح الموقعي','طبقات GIS المبسطة']);
+assert.equal(catalog[23].programInfo.length, 2, 'Survey and GIS specialty must document both native engines');
+assert(catalog[23].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Survey/GIS engine scope and limitations must be disclosed');
+for (const action of ['survey-site-board','survey-point','survey-boundary','survey-distance','survey-gis-board','survey-layer','survey-feature','survey-attribute','survey-note']) assert(app.includes("action==='"+action+"'"), 'Missing survey/GIS action: ' + action);
+for (const kind of ['survey-site-board','survey-gis-board','survey-point','survey-boundary','survey-distance','survey-layer','survey-feature','survey-attribute','survey-note']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing survey/GIS renderer: ' + kind);
+assert(app.includes("specialty.id === 'survey'"), 'Survey/GIS workbench must expose native actions');
 assert.deepEqual(Array.from(catalog[20].programs), ['نموذج العمل التجاري','خطة الحملة التسويقية']);
 assert.equal(catalog[20].programInfo.length, 2, 'Business must document both native engines');
 assert(catalog[20].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Business engines must disclose scope and limits');
