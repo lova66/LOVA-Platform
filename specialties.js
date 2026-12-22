@@ -12,14 +12,14 @@ window.LOVA_CATALOG = [
     {name:"Speckle",status:"حزم تبادل محلية من LOVA",detail:"استيراد وتصدير حزم JSON محلية لعناصر المشروع وبيانات BIM. لا يوجد اتصال بخادم Speckle أو مصادقة أو مزامنة سحابية."}
   ],tools:["مخطط معماري 2D","رسم الجدران","إضافة الأبواب والنوافذ","توزيع الفراغات","قياس المساحات","خصائص العناصر","تصدير DXF / SVG / JSON"]},
   {id:"interior",name:"التصميم الداخلي",programs:["3ds Max + V-Ray","AutoCAD","SketchUp","Revit","Blender","Enscape","Twinmotion","Chief Architect"],workModes:["تخطيط الفراغات الداخلية","توزيع الأثاث","لوحة المواد والألوان"],programInfo:[
-    {name:"3ds Max + V-Ray",status:"غير مدمج",detail:"لا يوجد محرك 3ds Max أو V-Ray أو تصييرهما داخل LOVA."},
-    {name:"AutoCAD",status:"تبادل DXF فقط",detail:"LOVA يصدّر DXF ثنائي الأبعاد؛ لا يوجد تشغيل AutoCAD أو تحرير DWG أصلي."},
-    {name:"SketchUp",status:"غير مدمج",detail:"لا يوجد محرك SketchUp أو استيراد/تصدير SKP أصلي داخل LOVA."},
-    {name:"Revit",status:"غير مدمج",detail:"لا يوجد محرك Revit أو تحرير RVT أو اتصال Revit API داخل LOVA."},
-    {name:"Blender",status:"غير مدمج",detail:"لا يوجد محرك Blender أو تحرير ملفات Blender داخل LOVA."},
-    {name:"Enscape",status:"غير مدمج",detail:"لا يوجد محرك Enscape أو عرض لحظي متصل بنماذج Revit/SketchUp."},
-    {name:"Twinmotion",status:"غير مدمج",detail:"لا يوجد محرك Twinmotion أو مزامنة مشاهد معه داخل LOVA."},
-    {name:"Chief Architect",status:"غير مدمج",detail:"لا يوجد تشغيل Chief Architect أو دعم ملفات المشروع الأصلية حالياً."}
+    {name:"3ds Max + V-Ray",status:"محرك LOVA Mesh وOBJ مستقل",detail:"إنشاء عناصر Mesh صندوقية وأسطوانية وأرضية، وتصدير هندسة OBJ. لا يوفر V-Ray أو تصييراً واقعياً أو ملفات MAX."},
+    {name:"AutoCAD",status:"محرر مخطط LOVA مع DXF R12",detail:"إنشاء عناصر جدران وفتحات وقياسات وطبقات وتصدير DXF ASCII R12 محدود. لا يفتح DWG ولا يشغّل AutoCAD."},
+    {name:"SketchUp",status:"محرر كتل LOVA مع OBJ",detail:"إنشاء كتل Push/Pull ووجوه ومجموعات وتصدير OBJ أولي. لا يفتح SKP ولا ينفذ هندسة SketchUp الأصلية."},
+    {name:"Revit",status:"مدير بيانات BIM من LOVA",detail:"إنشاء عناصر ببيانات تصنيف IFC ومستوى ومرحلة وعلامة، وتصدير جدول CSV. لا يشغّل Revit ولا ينتج RVT أو IFC STEP معتمداً."},
+    {name:"Blender",status:"محرر Mesh أولي من LOVA",detail:"إنشاء Cube وCylinder وPlane وتصدير بيانات Mesh بصيغة JSON. لا يشغّل Blender ولا يفتح BLEND أو يوفر خامات وتحريكاً."},
+    {name:"Enscape",status:"إعداد مشهد ومعاينة LOVA",detail:"إضافة كاميرا وضوء وإعداد جودة وحفظ وصف المشهد JSON. لا يتضمن محرك تصيير Enscape أو عرضاً لحظياً واقعياً."},
+    {name:"Twinmotion",status:"إعداد بيئة وخامات LOVA",detail:"تعيين بيئة نهارية أو غروب أو ليلية وإضافة بيانات خامات PBR وعناصر ديكور وتصدير JSON. لا يشغّل Twinmotion أو يزامن مشاهد خارجية."},
+    {name:"Chief Architect",status:"مخطط غرف LOVA",detail:"إنشاء غرف وجدران وأبواب ونوافذ وحساب مساحة ومحيط وتصدير جدول CSV. لا يفتح ملفات Chief Architect ولا ينشئ رسومات تنفيذية معتمدة."}
   ],tools:["تخطيط الفراغات الداخلية","رسم الجدران","الأبواب والنوافذ","توزيع الأثاث","لوحة المواد والألوان","مسارات الحركة","قياس المساحات","تصدير DXF / SVG / JSON"]},
   {id:"civil",name:"الهندسة المدنية والإنشائية",programs:["ETABS","SAP2000","AutoCAD Civil 3D","Revit","Tekla Structures","Autodesk InfraWorks","Robot Structural Analysis","SAFE"],workModes:["شبكة المحاور الإنشائية","رسم الكمرات والأعمدة والبلاطات","قياس الأطوال والمساحات وجدول الكميات الأولي"],programInfo:[
     {name:"ETABS",status:"غير مدمج",detail:"لا يوجد محرك تحليل ETABS أو استيراد/تصدير نماذجه الأصلية داخل LOVA."},
