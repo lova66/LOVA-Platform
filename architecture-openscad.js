@@ -34,10 +34,10 @@
         const m=/^[A-Za-z_][A-Za-z0-9_]*/.exec(clean.slice(i));if(!m)throw new Error('تعليمة غير معروفة عند الموضع '+i);
         const fn=m[0];i+=fn.length;skip();const raw=balanced('(',')');skip();
         const hasBlock=clean[i]==='{';
-        if(fn==='translate'||fn==='color'||fn==='union'){
+        if(fn==='translate'||fn==='color'){
           if(!hasBlock)throw new Error(fn+' يجب أن تتبعها كتلة { ... }.');
           i++;let next={...state};
-          if(fn==='translate'){const v=vector(argsOf(raw)[0]||'');next.x+=v[0]*SCALE;next.y+=v[1]*SCALE;}
+          if(fn==='translate'){const v=vector(argsOf(raw)[0]||'');if(v[2]!==0)throw new Error('محرك LOVA الحالي ثنائي الأبعاد ولا يقبل إزاحة Z.');next.x+=v[0]*SCALE;next.y+=v[1]*SCALE;}
           if(fn==='color'){const v=vector(argsOf(raw)[0]||'');next.color='#'+v.slice(0,3).map(x=>Math.round(Math.max(0,Math.min(1,x))*255).toString(16).padStart(2,'0')).join('');}
           const children=parse(next,true);out.push(...children);continue;
         }
