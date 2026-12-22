@@ -6,7 +6,7 @@ window.LOVA_CATALOG = [
     {name:"FreeCAD",status:"غير مدمج",detail:"برنامج CAD مستقل؛ لا يوجد تشغيل أو تحرير لملفات FreeCAD الأصلية داخل LOVA حالياً."},
     {name:"BlenderBIM / Bonsai",status:"غير مدمج",detail:"إضافة BIM تعمل ضمن Blender؛ لا يوجد تكامل تشغيلي معها داخل LOVA حالياً."},
     {name:"LibreCAD",status:"تبادل DXF فقط",detail:"يدعم LOVA تصدير DXF، لكن LibreCAD نفسه غير مدمج ولا يوجد تبادل ثنائي الاتجاه."},
-    {name:"OpenSCAD",status:"غير مدمج",detail:"لا يوجد محرك OpenSCAD أو معاينة/ترجمة SCAD داخل LOVA حالياً."},
+    {name:"OpenSCAD",status:"محرك LOVA SCAD-2D محدود",detail:"يوفر LOVA محرراً ومفسراً أصلياً محدوداً لأوامر square/circle/translate/color/union ثنائية الأبعاد فقط. محرك OpenSCAD الرسمي وعمليات CSG و3D وملفات SCAD الكاملة غير مدمجة."},
     {name:"OpenStudio",status:"غير مدمج",detail:"لا يوجد تشغيل لمحاكاة الطاقة أو قراءة/كتابة نماذج OpenStudio داخل LOVA حالياً."},
     {name:"That Open Engine",status:"غير مدمج",detail:"محرك ويب مرشح لعرض نماذج BIM؛ لم تتم إضافة مكتباته أو عارضه إلى مساحة العمل بعد."},
     {name:"Speckle",status:"غير مدمج",detail:"لا يوجد اتصال بخدمات Speckle أو مصادقة أو مزامنة نماذج حالياً."}
