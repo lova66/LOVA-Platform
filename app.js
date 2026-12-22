@@ -173,13 +173,10 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
-    if (specialty.id === 'photo') {
-      const actions = programName === 'تخطيط جلسة التصوير'
-        ? [['photo-session-board','إنشاء خطة جلسة تصوير'],['photo-shot','إضافة لقطة'],['photo-lighting','إضافة ملاحظة إضاءة']]
-        : [['photo-storyboard','إنشاء لوحة القصة البصرية'],['photo-frame','إضافة إطار مشهد'],['photo-note','إضافة ملاحظة للمشهد']];
-      actions.forEach(([action,label]) => {
-        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
-        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+    if (specialty.id === 'photo' && programName && window.LOVA_PHOTO_SUITE) {
+      window.LOVA_PHOTO_SUITE.mount({tools,programName,
+        addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت خطة التصوير وإطارات القصة إلى المشروع.';},
+        getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'furniture' && programName && window.LOVA_FURNITURE_SUITE) {
