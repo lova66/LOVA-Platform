@@ -45,6 +45,12 @@ assert.deepEqual(Array.from(catalog[12].programs), ['تخطيط خطوط الإ�
 
 assert.deepEqual(Array.from(catalog[13].programs), ['تقييم الأثر البيئي','تخطيط موارد الطاقة']);
 
+assert.deepEqual(Array.from(catalog[19].programs), ['تصميم خطة تعليمية','مخطط الدرس والأنشطة']);
+assert.equal(catalog[19].programInfo.length, 2, 'Education must document both native engines');
+assert(catalog[19].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Education engines must disclose scope and limits');
+for (const action of ['edu-plan-board','edu-goal','edu-unit','edu-resource','edu-lesson-board','edu-lesson-step','edu-activity','edu-assessment']) assert(app.includes("action==='"+action+"'"), 'Missing education action: ' + action);
+for (const kind of ['edu-plan-board','edu-goal','edu-unit','edu-resource','edu-lesson-board','edu-lesson-step','edu-activity','edu-assessment']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing education renderer: ' + kind);
+assert(app.includes("specialty.id === 'education'"), 'Education workbench must expose native actions');
 assert.deepEqual(Array.from(catalog[18].programs), ['لوحة المشاهد','جدول التصوير']);
 assert.equal(catalog[18].programInfo.length, 2, 'Film production must document both native engines');
 assert(catalog[18].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Film engines must disclose scope and limits');
