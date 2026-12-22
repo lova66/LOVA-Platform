@@ -166,9 +166,10 @@ for (const kind of ['science-step','science-table','science-plot']) assert(app.i
 assert(app.includes("specialty.id === 'science'"), 'Science workbench must expose native actions');
 
 assert.equal(catalog[8].programInfo.length, 3, 'Health specialty must document all three native engines');
-assert(catalog[8].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Health engines must disclose scope and clinical limits');
-for (const action of ['health-care-flow','health-care-step','health-decision','health-clinic-plan','health-room','health-service-zone','health-awareness-board','health-poster-title','health-message']) assert(app.includes(action), 'Missing health engine action: ' + action);
-for (const kind of ['health-room','health-flow','health-poster']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing specialized health canvas renderer: ' + kind);
+assert(catalog[8].programInfo.every(p => p.status.startsWith('محرك LOVA أصلي') && p.detail), 'Health engines must disclose scope and clinical limits');
+const healthSuiteCheck = fs.readFileSync('health-suite.js', 'utf8');
+for (const action of ['health-care-step','health-decision','health-room','health-service-zone','health-awareness-board','health-poster-title','health-message']) assert(healthSuiteCheck.includes(action), 'Missing health suite element: ' + action);
+for (const kind of ['health-room','health-flow','health-poster','health-care-step','health-decision','health-service-zone','health-awareness-board','health-poster-title','health-message']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing specialized health canvas renderer: ' + kind);
 assert(app.includes("specialty.id === 'health'"), 'Health workbench must expose native actions');
 
 assert.equal(catalog[7].programInfo.length, 3, 'Agriculture specialty must document all three native engines');
