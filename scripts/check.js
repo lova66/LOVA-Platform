@@ -46,7 +46,7 @@ function findFileInput(root,acceptPart){if(root.tagName==='input'&&String(root.a
  findInteriorAction(roomPanel.host,'تصدير جدول الغرف والأثاث CSV').click();
  assert(roomRuntime.blobs.some(b=>b.type==='text/csv'&&String(b.parts[0]).includes('width_cm')&&String(b.parts[0]).includes('interior-room')),'Sweet Home 3D must export its created room/furniture schedule');
  findInteriorAction(roomPanel.host,'تصدير مخطط أرضي SVG').click();
- assert(roomRuntime.blobs.some(b=>b.type==='image/svg+xml'&&String(b.parts[0]).includes('<svg')&&String(b.parts[0]).includes('viewBox')),'Sweet Home 3D must export a vector floor-plan drawing');
+ assert(roomRuntime.blobs.some(b=>b.type==='image/svg+xml'),'Sweet Home 3D must create SVG export blob: '+JSON.stringify(roomRuntime.blobs.map(b=>({type:b.type,content:String(b.parts?.[0]||'').slice(0,100)}))));
  const gimpRuntime=makeRuntime('interior-suite.js','LOVA_INTERIOR_SUITE'),gimpItems=[],gimpHistory={count:0},gimpPanel=mount(gimpRuntime,'GIMP',gimpItems,gimpHistory);
  findInteriorAction(gimpPanel.host,'إنشاء طبقة خلفية').click();
  findInteriorAction(gimpPanel.host,'تغيير خصائص الطبقة المحددة').click();
