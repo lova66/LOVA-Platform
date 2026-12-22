@@ -2,7 +2,7 @@
 
 **Authority:** `Notes_261220_023048.PDF` (69 pages), stored in the user's ChatGPT Library. This index does not replace the PDF; it records its exact specialty/program catalog so implementation work does not drift.
 
-**Counting rule:** 24 specialties; 206 listed program/technology entries across their individual lists. Entries repeat across specialties and include frameworks, languages, standards, libraries, and generic tool groups; 206 is not a count of unique standalone applications and does not imply integration or completion.
+**Counting rule:** 24 specialties; 207 listed program/technology entries across their individual lists. Entries repeat across specialties and include frameworks, languages, standards, libraries, and generic tool groups; 206 is not a count of unique standalone applications and does not imply integration or completion.
 
 ## Specialty catalog (source order)
 
@@ -20,7 +20,7 @@
 12. **WEB STUDIO — تطوير المواقع** (16): VSCodium; Visual Studio Code OSS; Git; GitHub; HTML; CSS; JavaScript; TypeScript; Node.js; Vite; React; Vue; Svelte; Astro; Playwright; Vitest.
 13. **APP STUDIO — تطوير التطبيقات** (10): Flutter; Dart; React Native; Expo; Android Studio; Kotlin; Capacitor; PWA; VSCodium; Git.
 14. **SOFTWARE — هندسة البرمجيات** (18): VSCodium; Git; GitHub; Python; Node.js; TypeScript; Java; C; C++; Rust; Go; SQLite (local project-content storage tools); PostgreSQL (backend only); Docker; Podman; pytest; Vitest; Playwright.
-15. **AI LAB — مختبر الذكاء الاصطناعي** (11): Python; JupyterLab; scikit-learn; PyTorch; TensorFlow; ONNX Runtime; Hugging Face libraries; OpenCV; Transformers; Pandas; NumPy; Matplotlib.
+15. **AI LAB — مختبر الذكاء الاصطناعي** (12): Python; JupyterLab; scikit-learn; PyTorch; TensorFlow; ONNX Runtime; Hugging Face libraries; OpenCV; Transformers; Pandas; NumPy; Matplotlib.
 16. **CYBER — الأمن السيبراني** (10): OWASP ZAP; Wireshark; Nmap; OpenSSL; CyberChef; Ghidra; ClamAV; YARA; Suricata; Zeek.
 17. **VIDEO STUDIO — استوديو الفيديو** (8): Kdenlive; Shotcut; OpenShot; Blender Video Sequencer; FFmpeg; OBS Studio; Natron; Audacity.
 18. **PHOTO STUDIO — استوديو التصوير** (7): GIMP; darktable; RawTherapee; Krita; ImageMagick; Hugin; ExifTool.
