@@ -34,7 +34,7 @@
     if (specialty.id === 'architecture' && programName === 'OpenSCAD') {
       const panel=document.createElement('section');panel.className='scad-workspace';
       const heading=document.createElement('strong');heading.textContent='محرّك LOVA SCAD-2D · محرر بارامتري محدود';
-      const note=document.createElement('p');note.textContent='يدعم square وcircle وtranslate وcolor فقط في 2D. لا يدعم CSG difference/intersection أو المجسمات ثلاثية الأبعاد أو ملفات SCAD الأصلية المتوافقة بالكامل.';
+      const note=document.createElement('p');note.textContent='يدعم square وcircle وpolygon (3–100 نقطة) وtranslate وcolor في 2D. لا يدعم CSG difference/intersection أو المجسمات ثلاثية الأبعاد أو ملفات SCAD الأصلية المتوافقة بالكامل.';
       const editor=document.createElement('textarea');editor.id='lovaScadSource';editor.setAttribute('aria-label','شيفرة LOVA SCAD-2D');editor.spellcheck=false;editor.value=window.LOVA_SCAD2D.defaultSource;
       const run=document.createElement('button');run.type='button';run.className='engine-action';run.textContent='تشغيل الشيفرة ورسم النموذج';
       const exportBtn=document.createElement('button');exportBtn.type='button';exportBtn.className='engine-action';exportBtn.textContent='تنزيل الشيفرة .scad';
