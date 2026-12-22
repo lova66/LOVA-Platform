@@ -359,7 +359,7 @@ window.LOVA_EXTERNAL_TOOLS = [
   },
   {
     "slug": "agriculture",
-    "lova_specialty_id": "agriculture",
+    "lova_specialty_id": null,
     "name_ar": "الزراعة والعلوم الزراعية",
     "name_en": "Agriculture",
     "tools": [
