@@ -71,6 +71,15 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
+    if (specialty.id === 'photo') {
+      const actions = programName === 'تخطيط جلسة التصوير'
+        ? [['photo-session-board','إنشاء خطة جلسة تصوير'],['photo-shot','إضافة لقطة'],['photo-lighting','إضافة ملاحظة إضاءة']]
+        : [['photo-storyboard','إنشاء لوحة القصة البصرية'],['photo-frame','إضافة إطار مشهد'],['photo-note','إضافة ملاحظة للمشهد']];
+      actions.forEach(([action,label]) => {
+        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
+        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+      });
+    }
     if (specialty.id === 'furniture') {
       const actions = programName === 'مخطط قطعة الأثاث'
         ? [['furniture-plan','إنشاء مسقط قطعة أثاث'],['furniture-panel','إضافة لوح / جزء'],['furniture-dimension','إضافة بطاقة أبعاد']]
@@ -258,6 +267,14 @@
       }
       if(it.kind==='industrial-link'){
         ctx.save();ctx.strokeStyle=it.color||'#3d8290';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(it.x,it.y+Math.max(2,it.h/2));ctx.lineTo(it.x+it.w,it.y+Math.max(2,it.h/2));ctx.stroke();ctx.fillStyle=it.color||'#3d8290';ctx.beginPath();ctx.arc(it.x,it.y+Math.max(2,it.h/2),4,0,Math.PI*2);ctx.arc(it.x+it.w,it.y+Math.max(2,it.h/2),4,0,Math.PI*2);ctx.fill();ctx.restore();return;
+      }
+      if(it.kind==='photo-shot'||it.kind==='photo-frame'||it.kind==='photo-lighting'||it.kind==='photo-note'){
+        ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'aa';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);
+        ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
+      }
+      if(it.kind==='photo-session-board'||it.kind==='photo-storyboard'){
+        ctx.save();ctx.fillStyle='#f4efe3';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#687342';ctx.fillRect(it.x,it.y,it.w,34);ctx.fillStyle='#fff';ctx.font='bold 12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+22);
+        const cols=it.kind==='photo-storyboard'?3:2;ctx.strokeStyle='#c5b98d';ctx.lineWidth=1;for(let col=1;col<cols;col++){const x=it.x+it.w*col/cols;ctx.beginPath();ctx.moveTo(x,it.y+44);ctx.lineTo(x,it.y+it.h-10);ctx.stroke();}for(let row=1;row<=(it.kind==='photo-storyboard'?1:2);row++){const y=it.y+34+(it.h-34)*row/(it.kind==='photo-storyboard'?2:3);ctx.beginPath();ctx.moveTo(it.x+8,y);ctx.lineTo(it.x+it.w-8,y);ctx.stroke();}ctx.restore();return;
       }
       if(it.kind==='fashion-piece'||it.kind==='fashion-swatch'||it.kind==='fashion-look'||it.kind==='fashion-note'){
         ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'bb';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);
@@ -559,6 +576,18 @@
     }else if(action==='health-message'){
       batch=[add(startX,startY,300,90,'مساحة رسالة ومعلومة موثوقة','#d7dfc5','health-poster')];
     }
+    }else if(action==='photo-session-board'){
+      batch=[add(startX,startY,420,300,'خطة جلسة التصوير · Shot List','#eee7d7','photo-session-board'),add(startX+14,startY+48,190,68,'لقطة واسعة · زاوية أمامية','#d7dfc5','photo-shot'),add(startX+216,startY+48,190,68,'لقطة متوسطة · مستوى العين','#eee7d7','photo-shot'),add(startX+14,startY+132,190,68,'لقطة تفصيلية · إضاءة ناعمة','#eee7d7','photo-shot'),add(startX+216,startY+132,190,68,'لقطة ختامية · تكوين حر','#d7dfc5','photo-shot')];
+    }else if(action==='photo-shot'){
+      batch=[add(startX,startY,190,68,'لقطة جديدة · الحجم / الزاوية / الوصف','#d7dfc5','photo-shot')];
+    }else if(action==='photo-lighting'){
+      batch=[add(startX,startY,230,76,'ملاحظة إضاءة · المصدر والاتجاه والشدة','#c5b98d','photo-lighting')];
+    }else if(action==='photo-storyboard'){
+      batch=[add(startX,startY,510,250,'لوحة القصة البصرية · تسلسل المشاهد','#eee7d7','photo-storyboard'),add(startX+12,startY+50,150,150,'المشهد 01 · افتتاحية','#d7dfc5','photo-frame'),add(startX+180,startY+50,150,150,'المشهد 02 · الحدث','#eee7d7','photo-frame'),add(startX+348,startY+50,150,150,'المشهد 03 · ختام','#d7dfc5','photo-frame')];
+    }else if(action==='photo-frame'){
+      batch=[add(startX,startY,150,150,'إطار جديد · وصف المشهد','#d7dfc5','photo-frame')];
+    }else if(action==='photo-note'){
+      batch=[add(startX,startY,220,72,'ملاحظة تكوين / حركة / انتقال','#c5b98d','photo-note')];
     if(!batch.length)return;
     recordHistory();items.push(...batch);selected=items.length-1;draw();
     $('canvasMessage').textContent='تم إنشاء عناصر محرك LOVA الأصلي؛ يمكنك تحديد العناصر وتعديل الاسم والأبعاد واللون ثم تصدير اللوحة.';
