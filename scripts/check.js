@@ -333,6 +333,16 @@ const scadDefaults=scadSandbox.window.LOVA_SCAD2D.compile(scadSandbox.window.LOV
 assert.equal(scadDefaults.length,3,'OpenSCAD-compatible LOVA subset must compile its documented default model');
 assert.throws(()=>scadSandbox.window.LOVA_SCAD2D.compile('difference() { square([10,10]); }'),/غير مدعومة/,'Unsupported OpenSCAD CSG operations must fail explicitly');
 let historyCalls=0,refreshCalls=0;
+const cadItems=[],cadTools=new TestElement('div');let cadHistory=0,cadRefresh=0;
+suiteSandbox.window.LOVA_ARCH_SUITE.mount({tools:cadTools,programName:'FreeCAD',addItems:batch=>cadItems.push(...batch),getItems:()=>cadItems,getSelectedItem:()=>null,recordHistory:()=>cadHistory++,refresh:()=>cadRefresh++});
+findButton(cadTools,'حساب مساحة ومحيط Sketch').click();
+assert(cadTools.children[0].children.some(node=>node.textContent.includes('240000.00 mm²')&&node.textContent.includes('2000.00 mm')),'FreeCAD sketch calculations must return rectangle area and perimeter');
+findButton(cadTools,'إنشاء Sketch').click();
+assert.equal(cadItems.length,1,'FreeCAD must add the sketch to the shared project');
+assert.equal(cadItems[0].cad.area,240000,'FreeCAD must persist calculated sketch area');
+assert.equal(cadItems[0].cad.perimeter,2000,'FreeCAD must persist calculated sketch perimeter');
+assert.equal(cadHistory,1,'FreeCAD sketch creation must record project history');
+assert.equal(cadRefresh,1,'FreeCAD sketch creation must refresh the shared canvas');
 const bimTarget={name:'Test Wall'};
 const bimTools=new TestElement('div');
 suiteSandbox.window.LOVA_ARCH_SUITE.mount({tools:bimTools,programName:'BlenderBIM / Bonsai',addItems:()=>{},getItems:()=>[bimTarget],getSelectedItem:()=>bimTarget,recordHistory:()=>historyCalls++,refresh:()=>refreshCalls++});
