@@ -26,7 +26,7 @@ function mount({tools,programName,addItems,getItems}){
   if(![px,py,w,h].every(Number.isFinite)||w<=0||h<=0||Math.abs(px)>10000000||Math.abs(py)>10000000||w>10000000||h>10000000){status.textContent='تحقق من الإحداثيات والأبعاد؛ يجب أن يكون العرض والطول أكبر من صفر.';return;}
   const number=entries().filter(item=>item.urban.type===type).length+1,area=Number((w*h).toFixed(2));
   addItems([{x:45+(number%4)*155,y:45+Math.floor(number/4)*105,w:240,h:92,name:title.input.value||label,color:land?'#d7c7a5':'#c9d7bd',kind:'urban-'+type,urban:{suite:'LOVA-URBAN',program:programName,type,number,title:title.input.value||label,category:category.input.value,position:{x:px,y:py},dimensions:{width:w,length:h},areaM2:area,notes:detail.input.value}}]);
-  const total=entries().length+1;list.textContent='عناصر هذا المخطط: '+total+' · المساحة المسجلة: '+(entries().reduce((sum,item)=>sum+(Number(item.urban.areaM2)||0),0)+area).toFixed(2)+' م²';
+  const total=entries().length;list.textContent='عناصر هذا المخطط: '+total+' · المساحة المسجلة: '+entries().reduce((sum,item)=>sum+(Number(item.urban.areaM2)||0),0).toFixed(2)+' م²';
   status.textContent='أضيف '+label+' رقم '+number+'؛ المساحة المستطيلة '+area+' م² إلى مساحة المشروع.';
  };
  const act=(label,fn)=>panel.appendChild(button(label,()=>{try{fn();}catch(error){status.textContent=error.message||'تعذر تنفيذ العملية.';}}));
