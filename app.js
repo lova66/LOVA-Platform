@@ -92,15 +92,10 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
-    if (specialty.id === 'webapp') {
-      const actions = programName === 'مخطط واجهات المستخدم'
-        ? [['ui-screen','إنشاء شاشة تطبيق'],['ui-navbar','إضافة شريط تنقل'],['ui-heading','إضافة عنوان'],['ui-button','إضافة زر'],['ui-input','إضافة حقل إدخال'],['ui-card','إضافة بطاقة محتوى']]
-        : programName === 'خريطة تدفق الشاشات'
-          ? [['ui-flow-template','إنشاء تدفق شاشتين'],['ui-screen','إضافة شاشة'],['ui-flow-link','ربط انتقال']]
-          : [['app-architecture','إنشاء بنية تطبيق'],['app-layer','إضافة طبقة'],['app-service','إضافة خدمة'],['app-data','إضافة طبقة بيانات']];
-      actions.forEach(([action,label]) => {
-        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
-        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+    if (specialty.id === 'webapp' && programName && window.LOVA_WEBAPP_SUITE) {
+      window.LOVA_WEBAPP_SUITE.mount({tools,programName,
+        addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر واجهات وتطوير التطبيقات إلى المشروع.';},
+        getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'programming' && programName && window.LOVA_PROGRAMMING_SUITE) {
