@@ -185,13 +185,10 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
-    if (specialty.id === 'furniture') {
-      const actions = programName === 'مخطط قطعة الأثاث'
-        ? [['furniture-plan','إنشاء مسقط قطعة أثاث'],['furniture-panel','إضافة لوح / جزء'],['furniture-dimension','إضافة بطاقة أبعاد']]
-        : [['furniture-cutlist','إنشاء قائمة القص والتجميع'],['furniture-cut-part','إضافة قطعة للقائمة'],['furniture-assembly-note','إضافة ملاحظة تجميع']];
-      actions.forEach(([action,label]) => {
-        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
-        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+    if (specialty.id === 'furniture' && programName && window.LOVA_FURNITURE_SUITE) {
+      window.LOVA_FURNITURE_SUITE.mount({tools,programName,
+        addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت أجزاء الأثاث وقوائم القص إلى المشروع.';},
+        getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'product' && programName && window.LOVA_PRODUCT_SUITE) {
