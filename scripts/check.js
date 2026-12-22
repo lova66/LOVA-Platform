@@ -41,6 +41,14 @@ assert.deepEqual(Array.from(catalog[8].programs), ['مخطط إجراءات ال
 assert.deepEqual(Array.from(catalog[9].programs), ['مخطط التجربة العلمية','تنظيم بيانات التجربة','رسم العلاقات العلمية']);
 assert.deepEqual(Array.from(catalog[10].programs), ['رسم أجزاء ميكانيكية 2D','مخطط التجميع','حسابات هندسية أولية']);
 assert.deepEqual(Array.from(catalog[11].programs), ['مخطط الدوائر','توزيع الأحمال','مخطط التوصيلات']);
+assert.deepEqual(Array.from(catalog[12].programs), ['تخطيط خطوط الإنتاج','مخطط سير العمليات']);
+assert.equal(catalog[12].workModes.length, 2, 'Industrial specialty must preserve two declared work modes');
+assert.equal(catalog[12].programInfo.length, 2, 'Industrial specialty must document both native engines');
+assert(catalog[12].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Industrial tool scope and limitations must be disclosed');
+for (const action of ['ind-line','ind-station','ind-buffer','ind-flow','ind-process','ind-decision','ind-link']) assert(app.includes("action==='"+action+"'"), 'Missing industrial action: ' + action);
+for (const kind of ['industrial-station','industrial-buffer','industrial-node','industrial-decision','industrial-line','industrial-flow','industrial-link']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing industrial canvas renderer: ' + kind);
+assert(app.includes("specialty.id === 'industrial'"), 'Industrial workbench must expose native actions');
+
 assert.equal(catalog[11].programInfo.length, 3, 'Electrical specialty must document all three native tools');
 assert(catalog[11].programInfo.every(p => p.status && p.detail), 'Electrical tool scope and safety limitations must be disclosed');
 for (const action of ['elec-circuit','elec-component','elec-ground','elec-load-board','elec-load','elec-wiring','elec-terminal']) assert(app.includes("action==='"+action+"'"), 'Missing electrical action: ' + action);
