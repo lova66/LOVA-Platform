@@ -71,6 +71,15 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
+    if (specialty.id === 'business') {
+      const actions = programName === 'نموذج العمل التجاري'
+        ? [['biz-model-board','إنشاء نموذج العمل'],['biz-customer','إضافة شريحة عملاء'],['biz-value','إضافة قيمة مقترحة'],['biz-channel','إضافة قناة'],['biz-cost','إضافة بند تكلفة'],['biz-revenue','إضافة مصدر إيراد']]
+        : [['biz-campaign-board','إنشاء خطة الحملة'],['biz-audience','إضافة جمهور مستهدف'],['biz-message','إضافة رسالة'],['biz-campaign-item','إضافة قناة / محتوى'],['biz-metric','إضافة مؤشر أداء'],['biz-schedule','إضافة مرحلة زمنية']];
+      actions.forEach(([action,label]) => {
+        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
+        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+      });
+    }
     if (specialty.id === 'education') {
       const actions = programName === 'تصميم خطة تعليمية'
         ? [['edu-plan-board','إنشاء خطة تعليمية'],['edu-goal','إضافة هدف تعلم'],['edu-unit','إضافة وحدة تعليمية'],['edu-resource','إضافة مورد']]
@@ -295,6 +304,13 @@
         ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
       }
       if(it.kind==='edu-goal'||it.kind==='edu-unit'||it.kind==='edu-resource'||it.kind==='edu-activity'||it.kind==='edu-lesson-step'||it.kind==='edu-assessment'){
+        ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'aa';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
+      }
+      if(it.kind==='biz-model-board'||it.kind==='biz-campaign-board'){
+        ctx.save();ctx.fillStyle='#f4efe3';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#687342';ctx.fillRect(it.x,it.y,it.w,34);ctx.fillStyle='#fff';ctx.font='bold 12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+22);
+        const cols=it.kind==='biz-model-board'?3:2;ctx.strokeStyle='#c5b98d';ctx.lineWidth=1;for(let col=1;col<cols;col++){const x=it.x+it.w*col/cols;ctx.beginPath();ctx.moveTo(x,it.y+44);ctx.lineTo(x,it.y+it.h-10);ctx.stroke();}for(let row=1;row<=(it.kind==='biz-model-board'?2:3);row++){const y=it.y+34+(it.h-34)*row/(it.kind==='biz-model-board'?3:4);ctx.beginPath();ctx.moveTo(it.x+8,y);ctx.lineTo(it.x+it.w-8,y);ctx.stroke();}ctx.restore();return;
+      }
+      if(it.kind==='biz-model-card'||it.kind==='biz-customer'||it.kind==='biz-value'||it.kind==='biz-channel'||it.kind==='biz-cost'||it.kind==='biz-revenue'||it.kind==='biz-campaign-item'||it.kind==='biz-audience'||it.kind==='biz-message'||it.kind==='biz-metric'||it.kind==='biz-schedule'){
         ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'aa';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
       }
       if(it.kind==='edu-plan-board'||it.kind==='edu-lesson-board'){
@@ -608,6 +624,30 @@
       batch=[add(startX,startY,300,60,'عنوان توعوي قابل للتحرير','#687342','health-poster')];
     }else if(action==='health-message'){
       batch=[add(startX,startY,300,90,'مساحة رسالة ومعلومة موثوقة','#d7dfc5','health-poster')];
+    }else if(action==='biz-model-board'){
+      batch=[add(startX,startY,570,330,'نموذج العمل التجاري · لوحة التسع شرائح','#eee7d7','biz-model-board'),add(startX+12,startY+52,170,66,'شرائح العملاء · من نخدم؟','#d7dfc5','biz-customer'),add(startX+198,startY+52,170,66,'القيمة المقترحة · لماذا نحن؟','#eee7d7','biz-value'),add(startX+384,startY+52,170,66,'القنوات · كيف نصل؟','#d7dfc5','biz-channel'),add(startX+12,startY+136,170,66,'علاقات العملاء','#eee7d7','biz-model-card'),add(startX+198,startY+136,170,66,'الموارد والأنشطة','#d7dfc5','biz-model-card'),add(startX+384,startY+136,170,66,'الشركاء الرئيسيون','#eee7d7','biz-model-card'),add(startX+12,startY+220,263,66,'هيكل التكاليف','#c5b98d','biz-cost'),add(startX+290,startY+220,264,66,'مصادر الإيرادات','#d7dfc5','biz-revenue')];
+    }else if(action==='biz-customer'){
+      batch=[add(startX,startY,190,68,'شريحة عملاء جديدة · الوصف والاحتياج','#d7dfc5','biz-customer')];
+    }else if(action==='biz-value'){
+      batch=[add(startX,startY,190,68,'قيمة مقترحة جديدة · المشكلة والحل','#eee7d7','biz-value')];
+    }else if(action==='biz-channel'){
+      batch=[add(startX,startY,190,68,'قناة وصول جديدة · نقطة التواصل','#d7dfc5','biz-channel')];
+    }else if(action==='biz-cost'){
+      batch=[add(startX,startY,190,68,'بند تكلفة · الوصف والقيمة التقديرية','#c5b98d','biz-cost')];
+    }else if(action==='biz-revenue'){
+      batch=[add(startX,startY,190,68,'مصدر إيراد · الوصف والقيمة التقديرية','#d7dfc5','biz-revenue')];
+    }else if(action==='biz-campaign-board'){
+      batch=[add(startX,startY,520,310,'خطة الحملة التسويقية · التخطيط والتنفيذ','#eee7d7','biz-campaign-board'),add(startX+12,startY+54,230,68,'الجمهور المستهدف · الشريحة والاحتياج','#d7dfc5','biz-audience'),add(startX+266,startY+54,230,68,'الرسالة التسويقية · الوعد والدعوة','#eee7d7','biz-message'),add(startX+12,startY+138,230,68,'القنوات والمحتوى · المخرجات','#eee7d7','biz-campaign-item'),add(startX+266,startY+138,230,68,'مؤشر الأداء · الهدف والقياس','#d7dfc5','biz-metric'),add(startX+12,startY+222,484,64,'الجدول الزمني · المراحل والمواعيد','#c5b98d','biz-schedule')];
+    }else if(action==='biz-audience'){
+      batch=[add(startX,startY,210,68,'جمهور مستهدف جديد · وصف الشريحة','#d7dfc5','biz-audience')];
+    }else if(action==='biz-message'){
+      batch=[add(startX,startY,210,68,'رسالة تسويقية · النص والدعوة للإجراء','#eee7d7','biz-message')];
+    }else if(action==='biz-campaign-item'){
+      batch=[add(startX,startY,210,68,'قناة / محتوى جديد · نوع المخرج','#eee7d7','biz-campaign-item')];
+    }else if(action==='biz-metric'){
+      batch=[add(startX,startY,210,68,'مؤشر أداء · الهدف والقيمة المستهدفة','#d7dfc5','biz-metric')];
+    }else if(action==='biz-schedule'){
+      batch=[add(startX,startY,210,68,'مرحلة حملة · التاريخ والمسؤول','#c5b98d','biz-schedule')];
     }else if(action==='edu-plan-board'){
       batch=[add(startX,startY,460,300,'الخطة التعليمية · الأهداف والوحدات','#eee7d7','edu-plan-board'),add(startX+14,startY+52,205,68,'هدف التعلم 01 · المعرفة','#d7dfc5','edu-goal'),add(startX+240,startY+52,205,68,'هدف التعلم 02 · التطبيق','#eee7d7','edu-goal'),add(startX+14,startY+136,205,68,'وحدة المحتوى · المفاهيم','#eee7d7','edu-unit'),add(startX+240,startY+136,205,68,'الموارد · مصادر التعلم','#d7dfc5','edu-resource')];
     }else if(action==='edu-goal'){
