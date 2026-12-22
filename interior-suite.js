@@ -38,12 +38,36 @@ act('إضافة خامة PBR',()=>add('interior-material','خامة PBR',{materi
 }else if(programName==='Chief Architect'){
 act('إنشاء غرفة وحساب المساحة',()=>add('interior-room','غرفة',{roomAreaM2:+((N(w,'العرض')*N(d,'العمق'))/10000).toFixed(2),roomPerimeterM:+(2*(+w.input.value + +d.input.value)/100).toFixed(2),roomType:'Living'}));act('إضافة جدار',()=>add('interior-wall','جدار',{wallType:'interior',thickness:15}));act('إضافة باب',()=>add('interior-door','باب',{openingWidth:90,openingHeight:210}));act('إضافة نافذة',()=>add('interior-window','نافذة',{openingWidth:120,openingHeight:120,sillHeight:90}));act('تصدير جدول الغرف CSV',()=>{const rows=[['Room','Width cm','Depth cm','Area m2','Perimeter m'],...all().filter(x=>x.kind==='interior-room').map(x=>[x.name,x.w,x.h,(x.w*x.h/10000).toFixed(2),(2*(x.w+x.h)/100).toFixed(2)])];save('lova-chief-rooms.csv',rows.map(r=>r.join(',')).join('\n'),'text/csv');});
 }
-else {
+else if(programName==='FreeCAD'){
+act('إنشاء مستطيل بارامتري',()=>{const W=N(w,'العرض'),D=N(d,'العمق');add('interior-sketch-rect','مستطيل CAD',{geometry:'rectangle',areaCm2:W*D,perimeterCm:2*(W+D),constraints:{width:W,depth:D,unit:'cm'}});});
+act('إنشاء دائرة بارامترية',()=>{const R=N(w,'نصف القطر');add('interior-sketch-circle','دائرة CAD',{geometry:'circle',radiusCm:R,areaCm2:Math.PI*R*R,perimeterCm:2*Math.PI*R});});
+act('تصدير قيود الرسم JSON',json);
+}else if(programName==='Sweet Home 3D'){
+act('إنشاء غرفة بمقاساتها',()=>{const W=N(w,'العرض'),D=N(d,'العمق'),H=N(z,'الارتفاع');add('interior-room','غرفة',{room:{widthCm:W,depthCm:D,heightCm:H,areaM2:W*D/10000,perimeterM:2*(W+D)/100}});});
+act('إضافة جدار داخلي',()=>add('interior-wall','جدار داخلي',{wall:{thicknessCm:12,lengthCm:N(w,'الطول'),heightCm:N(z,'الارتفاع')}}));
+act('إضافة قطعة أثاث',()=>add('interior-furniture','قطعة أثاث',{furniture:{widthCm:N(w,'العرض'),depthCm:N(d,'العمق'),heightCm:N(z,'الارتفاع'),category:'custom'}}));
+act('تصدير جدول الغرف والأثاث CSV',()=>{const rows=[['name','kind','width_cm','depth_cm','height_cm','area_m2'],...all().map(o=>[o.name,o.kind,o.w,o.h,o.interior.height,o.interior.room?.areaM2||''])];save('lova-sweet-home-schedule.csv',rows.map(r=>r.join(',')).join('\\n'),'text/csv');});
+}else if(programName==='Inkscape'){
+act('إنشاء مستطيل متجهي',()=>add('interior-vector','مستطيل SVG',{vector:{shape:'rect',fill:color.value,width:N(w,'العرض'),height:N(d,'الارتفاع')}}));
+act('إنشاء دائرة متجهية',()=>add('interior-vector','دائرة SVG',{vector:{shape:'circle',fill:color.value,radius:N(w,'نصف القطر')}}));
+act('تصدير لوحة SVG',()=>{const shapes=all().filter(o=>o.interior.vector).map(o=>{const v=o.interior.vector;return v.shape==='circle'?'<circle cx="'+o.x+'" cy="'+o.y+'" r="'+v.radius+'" fill="'+v.fill+'"/>':'<rect x="'+o.x+'" y="'+o.y+'" width="'+v.width+'" height="'+v.height+'" fill="'+v.fill+'"/>';}).join('');save('lova-interior-vector.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900">'+shapes+'</svg>','image/svg+xml');});
+}else if(programName==='GIMP'){
+act('إنشاء طبقة خلفية',()=>add('interior-image-layer','طبقة خلفية',{layer:{role:'background',opacity:1,blendMode:'normal',fill:color.value}}));
+act('إنشاء طبقة شكل',()=>add('interior-image-layer','طبقة شكل',{layer:{role:'shape',opacity:1,blendMode:'normal',fill:color.value,geometry:'rectangle'}}));
+act('تغيير شفافية الطبقة المحددة',()=>{const o=getSelectedItem();if(!o||!String(o.kind).startsWith('interior-image-layer'))throw Error('حدد طبقة صور أولاً.');recordHistory();o.interior.layer={...(o.interior.layer||{}),opacity:.5};refresh();status.textContent='تم ضبط شفافية الطبقة إلى 50%.';});
+act('تصدير بنية الطبقات JSON',json);
+}else if(programName==='Material Maker'){
+act('إنشاء مادة PBR',()=>add('interior-material','مادة PBR',{material:{model:'metallic-roughness',baseColor:color.value,roughness:Math.max(0,Math.min(1,+segments.input.value/100)),metalness:.15,normalScale:1,uvScale:[1,1]}}));
+act('إنشاء خامة إجرائية',()=>add('interior-material','خامة إجرائية',{material:{model:'procedural',baseColor:color.value,pattern:'noise',frequency:Math.max(1,+segments.input.value||16),roughness:.7,metalness:0}}));
+act('تصدير مكتبة المواد JSON',json);
+}else if(programName==='OpenMaterialIO'){
+act('إنشاء إعداد لون ACEScg',()=>add('interior-material','إعداد لون',{colorConfig:{space:'ACEScg',display:'sRGB',view:'ACES 1.0 SDR-video',inputColor:color.value}}));
+act('إضافة تحويل لون',()=>add('interior-material','تحويل لون',{colorConfig:{from:'sRGB',to:'ACEScg',transform:'display-referred-to-scene-linear',inputColor:color.value}}));
+act('تصدير إعدادات إدارة اللون',json);
+}else {
 const type=programName;
-act('إنشاء عنصر عمل',()=>add(type==='Sweet Home 3D'?'interior-room':type==='Inkscape'?'interior-vector':type==='GIMP'?'interior-image-layer':type==='Material Maker'?'interior-material':'interior-material',type,{engine:type,operation:'create',color:color.value,material:{baseColor:color.value,roughness:.5,metalness:0}}));
-act('إضافة مكوّن / طبقة',()=>add(type==='GIMP'?'interior-image-layer':type==='Inkscape'?'interior-vector':'interior-component','مكوّن جديد',{engine:type,operation:'component',layer:all().length+1,material:{baseColor:color.value,roughness:.5,metalness:0}}));
-act('حساب مساحة العنصر',()=>{const W=N(w,'العرض'),D=N(d,'العمق');status.textContent='المساحة: '+(W*D/10000).toFixed(3)+' م² · المحيط: '+(2*(W+D)/100).toFixed(2)+' م';});
-act('تصدير قائمة العناصر CSV',()=>{const rows=[['name','kind','width_cm','depth_cm','height_cm','engine'],...all().map(o=>[o.name,o.kind,o.w,o.h,o.interior.height,type])];save('lova-'+type.replace(/[^a-z0-9]+/gi,'-')+'.csv',rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\\n'),'text/csv');});
+act('إنشاء عنصر عمل',()=>add('interior-component',type,{engine:type,operation:'create',color:color.value}));
+act('تصدير عناصر البرنامج JSON',json);
 }act('تصدير عناصر هذا البرنامج JSON',json);p.append(status);tools.append(p);
 }
 window.LOVA_INTERIOR_SUITE={mount,programs:['Blender','FreeCAD','Sweet Home 3D','Inkscape','GIMP','Krita','Material Maker','OpenMaterialIO']};
