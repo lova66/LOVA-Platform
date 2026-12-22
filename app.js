@@ -113,13 +113,10 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
-    if (specialty.id === 'fashion') {
-      const actions = programName === 'لوحة تصميم الأزياء'
-        ? [['fashion-design-board','إنشاء لوحة تصميم قطعة'],['fashion-garment','إضافة شكل قطعة ملابس'],['fashion-detail','إضافة تفصيل / جزء'],['fashion-swatch','إضافة خامة / لون']]
-        : [['fashion-collection','إنشاء لوحة مجموعة أزياء'],['fashion-look','إضافة إطلالة للمجموعة'],['fashion-swatch','إضافة خامة / لون'],['fashion-note','إضافة ملاحظة تصميم']];
-      actions.forEach(([action,label]) => {
-        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
-        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+    if (specialty.id === 'fashion' && programName && window.LOVA_FASHION_SUITE) {
+      window.LOVA_FASHION_SUITE.mount({tools,programName,
+        addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت تصاميم الأزياء والإطلالات إلى المشروع.';},
+        getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'arts') {
