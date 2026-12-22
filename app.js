@@ -203,13 +203,10 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
-    if (specialty.id === 'environment') {
-      const actions = programName === 'تقييم الأثر البيئي'
-        ? [['env-impact-map','إنشاء لوحة تقييم الأثر'],['env-impact','إضافة عنصر أثر'],['env-mitigation','إضافة إجراء تخفيف']]
-        : [['env-energy-plan','إنشاء مخطط موارد الطاقة'],['env-source','إضافة مصدر طاقة'],['env-load','إضافة حمل / مورد']];
-      actions.forEach(([action,label]) => {
-        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
-        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+    if (specialty.id === 'environment' && programName && window.LOVA_ENVIRONMENT_SUITE) {
+      window.LOVA_ENVIRONMENT_SUITE.mount({tools,programName,
+        addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر البيئة والطاقة إلى المشروع.';},
+        getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'electrical' && programName && window.LOVA_ELECTRICAL_SUITE) {
