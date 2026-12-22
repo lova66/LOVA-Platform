@@ -437,7 +437,6 @@ const assemblyHost=new TestElement('div');mechanicalSandbox.window.LOVA_MECHANIC
 const calcHost=new TestElement('div');mechanicalSandbox.window.LOVA_MECHANICAL_SUITE.mount({tools:calcHost,programName:'حسابات هندسية أولية',addItems:batch=>{mechanicalHistory++;mechanicalItems.push(...batch)},getItems:()=>mechanicalItems,getSelectedItem:()=>mechanicalItems.at(-1)||null,recordHistory:()=>mechanicalHistory++,refresh:()=>{}});const stressButton=findMechanicalButton(calcHost,'حساب الإجهاد المحوري الأولي');assert(stressButton);stressButton.click();assert.equal(mechanicalItems.at(-1).mechanical.calculation.stressMPa,10,'1000 N / 100 mm² should equal 10 MPa');assert(mechanicalHistory>0,'Mechanical edits must enter project history');
 
 
-{
 assert(app.includes("specialty.id === 'electrical' && programName && window.LOVA_ELECTRICAL_SUITE"),'Electrical suite must mount in the shared workbench');
 assert(html.includes('electrical-suite.js')&&sw.includes('electrical-suite.js'),'Electrical suite must load and cache offline');
 const electricalSource=fs.readFileSync('electrical-suite.js','utf8');
