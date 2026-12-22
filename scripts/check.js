@@ -600,3 +600,22 @@ const districtHost=new TestElement('div');
 urbanSandbox.window.LOVA_URBAN_SUITE.mount({tools:districtHost,programName:'تخطيط الأحياء',addItems:batch=>{urbanHistory++;urbanItems.push(...batch)},getItems:()=>urbanItems});
 for(const label of ['إنشاء مخطط الحي','إضافة كتلة سكنية','إضافة مدرسة / مرفق تعليمي','إضافة مرفق صحي','إضافة مرفق عام','إضافة شارع / طريق','إضافة حديقة / مساحة عامة','إضافة عنصر من مفتاح الخريطة','تصدير سجل التخطيط CSV','تصدير بيانات التخطيط JSON'])assert(findUrbanButton(districtHost,label),'Missing district planning tool: '+label);
 findUrbanButton(districtHost,'إضافة شارع / طريق').click();assert.equal(urbanItems.at(-1).urban.type,'street');assert(urbanHistory>0,'Urban planning edits must enter project history');
+
+
+assert(app.includes("specialty.id === 'arts' && programName && window.LOVA_ARTS_SUITE"),'Arts suite must mount in shared workbench');
+assert(html.includes('arts-suite.js')&&sw.includes('arts-suite.js'),'Arts suite must load and cache offline');
+const artsSource=fs.readFileSync('arts-suite.js','utf8');
+const artsSandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},Option:function(label,value){this.text=label;this.value=value;}};
+vm.runInNewContext(artsSource,artsSandbox);
+assert.deepEqual(Array.from(artsSandbox.window.LOVA_ARTS_SUITE.programs),Array.from(catalog[22].programs),'Both exact arts program names must have engines');
+let artsItems=[],artsHistory=0;
+const findArtsButton=(node,label)=>{if(node.tagName==='button'&&node.textContent===label)return node;for(const child of node.children||[]){const found=findArtsButton(child,label);if(found)return found;}return null;};
+for(const program of catalog[22].programs){const host=new TestElement('div');artsSandbox.window.LOVA_ARTS_SUITE.mount({tools:host,programName:program,addItems:batch=>{artsHistory++;artsItems.push(...batch)},getItems:()=>artsItems});assert(host.children.length===1&&host.children[0].children.some(n=>n.tagName==='button'),'Arts engine panel missing: '+program);}
+const drawingHost=new TestElement('div');
+artsSandbox.window.LOVA_ARTS_SUITE.mount({tools:drawingHost,programName:'لوحة الرسم والتكوين',addItems:batch=>{artsHistory++;artsItems.push(...batch)},getItems:()=>artsItems});
+for(const label of ['إضافة مستطيل','إضافة دائرة / بيضاوي','إضافة خط','إضافة مساحة لونية','إضافة عنصر نصي','إضافة طبقة تكوين','تصدير التكوين SVG','تصدير سجل العناصر CSV','تصدير بيانات العمل JSON'])assert(findArtsButton(drawingHost,label),'Missing drawing tool: '+label);
+findArtsButton(drawingHost,'إضافة مستطيل').click();assert.equal(artsItems.at(-1).arts.kind,'rect');assert.equal(artsItems.at(-1).arts.geometry.width,120);
+const planHost=new TestElement('div');
+artsSandbox.window.LOVA_ARTS_SUITE.mount({tools:planHost,programName:'تخطيط العمل الفني',addItems:batch=>{artsHistory++;artsItems.push(...batch)},getItems:()=>artsItems});
+for(const label of ['إنشاء مخطط العمل الفني','إضافة منطقة رئيسية','إضافة منطقة ثانوية','إضافة نقطة تركيز','إضافة طبقة خلفية','إضافة طبقة تفاصيل','إضافة ملاحظة تكوين','إضافة عينة لون','تصدير التكوين SVG','تصدير سجل العناصر CSV','تصدير بيانات العمل JSON'])assert(findArtsButton(planHost,label),'Missing art planning tool: '+label);
+findArtsButton(planHost,'إضافة نقطة تركيز').click();assert.equal(artsItems.at(-1).arts.kind,'focalPoint');assert(artsHistory>0,'Arts edits must enter project history');
