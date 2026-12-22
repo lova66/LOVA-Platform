@@ -677,12 +677,19 @@
     }else if(action==='civil-dimension'){
       batch=[add(startX,startY,220,26,'قياس توضيحي · 6.00 م','#9a9b83','civil-dimension')];
     }else if(action==='civil-schedule'){
+      const counts={
+        columns:items.filter(it=>it.kind==='civil-column').length,
+        beams:items.filter(it=>it.kind==='civil-beam').length,
+        slabs:items.filter(it=>it.kind==='civil-slab').length,
+        footings:items.filter(it=>it.kind==='civil-footing').length
+      };
       batch=[
-        add(startX,startY,360,190,'جدول العناصر الإنشائية الأولي','#eee7d7','civil-schedule'),
-        add(startX+12,startY+42,336,30,'النوع        الرمز        العدد        ملاحظة','#d7dfc5','civil-schedule-row'),
-        add(startX+12,startY+78,336,26,'أعمدة        C           9          مقاطع توضيحية','#fffdf8','civil-schedule-row'),
-        add(startX+12,startY+110,336,26,'كمرات        B           0          أضف الكمرات للرسم','#fffdf8','civil-schedule-row'),
-        add(startX+12,startY+142,336,26,'بلاطات       S           0          أضف البلاطات للرسم','#fffdf8','civil-schedule-row')
+        add(startX,startY,390,220,'جدول العناصر الإنشائية الأولي','#eee7d7','civil-schedule'),
+        add(startX+12,startY+42,366,30,'النوع · الرمز · العدد · الملاحظة','#d7dfc5','civil-schedule-row'),
+        add(startX+12,startY+78,366,26,'الأعمدة · C · '+counts.columns+' · عناصر مرسومة','#fffdf8','civil-schedule-row'),
+        add(startX+12,startY+110,366,26,'الكمرات · B · '+counts.beams+' · عناصر مرسومة','#fffdf8','civil-schedule-row'),
+        add(startX+12,startY+142,366,26,'البلاطات · S · '+counts.slabs+' · عناصر مرسومة','#fffdf8','civil-schedule-row'),
+        add(startX+12,startY+174,366,26,'القواعد · F · '+counts.footings+' · عناصر مرسومة','#fffdf8','civil-schedule-row')
       ];
     }else if(action==='arch-plan'){
       batch=[
