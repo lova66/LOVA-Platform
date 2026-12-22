@@ -244,13 +244,8 @@ assert(app.includes("if(it.kind==='arch-window')return '<rect"), 'Architecture w
 
 assert(app.includes("specialty.id === 'interior' && programName && window.LOVA_INTERIOR_SUITE"), 'Interior specialty must mount its dedicated LOVA program suite');
 assert(html.includes('interior-suite.js')&&sw.includes('interior-suite.js'),'Interior suite must load and cache offline');
-assert(app.includes("if (specialty.id === 'civil')"), 'Civil specialty must expose its native LOVA engine');
-for (const action of ['civil-plan','civil-column','civil-beam','civil-slab','civil-footing','civil-dimension','civil-schedule']) assert(app.includes("action==='"+action+"'"), 'Missing civil/structural engine action: '+action);
-for (const kind of ['civil-grid','civil-axis','civil-column','civil-beam','civil-slab','civil-footing','civil-dimension','civil-schedule','civil-schedule-row','civil-note']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing civil/structural canvas renderer: '+kind);
-assert(app.includes("if(it.kind==='civil-column')return"), 'Civil column geometry must be preserved in SVG export');
-assert(app.includes("if(it.kind==='civil-beam')return"), 'Civil beam geometry must be preserved in SVG export');
-assert(app.includes('لا ينفذ تحليل أحمال أو FEA'), 'Civil engine must disclose that structural analysis is not implemented');
-
+assert(app.includes("specialty.id === 'civil' && programName && window.LOVA_CIVIL_SUITE"), 'Civil specialty must mount its dedicated LOVA suite');
+assert(html.includes('civil-suite.js')&&sw.includes('civil-suite.js'),'Civil suite must load and cache offline');
 assert(app.includes("if (specialty.id === 'graphic')"), 'Graphic design specialty must expose its native LOVA engine');
 for (const action of ['graphic-poster','graphic-title','graphic-text','graphic-shape','graphic-circle','graphic-line','graphic-palette']) assert(app.includes("action==='"+action+"'"), 'Missing graphic design engine action: '+action);
 for (const kind of ['graphic-board','graphic-background','graphic-title','graphic-text','graphic-shape','graphic-circle','graphic-line','graphic-palette','graphic-swatch']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing graphic design canvas renderer: '+kind);
@@ -341,3 +336,14 @@ let interiorHistory=0,interiorItems=[];
 const findInteriorButton=(node,label)=>{if(node.tagName==='button'&&node.textContent===label)return node;for(const child of node.children||[]){const hit=findInteriorButton(child,label);if(hit)return hit;}return null;};
 for(const program of catalog[1].programs){const host=new TestElement('div');interiorSandbox.window.LOVA_INTERIOR_SUITE.mount({tools:host,programName:program,addItems:b=>interiorItems.push(...b),getItems:()=>interiorItems,getSelectedItem:()=>interiorItems.at(-1)||null,recordHistory:()=>interiorHistory++,refresh:()=>{}});assert(host.children.length===1&&host.children[0].children.some(n=>n.tagName==='button'),'Dedicated functional panel missing: '+program);}
 const revitHost=new TestElement('div');interiorSandbox.window.LOVA_INTERIOR_SUITE.mount({tools:revitHost,programName:'Revit',addItems:b=>interiorItems.push(...b),getItems:()=>interiorItems,getSelectedItem:()=>interiorItems.at(-1)||null,recordHistory:()=>interiorHistory++,refresh:()=>{}});const revitCreate=findInteriorButton(revitHost,'إنشاء عنصر مع بيانات BIM');assert(revitCreate,'Revit BIM authoring action must exist');revitCreate.click();assert.equal(interiorItems.at(-1).interior.bimType,'IfcSpace');assert(interiorHistory>0,'Interior edits must record undo history');
+
+
+const civilSuiteSource=fs.readFileSync('civil-suite.js','utf8');
+const civilSandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},Option:function(label,value){this.text=label;this.value=value;}};
+vm.runInNewContext(civilSuiteSource,civilSandbox);
+assert.deepEqual(Array.from(civilSandbox.window.LOVA_CIVIL_SUITE.programs),Array.from(catalog[2].programs),'All eight exact civil program names must have engines');
+let civilItems=[],civilHistory=0,civilRefresh=0;
+const findCivilButton=(node,label)=>{if(node.tagName==='button'&&node.textContent===label)return node;for(const child of node.children||[]){const found=findCivilButton(child,label);if(found)return found;}return null;};
+for(const program of catalog[2].programs){const host=new TestElement('div');civilSandbox.window.LOVA_CIVIL_SUITE.mount({tools:host,programName:program,addItems:batch=>civilItems.push(...batch),getItems:()=>civilItems,getSelectedItem:()=>civilItems.at(-1)||null,recordHistory:()=>civilHistory++,refresh:()=>civilRefresh++});assert(host.children.length===1&&host.children[0].children.some(node=>node.tagName==='button'),'Dedicated civil engine panel missing: '+program);}
+const teklaHost=new TestElement('div');civilSandbox.window.LOVA_CIVIL_SUITE.mount({tools:teklaHost,programName:'Tekla Structures',addItems:batch=>civilItems.push(...batch),getItems:()=>civilItems,getSelectedItem:()=>civilItems.at(-1)||null,recordHistory:()=>civilHistory++,refresh:()=>civilRefresh++});const teklaButton=findCivilButton(teklaHost,'إضافة كمرة فولاذية');assert(teklaButton,'Tekla steel member action must exist');teklaButton.click();assert.equal(civilItems.at(-1).civil.tekla.material,'S275');assert(civilItems.at(-1).civil.tekla.profile);
+const revitCivilHost=new TestElement('div');civilSandbox.window.LOVA_CIVIL_SUITE.mount({tools:revitCivilHost,programName:'Revit',addItems:batch=>civilItems.push(...batch),getItems:()=>civilItems,getSelectedItem:()=>civilItems.at(-1)||null,recordHistory:()=>civilHistory++,refresh:()=>civilRefresh++});const bimCivilButton=findCivilButton(revitCivilHost,'إنشاء عنصر BIM');assert(bimCivilButton);bimCivilButton.click();assert.equal(civilItems.at(-1).civil.bim.ifcType,'IfcColumn');
