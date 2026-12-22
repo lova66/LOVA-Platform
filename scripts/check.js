@@ -37,6 +37,20 @@ console.log('PASS: LOVA catalog + ARCHITECT/INTERIOR/LANDSCAPE suite mounts and 
 
 function findFileInput(root,acceptPart){if(root.tagName==='input'&&String(root.accept||'').includes(acceptPart))return root;for(const child of root.children||[]){const found=findFileInput(child,acceptPart);if(found)return found;}return null;}
 (async()=>{
+ const roomRuntime=makeRuntime('interior-suite.js','LOVA_INTERIOR_SUITE'),roomItems=[],roomHistory={count:0},roomPanel=mount(roomRuntime,'Sweet Home 3D',roomItems,roomHistory);
+ findInteriorAction(roomPanel.host,'إنشاء غرفة بمقاساتها').click();
+ assert.equal(roomItems[0].interior.room.widthCm,180);assert.equal(roomItems[0].interior.room.depthCm,100);
+ assert.equal(roomItems[0].interior.room.areaM2,1.8);assert.equal(roomItems[0].interior.room.perimeterM,5.6);
+ findInteriorAction(roomPanel.host,'إضافة جدار داخلي').click();assert.equal(roomItems[1].kind,'interior-wall');assert.equal(roomItems[1].interior.wall.thicknessCm,12);
+ findInteriorAction(roomPanel.host,'إضافة قطعة أثاث').click();assert.equal(roomItems[2].kind,'interior-furniture');assert.equal(roomItems[2].interior.furniture.heightCm,280);
+ findInteriorAction(roomPanel.host,'تصدير جدول الغرف والأثاث CSV').click();
+ assert(roomRuntime.blobs.some(b=>b.type==='text/csv'&&String(b.parts[0]).includes('غرفة')),'Sweet Home 3D must export its created room/furniture schedule');
+ const gimpRuntime=makeRuntime('interior-suite.js','LOVA_INTERIOR_SUITE'),gimpItems=[],gimpHistory={count:0},gimpPanel=mount(gimpRuntime,'GIMP',gimpItems,gimpHistory);
+ findInteriorAction(gimpPanel.host,'إنشاء طبقة خلفية').click();
+ findInteriorAction(gimpPanel.host,'تغيير شفافية الطبقة المحددة').click();
+ assert.equal(gimpItems[0].interior.layer.opacity,.5,'GIMP mode must update selected layer opacity');
+ findInteriorAction(gimpPanel.host,'تصدير بنية الطبقات JSON').click();
+ assert(gimpRuntime.blobs.some(b=>String(b.parts[0]).includes('"opacity": 0.5')),'GIMP layer export must preserve opacity metadata');
  const qgisRuntime=makeRuntime('architecture-suite.js','LOVA_ARCH_SUITE'),qgisItems=[],qgisHistory={count:0},qgisPanel=mount(qgisRuntime,'QGIS',qgisItems,qgisHistory);
  const geoInput=findFileInput(qgisPanel.host,'.geojson');assert(geoInput,'Architecture QGIS must expose GeoJSON import');
  geoInput.files=[{text:async()=>JSON.stringify({type:'FeatureCollection',features:[{type:'Feature',properties:{name:'Site boundary'},geometry:{type:'Polygon',coordinates:[[[0,0],[6,0],[6,4],[0,4],[0,0]]]}}]})}];await geoInput.listeners.change[0]();
