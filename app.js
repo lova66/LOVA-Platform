@@ -53,6 +53,17 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
+    if (specialty.id === 'mechanical') {
+      const actions = programName === 'رسم أجزاء ميكانيكية 2D'
+        ? [['mech-part','إنشاء جزء ميكانيكي 2D'],['mech-hole','إضافة فتحة / محور']]
+        : programName === 'مخطط التجميع'
+          ? [['mech-assembly','إنشاء مخطط تجميع'],['mech-component','إضافة مكوّن']]
+          : [['mech-calculation','إنشاء بطاقة حساب هندسي'],['mech-input','إضافة مدخل حساب']];
+      actions.forEach(([action,label]) => {
+        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
+        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+      });
+    }
     if (specialty.id === 'science') {
       const actions = programName === 'مخطط التجربة العلمية'
         ? [['science-experiment','إنشاء مخطط تجربة'],['science-step','إضافة خطوة تجربة'],['science-variable','إضافة متغير / أداة']]
@@ -180,6 +191,15 @@
     if(showAxes){ctx.save();ctx.strokeStyle='#9da38b';ctx.lineWidth=1;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#687342';ctx.font='10px sans-serif';ctx.fillText('X',w-14,h/2-7);ctx.fillText('Y',w/2+8,12);ctx.restore();}
     syncItemProperties();
     items.forEach((it,i)=>{
+      if(it.kind==='mechanical-part'){
+        ctx.save();ctx.fillStyle=(it.color||'#c5b98d')+'55';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.strokeStyle='#59663c';ctx.beginPath();ctx.moveTo(it.x+it.w*.18,it.y+it.h*.5);ctx.lineTo(it.x+it.w*.82,it.y+it.h*.5);ctx.stroke();ctx.beginPath();ctx.arc(it.x+it.w*.5,it.y+it.h*.5,Math.min(it.w,it.h)*.22,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h+16);ctx.restore();return;
+      }
+      if(it.kind==='mechanical-assembly'){
+        ctx.save();ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;ctx.strokeRect(it.x,it.y,it.w,it.h);const cy=it.y+it.h*.5;ctx.fillStyle=(it.color||'#c5b98d')+'88';ctx.fillRect(it.x+it.w*.08,cy-18,it.w*.22,36);ctx.fillRect(it.x+it.w*.39,cy-27,it.w*.22,54);ctx.fillRect(it.x+it.w*.70,cy-18,it.w*.22,36);ctx.strokeStyle='#d47b3d';ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(it.x+it.w*.30,cy);ctx.lineTo(it.x+it.w*.39,cy);ctx.moveTo(it.x+it.w*.61,cy);ctx.lineTo(it.x+it.w*.70,cy);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#303728';ctx.font='11px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText('A',it.x+it.w*.19,cy+4);ctx.fillText('B',it.x+it.w*.50,cy+4);ctx.fillText('C',it.x+it.w*.81,cy+4);ctx.fillText(it.name,it.x+it.w/2,it.y+it.h-8);ctx.restore();return;
+      }
+      if(it.kind==='mechanical-note'){
+        ctx.save();ctx.fillStyle='#eee7d7';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#687342';ctx.fillRect(it.x,it.y,it.w,32);ctx.fillStyle='#fff';ctx.font='bold 12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+21);ctx.fillStyle='#59663c';ctx.font='11px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='right';ctx.fillText('المدخلات: —',it.x+it.w-12,it.y+58);ctx.fillText('العلاقة: —',it.x+it.w-12,it.y+84);ctx.fillText('النتيجة الموثقة: —',it.x+it.w-12,it.y+110);ctx.restore();return;
+      }
       if(it.kind==='science-step'){
         ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'88';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
       }
@@ -299,6 +319,18 @@
       batch=[add(startX,startY,300,180,'منطقة قياس المساحة','#8b9b62','ag-field'),add(startX+24,startY+24,252,132,'منطقة صافية قابلة للقياس','#c5b98d','ag-field')];
     }else if(action==='ag-water-zones'){
       batch=[add(startX,startY,340,220,'قطاعات توزيع المياه','#3d8290','ag-irrigation'),add(startX+18,startY+18,304,184,'خطوط فرعية ونقاط توزيع','#3d8290','ag-irrigation')];
+    }else if(action==='mech-part'){
+      batch=[add(startX,startY,260,160,'جزء ميكانيكي · مسقط 2D','#c5b98d','mechanical-part')];
+    }else if(action==='mech-hole'){
+      batch=[add(startX,startY,170,130,'جزء بفتحة / محور','#d7dfc5','mechanical-part')];
+    }else if(action==='mech-assembly'){
+      batch=[add(startX,startY,390,190,'تجميع مبدئي · مكونات A / B / C','#c5b98d','mechanical-assembly'),add(startX+20,startY+205,110,48,'قائمة أجزاء أولية','#eee7d7','mechanical-note')];
+    }else if(action==='mech-component'){
+      batch=[add(startX,startY,130,92,'مكوّن جديد','#d7dfc5','mechanical-part')];
+    }else if(action==='mech-calculation'){
+      batch=[add(startX,startY,300,155,'بطاقة حساب هندسي أولي','#eee7d7','mechanical-note')];
+    }else if(action==='mech-input'){
+      batch=[add(startX,startY,260,70,'مدخل حساب · قيمة ووحدة','#d7dfc5','mechanical-note')];
     }else if(action==='science-experiment'){
       batch=[add(startX,startY,250,54,'سؤال التجربة والفرضية','#d7dfc5','science-step'),add(startX,startY+82,250,54,'تحديد المتغيرات','#eee7d7','science-step'),add(startX,startY+164,250,54,'الأدوات والمواد','#d7dfc5','science-step'),add(startX,startY+246,250,54,'تنفيذ وتسجيل الملاحظات','#eee7d7','science-step'),add(startX,startY+328,250,54,'مراجعة النتائج','#d7dfc5','science-step')];
     }else if(action==='science-step'){
