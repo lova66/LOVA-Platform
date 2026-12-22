@@ -52,8 +52,10 @@ assert(app.includes('تخصص LOVA') && app.includes('مجموعة قاعدة ب
 assert(app.includes('function initExternalToolsDirectory()'), 'External tools directory must render in the app');
 assert(app.includes("tool.type==='web_app'?'تطبيق ويب خارجي · غير مدمج':'برنامج خارجي · غير مدمج'"), 'External tools must be clearly labelled as not embedded');
 assert.equal(catalog.length, 24, 'LOVA must declare 24 specialties');
-assert.deepEqual(Array.from(catalog[0].programs), ['Blender','FreeCAD','BlenderBIM / Bonsai','LibreCAD','OpenSCAD','OpenStudio','That Open Engine','Speckle']);
-assert.equal(catalog[0].programInfo.length, 8, 'Architecture must document all eight listed programs');
+assert.deepEqual(Array.from(catalog[0].programs), ['FreeCAD','Blender','LibreCAD','OpenSCAD','QGIS','IfcOpenShell','BlenderBIM / Bonsai','Inkscape','Krita']);
+assert.equal(catalog[0].programInfo.length, 9, 'Architecture must document all nine master-reference programs');
+assert.deepEqual(Array.from(catalog[0].programInfo.map(p=>p.name)), Array.from(catalog[0].programs));
+for(const program of ['QGIS','IfcOpenShell','Inkscape','Krita']) assert(suiteSource.includes("programName==="+JSON.stringify(program)), 'Missing native architecture engine: '+program);
 assert.deepEqual(Array.from(catalog[1].programs), ['3ds Max + V-Ray','AutoCAD','SketchUp','Revit','Blender','Enscape','Twinmotion','Chief Architect']);
 assert.deepEqual(Array.from(catalog[2].programs), ['ETABS','SAP2000','AutoCAD Civil 3D','Revit','Tekla Structures','Autodesk InfraWorks','Robot Structural Analysis','SAFE']);
 assert.deepEqual(Array.from(catalog[3].programs), ['Adobe Photoshop','Adobe Illustrator','Adobe InDesign','CorelDRAW','Affinity Designer','Figma','Canva']);
