@@ -104,13 +104,10 @@
         getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
-    if (specialty.id === 'industrial') {
-      const actions = programName === 'تخطيط خطوط الإنتاج'
-        ? [['ind-line','إنشاء خط إنتاج'],['ind-station','إضافة محطة عمل'],['ind-buffer','إضافة منطقة انتظار / تخزين']]
-        : [['ind-flow','إنشاء مخطط سير العمليات'],['ind-process','إضافة خطوة عملية'],['ind-decision','إضافة نقطة قرار'],['ind-link','إضافة انتقال']];
-      actions.forEach(([action,label]) => {
-        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
-        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+    if (specialty.id === 'industrial' && programName && window.LOVA_INDUSTRIAL_SUITE) {
+      window.LOVA_INDUSTRIAL_SUITE.mount({tools,programName,
+        addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر الهندسة الصناعية إلى المشروع.';},
+        getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'fashion' && programName && window.LOVA_FASHION_SUITE) {
