@@ -22,15 +22,15 @@ window.LOVA_CATALOG = [
     {name:"Chief Architect",status:"مخطط غرف LOVA",detail:"إنشاء غرف وجدران وأبواب ونوافذ وحساب مساحة ومحيط وتصدير جدول CSV. لا يفتح ملفات Chief Architect ولا ينشئ رسومات تنفيذية معتمدة."}
   ],tools:["تخطيط الفراغات الداخلية","رسم الجدران","الأبواب والنوافذ","توزيع الأثاث","لوحة المواد والألوان","مسارات الحركة","قياس المساحات","تصدير DXF / SVG / JSON"]},
   {id:"civil",name:"الهندسة المدنية والإنشائية",programs:["ETABS","SAP2000","AutoCAD Civil 3D","Revit","Tekla Structures","Autodesk InfraWorks","Robot Structural Analysis","SAFE"],workModes:["شبكة المحاور الإنشائية","رسم الكمرات والأعمدة والبلاطات","قياس الأطوال والمساحات وجدول الكميات الأولي"],programInfo:[
-    {name:"ETABS",status:"غير مدمج",detail:"لا يوجد محرك تحليل ETABS أو استيراد/تصدير نماذجه الأصلية داخل LOVA."},
-    {name:"SAP2000",status:"غير مدمج",detail:"لا يوجد محرك تحليل إنشائي SAP2000 أو اتصال API به."},
-    {name:"AutoCAD Civil 3D",status:"تبادل DXF فقط",detail:"يتوفر تصدير DXF ثنائي الأبعاد؛ لا يوجد محرك Civil 3D أو تحرير DWG/سطوح/محاور أصلية."},
-    {name:"Revit",status:"غير مدمج",detail:"لا يوجد محرك Revit أو اتصال Revit API أو تحرير ملفات RVT."},
-    {name:"Tekla Structures",status:"غير مدمج",detail:"لا يوجد محرك Tekla أو إنشاء/تحرير نماذجها الإنشائية."},
-    {name:"Autodesk InfraWorks",status:"غير مدمج",detail:"لا يوجد محرك InfraWorks أو نمذجة بنية تحتية ثلاثية الأبعاد."},
-    {name:"Robot Structural Analysis",status:"غير مدمج",detail:"لا يوجد محرك Robot أو تحليل إنشائي متصل به."},
-    {name:"SAFE",status:"غير مدمج",detail:"لا يوجد محرك SAFE أو تحليل وتصميم أساسات وبلاطات."}
-  ],tools:["شبكة المحاور","رسم الكمرات","رسم الأعمدة","رسم البلاطات","قياس الأطوال","حساب المساحات","جدول كميات أولي","تصدير DXF / CSV / JSON"]},
+{name:"ETABS",status:"محرك LOVA لنموذج الإطارات والبيانات",detail:"إنشاء شبكة محاور وأعمدة وكمرات وبلاطات وإسناد حالات حمل كبيانات وصفية وتصدير JSON. لا يتضمن محلل ETABS أو حساب قوى داخلية."},
+{name:"SAP2000",status:"محرك LOVA لإعداد النموذج الإنشائي",detail:"إنشاء أعضاء إطار ودعامات وعقد وشروط إسناد وتصدير نموذج وصفي JSON. لا ينفذ SAP2000 أو تحليل العناصر المحددة."},
+{name:"AutoCAD Civil 3D",status:"محرر تخطيط مدني LOVA مع DXF",detail:"تخطيط محور طريق ومحطات ونقاط سطح وعناصر TIN وصفية وتصدير DXF ثنائي الأبعاد محدود. لا يحسب سطح TIN ولا يفتح DWG أو ملفات Civil 3D."},
+{name:"Revit",status:"محرر بيانات BIM إنشائية LOVA",detail:"إنشاء عناصر أعمدة وكمرات وبلاطات وقواعد بتصنيفات IFC ومستويات وعلامات وتصدير جدول CSV. لا ينتج RVT أو IFC STEP معتمداً."},
+{name:"Tekla Structures",status:"محرر بيانات تصنيع فولاذي LOVA",detail:"إنشاء أعمدة وكمرات وصفائح ومجموعات مسامير بملفات تعريف ودرجات فولاذ وصفوف تجميع وتصدير قائمة قص CSV. لا ينتج نماذج Tekla أو ملفات NC/DSTV."},
+{name:"Autodesk InfraWorks",status:"محرر مشهد بنية تحتية LOVA",detail:"إنشاء عناصر تضاريس وطرق وجسور ومياه وتشجير وإعداد بيئة وتصدير مشهد JSON. لا ينفذ محرك تضاريس أو محاكاة مرور أو ملفات InfraWorks."},
+{name:"Robot Structural Analysis",status:"محرر نموذج تحليلي LOVA",detail:"إنشاء عقد وأعضاء وإسنادات وحالات تحميل وتصدير JSON. لا يحل النموذج إنشائياً ولا ينفذ Robot أو FEA."},
+{name:"SAFE",status:"محرر تخطيط أساسات LOVA",detail:"إنشاء بلاطات حصيرية وقواعد ونقاط أعمدة وحسابات هندسية أولية للمحيط وجداول CSV. لا يحسب القص الثاقب أو التسليح ولا يقدم تصميماً كودياً."}
+],tools:["شبكة المحاور والطوابق","الأعمدة والكمرات والدعامات","البلاطات والقواعد والأساسات","المحاور والمحطات والسطوح التخطيطية","بيانات BIM والمواد والمقاطع","عناصر الطرق والجسور والتضاريس","حالات الحمل والإسناد كبيانات وصفية","جداول الكميات والتصدير DXF / CSV / JSON"]},
   {id:"graphic",name:"التصميم الغرافيكي",programs:["Adobe Photoshop","Adobe Illustrator","Adobe InDesign","CorelDRAW","Affinity Designer","Figma","Canva"],workModes:["لوحة تصميم متجهي","تخطيط الملصقات","تكوينات وأشكال"],programInfo:[
     {name:"Adobe Photoshop",status:"غير مدمج",detail:"لا يوجد محرك Photoshop أو تحرير PSD أصلي داخل مساحة LOVA."},
     {name:"Adobe Illustrator",status:"غير مدمج",detail:"لا يوجد محرك Illustrator أو تحرير AI أصلي؛ أدوات LOVA المتجهية ليست بديلاً عن البرنامج."},
