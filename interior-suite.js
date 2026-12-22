@@ -46,5 +46,5 @@ act('حساب مساحة العنصر',()=>{const W=N(w,'العرض'),D=N(d,'ا�
 act('تصدير قائمة العناصر CSV',()=>{const rows=[['name','kind','width_cm','depth_cm','height_cm','engine'],...all().map(o=>[o.name,o.kind,o.w,o.h,o.interior.height,type])];save('lova-'+type.replace(/[^a-z0-9]+/gi,'-')+'.csv',rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\\n'),'text/csv');});
 }act('تصدير عناصر هذا البرنامج JSON',json);p.append(status);tools.append(p);
 }
-window.LOVA_INTERIOR_SUITE={mount,programs:['3ds Max + V-Ray','AutoCAD','SketchUp','Revit','Blender','Enscape','Twinmotion','Chief Architect']};
+window.LOVA_INTERIOR_SUITE={mount,programs:['Blender','FreeCAD','Sweet Home 3D','Inkscape','GIMP','Krita','Material Maker','OpenMaterialIO']};
 })();
