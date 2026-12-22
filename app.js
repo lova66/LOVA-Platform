@@ -389,9 +389,10 @@
         if(i===selected){ctx.fillStyle='#d47b3d';ctx.fillRect(it.x+it.w-4,it.y+it.h-4,8,8);}
         ctx.restore();return;
       }
-      if(it.kind==='scad-square'||it.kind==='scad-circle'){
+      if(it.kind==='scad-square'||it.kind==='scad-circle'||it.kind==='scad-polygon'){
         ctx.save();ctx.fillStyle=(it.color||'#687342')+'33';ctx.strokeStyle=i===selected?'#d47b3d':(it.color||'#687342');ctx.lineWidth=2;
         if(it.kind==='scad-circle'){ctx.beginPath();ctx.ellipse(it.x+it.w/2,it.y+it.h/2,it.w/2,it.h/2,0,0,Math.PI*2);ctx.fill();ctx.stroke();}
+        else if(it.kind==='scad-polygon'&&Array.isArray(it.points)){ctx.beginPath();it.points.forEach((p,n)=>n?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill();ctx.stroke();}
         else{ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);}
         if(i===selected){ctx.fillStyle='#d47b3d';ctx.fillRect(it.x+it.w-4,it.y+it.h-4,8,8);}ctx.restore();return;
       }
