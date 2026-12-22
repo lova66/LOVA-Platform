@@ -62,6 +62,15 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
+    if (specialty.id === 'environment') {
+      const actions = programName === 'تقييم الأثر البيئي'
+        ? [['env-impact-map','إنشاء لوحة تقييم الأثر'],['env-impact','إضافة عنصر أثر'],['env-mitigation','إضافة إجراء تخفيف']]
+        : [['env-energy-plan','إنشاء مخطط موارد الطاقة'],['env-source','إضافة مصدر طاقة'],['env-load','إضافة حمل / مورد']];
+      actions.forEach(([action,label]) => {
+        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
+        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+      });
+    }
     if (specialty.id === 'electrical') {
       const actions = programName === 'مخطط الدوائر'
         ? [['elec-circuit','إنشاء دائرة أساسية'],['elec-component','إضافة عنصر دائرة'],['elec-ground','إضافة رمز تأريض']]
@@ -223,6 +232,15 @@
       if(it.kind==='industrial-link'){
         ctx.save();ctx.strokeStyle=it.color||'#3d8290';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(it.x,it.y+Math.max(2,it.h/2));ctx.lineTo(it.x+it.w,it.y+Math.max(2,it.h/2));ctx.stroke();ctx.fillStyle=it.color||'#3d8290';ctx.beginPath();ctx.arc(it.x,it.y+Math.max(2,it.h/2),4,0,Math.PI*2);ctx.arc(it.x+it.w,it.y+Math.max(2,it.h/2),4,0,Math.PI*2);ctx.fill();ctx.restore();return;
       }
+      if(it.kind==='environment-zone'||it.kind==='environment-impact'||it.kind==='environment-mitigation'||it.kind==='energy-source'||it.kind==='energy-load'){
+        ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'aa';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;
+        if(it.kind==='environment-impact'){ctx.beginPath();ctx.moveTo(it.x+it.w/2,it.y);ctx.lineTo(it.x+it.w,it.y+it.h/2);ctx.lineTo(it.x+it.w/2,it.y+it.h);ctx.lineTo(it.x,it.y+it.h/2);ctx.closePath();ctx.fill();ctx.stroke();}
+        else{ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);}
+        ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
+      }
+      if(it.kind==='environment-board'||it.kind==='energy-board'){
+        ctx.save();ctx.fillStyle='#f4efe3';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#687342';ctx.fillRect(it.x,it.y,it.w,32);ctx.fillStyle='#fff';ctx.font='bold 12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+21);ctx.restore();return;
+      }
       if(it.kind==='electrical-symbol'){
         ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'99';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
       }
@@ -380,6 +398,18 @@
       batch=[add(startX,startY,130,82,'نقطة قرار / فحص','#d7dfc5','industrial-decision')];
     }else if(action==='ind-link'){
       batch=[add(startX,startY,120,12,'انتقال بين الخطوات','#3d8290','industrial-link')];
+    }else if(action==='env-impact-map'){
+      batch=[add(startX,startY,430,250,'لوحة تقييم الأثر البيئي','#eee7d7','environment-board'),add(startX+22,startY+78,112,82,'منطقة التأثير','#d7dfc5','environment-zone'),add(startX+158,startY+78,112,82,'عنصر أثر / غبار','#c5b98d','environment-impact'),add(startX+294,startY+78,112,82,'إجراء التخفيف','#d7dfc5','environment-mitigation')];
+    }else if(action==='env-impact'){
+      batch=[add(startX,startY,132,84,'عنصر أثر جديد','#c5b98d','environment-impact')];
+    }else if(action==='env-mitigation'){
+      batch=[add(startX,startY,164,76,'إجراء تخفيف جديد','#d7dfc5','environment-mitigation')];
+    }else if(action==='env-energy-plan'){
+      batch=[add(startX,startY,430,250,'مخطط موارد الطاقة','#eee7d7','energy-board'),add(startX+24,startY+82,112,76,'مصدر طاقة','#d7dfc5','energy-source'),add(startX+166,startY+82,112,76,'توزيع الموارد','#c5b98d','energy-load'),add(startX+308,startY+82,96,76,'الحمل النهائي','#d7dfc5','energy-load')];
+    }else if(action==='env-source'){
+      batch=[add(startX,startY,132,78,'مصدر طاقة جديد','#d7dfc5','energy-source')];
+    }else if(action==='env-load'){
+      batch=[add(startX,startY,142,78,'حمل / مورد جديد','#c5b98d','energy-load')];
     }else if(action==='elec-circuit'){
       batch=[add(startX,startY,390,230,'مخطط دائرة أساسية','#eee7d7','electrical-circuit'),add(startX+42,startY+76,62,62,'مصدر','#d7dfc5','electrical-symbol'),add(startX+164,startY+76,62,62,'حمل','#c5b98d','electrical-symbol'),add(startX+286,startY+76,62,62,'مفتاح','#d7dfc5','electrical-symbol'),add(startX+104,startY+174,210,28,'مسار التوصيل','#3d8290','electrical-wire')];
     }else if(action==='elec-component'){
