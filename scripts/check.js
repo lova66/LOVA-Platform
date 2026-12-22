@@ -45,6 +45,12 @@ assert.deepEqual(Array.from(catalog[12].programs), ['تخطيط خطوط الإ�
 
 assert.deepEqual(Array.from(catalog[13].programs), ['تقييم الأثر البيئي','تخطيط موارد الطاقة']);
 
+assert.deepEqual(Array.from(catalog[20].programs), ['نموذج العمل التجاري','خطة الحملة التسويقية']);
+assert.equal(catalog[20].programInfo.length, 2, 'Business must document both native engines');
+assert(catalog[20].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Business engines must disclose scope and limits');
+for (const action of ['biz-model-board','biz-customer','biz-value','biz-channel','biz-cost','biz-revenue','biz-campaign-board','biz-audience','biz-message','biz-campaign-item','biz-metric','biz-schedule']) assert(app.includes("action==='"+action+"'"), 'Missing business action: ' + action);
+for (const kind of ['biz-model-board','biz-model-card','biz-customer','biz-value','biz-channel','biz-cost','biz-revenue','biz-campaign-board','biz-campaign-item','biz-audience','biz-message','biz-metric','biz-schedule']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing business renderer: ' + kind);
+assert(app.includes("specialty.id === 'business'"), 'Business workbench must expose native actions');
 assert.deepEqual(Array.from(catalog[19].programs), ['تصميم خطة تعليمية','مخطط الدرس والأنشطة']);
 assert.equal(catalog[19].programInfo.length, 2, 'Education must document both native engines');
 assert(catalog[19].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Education engines must disclose scope and limits');
