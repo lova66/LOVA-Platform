@@ -15,6 +15,11 @@ const add=(kind,label,meta={})=>{const q=pos(),n=items().length;addItems([{x:60+
 const act=(s,fn)=>p.appendChild(B(s,()=>{try{fn();}catch(e){status.textContent=e.message;}}));
 const json=()=>D('lova-science-'+slug(programName)+'.json',JSON.stringify({format:'LOVA-SCIENCE-1',program:programName,items:items()},null,2));
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'workspace';
+const xml=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const exportSVG=()=>{const rows=items(),maxX=Math.max(640,...rows.map(o=>Number(o.x||0)+Number(o.w||0)+30)),maxY=Math.max(420,...rows.map(o=>Number(o.y||0)+Number(o.h||0)+50));const shapes=rows.map(o=>{const x=Number(o.x||0),y=Number(o.y||0),w=Math.max(1,Number(o.w||120)),h=Math.max(1,Number(o.h||60)),fill=xml(o.color||'#d7dfc5'),label=xml(o.name);if(o.kind==='science-plot-point')return '<circle cx="'+(x+w/2)+'" cy="'+(y+h/2)+'" r="'+Math.max(5,Math.min(w,h)/2)+'" fill="'+fill+'" stroke="#687342"/><text x="'+(x+w/2)+'" y="'+(y+h+14)+'" text-anchor="middle" font-size="11">'+label+'</text>';
+return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="'+fill+'" stroke="#687342" stroke-width="2"/><text x="'+(x+w/2)+'" y="'+(y+h/2)+'" text-anchor="middle" dominant-baseline="middle" font-size="13" fill="#263b2d">'+label+'</text>';}).join('');
+D('lova-science-'+slug(programName)+'.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+maxX+' '+maxY+'"><rect width="100%" height="100%" fill="#fffdf6"/>'+shapes+'</svg>','image/svg+xml');};
+
 if(programName==='مخطط التجربة العلمية'){
 const role=E('select',{class:'arch-select'});[['independent','متغير مستقل'],['dependent','متغير تابع'],['control','متغير مضبوط'],['equipment','أداة']].forEach(([v,t])=>role.appendChild(new Option(t,v)));const rl=E('label',{class:'arch-field'},'نوع المتغير / الأداة');rl.appendChild(role);p.appendChild(rl);
 act('إنشاء مخطط تجربة',()=>{const steps=[['فرضية','hypothesis'],['تجهيز الأدوات','equipment'],['تنفيذ القياسات','measurement'],['تسجيل النتائج','record'],['مراجعة الملاحظات','review']];addItems(steps.map((s,i)=>({x:60,y:60+i*90,w:260,h:66,name:s[0],color:['#687342','#d7dfc5','#d47b3d','#eee7d7','#263b2d'][i],kind:'science-step',science:{suite:'LOVA-SCIENCE',program:programName,experiment:{step:s[1],order:i+1,note:'',requiresMethodReview:true}}})));status.textContent='تم إنشاء مخطط تجربة بخمس خطوات.';});
@@ -36,7 +41,7 @@ act('إضافة مجموعة نقاط توضيحية',()=>{const pts=[[1,2],[2,3
 act('حساب ملخص خطي وصفي',()=>{const pts=items().map(o=>o.science.plot?.point).filter(Boolean);if(pts.length<2)throw Error('أضف نقطتين على الأقل.');const n=pts.length,sx=pts.reduce((a,p)=>a+p.x,0),sy=pts.reduce((a,p)=>a+p.y,0),sxx=pts.reduce((a,p)=>a+p.x*p.x,0),sxy=pts.reduce((a,p)=>a+p.x*p.y,0),den=n*sxx-sx*sx;if(!den)throw Error('قيم X متطابقة؛ لا يمكن حساب ميل وصفي.');const slope=(n*sxy-sx*sy)/den,intercept=(sy-slope*sx)/n;status.textContent='ملخص وصفي فقط: y = '+slope.toFixed(4)+'x + '+intercept.toFixed(4)+' · n='+n;});
 act('تصدير نقاط الرسم CSV',()=>D('lova-science-points.csv',csv([['X','Y','Unit','Illustrative'],...items().filter(o=>o.science.plot?.point).map(o=>[o.science.plot.point.x,o.science.plot.point.y,o.science.plot.unit,o.science.plot.illustrative?'yes':'no'])]),'text/csv'));
 }
-act('تصدير بيانات المشروع JSON',json);p.appendChild(status);tools.appendChild(p);
+act('تصدير معاينة SVG',exportSVG);\nact('تصدير بيانات المشروع JSON',json);p.appendChild(status);tools.appendChild(p);
 }
 window.LOVA_SCIENCE_SUITE={mount,programs:['مخطط التجربة العلمية','تنظيم بيانات التجربة','رسم العلاقات العلمية']};
 })();
