@@ -71,6 +71,15 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
+    if (specialty.id === 'arts') {
+      const actions = programName === 'لوحة الرسم والتكوين'
+        ? [['arts-composition-board','إنشاء لوحة الرسم والتكوين'],['arts-shape','إضافة شكل فني'],['arts-color-area','إضافة مساحة لونية'],['arts-layer','إضافة طبقة'],['arts-note','إضافة ملاحظة']]
+        : [['arts-plan-board','إنشاء تخطيط العمل الفني'],['arts-reference','إضافة مرجع بصري'],['arts-focus','تحديد مركز الاهتمام'],['arts-material','إضافة خامة / تقنية'],['arts-note','إضافة ملاحظة']];
+      actions.forEach(([action,label]) => {
+        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
+        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+      });
+    }
     if (specialty.id === 'urban') {
       const actions = programName === 'مخطط استعمالات الأراضي'
         ? [['urban-landuse-board','إنشاء مخطط استعمالات الأراضي'],['urban-zone','إضافة منطقة استعمال'],['urban-road','إضافة طريق / محور'],['urban-facility','إضافة مرفق'],['urban-green','إضافة مساحة عامة'],['urban-note','إضافة ملاحظة']]
@@ -313,6 +322,13 @@
         ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
       }
       if(it.kind==='edu-goal'||it.kind==='edu-unit'||it.kind==='edu-resource'||it.kind==='edu-activity'||it.kind==='edu-lesson-step'||it.kind==='edu-assessment'){
+        ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'aa';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
+      }
+      if(it.kind==='arts-composition-board'||it.kind==='arts-plan-board'){
+        ctx.save();ctx.fillStyle='#f4efe3';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#687342';ctx.fillRect(it.x,it.y,it.w,34);ctx.fillStyle='#fff';ctx.font='bold 12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+22);
+        const cols=it.kind==='arts-composition-board'?3:2,rows=it.kind==='arts-composition-board'?2:3;ctx.strokeStyle='#c5b98d';ctx.lineWidth=1;for(let col=1;col<cols;col++){const x=it.x+it.w*col/cols;ctx.beginPath();ctx.moveTo(x,it.y+40);ctx.lineTo(x,it.y+it.h-8);ctx.stroke();}for(let row=1;row<rows;row++){const y=it.y+34+(it.h-34)*row/rows;ctx.beginPath();ctx.moveTo(it.x+8,y);ctx.lineTo(it.x+it.w-8,y);ctx.stroke();}ctx.restore();return;
+      }
+      if(it.kind==='arts-shape'||it.kind==='arts-color-area'||it.kind==='arts-layer'||it.kind==='arts-note'||it.kind==='arts-reference'||it.kind==='arts-focus'||it.kind==='arts-material'){
         ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'aa';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
       }
       if(it.kind==='urban-landuse-board'||it.kind==='urban-neighborhood-board'){
@@ -640,6 +656,24 @@
       batch=[add(startX,startY,300,60,'عنوان توعوي قابل للتحرير','#687342','health-poster')];
     }else if(action==='health-message'){
       batch=[add(startX,startY,300,90,'مساحة رسالة ومعلومة موثوقة','#d7dfc5','health-poster')];
+    }else if(action==='arts-composition-board'){
+      batch=[add(startX,startY,560,330,'لوحة الرسم والتكوين · مساحة العمل الفني','#eee7d7','arts-composition-board'),add(startX+12,startY+52,155,100,'الشكل الرئيسي · نقطة التركيز','#d7dfc5','arts-shape'),add(startX+182,startY+52,155,100,'مساحة لونية ثانوية','#c5b98d','arts-color-area'),add(startX+352,startY+52,195,100,'عنصر تكويني مساعد','#eee7d7','arts-shape'),add(startX+12,startY+174,250,62,'طبقة الخلفية · التكوين','#d7dfc5','arts-layer'),add(startX+280,startY+174,267,62,'ملاحظة التكوين والاتزان','#eee7d7','arts-note')];
+    }else if(action==='arts-shape'){
+      batch=[add(startX,startY,140,100,'شكل فني جديد · عنصر تكوين','#d7dfc5','arts-shape')];
+    }else if(action==='arts-color-area'){
+      batch=[add(startX,startY,150,90,'مساحة لونية جديدة','#c5b98d','arts-color-area')];
+    }else if(action==='arts-layer'){
+      batch=[add(startX,startY,180,62,'طبقة جديدة · اسم ومحتوى','#eee7d7','arts-layer')];
+    }else if(action==='arts-plan-board'){
+      batch=[add(startX,startY,540,320,'تخطيط العمل الفني · الفكرة والتكوين','#eee7d7','arts-plan-board'),add(startX+12,startY+52,240,70,'الفكرة والموضوع الفني','#d7dfc5','arts-note'),add(startX+276,startY+52,250,70,'المراجع والإلهام البصري','#eee7d7','arts-reference'),add(startX+12,startY+140,240,70,'مركز الاهتمام والتسلسل','#c5b98d','arts-focus'),add(startX+276,startY+140,250,70,'الخامات والتقنيات المقترحة','#d7dfc5','arts-material'),add(startX+12,startY+228,514,64,'ملاحظات التنفيذ ومراحل العمل','#eee7d7','arts-note')];
+    }else if(action==='arts-reference'){
+      batch=[add(startX,startY,210,70,'مرجع بصري جديد · المصدر والوصف','#eee7d7','arts-reference')];
+    }else if(action==='arts-focus'){
+      batch=[add(startX,startY,210,70,'منطقة تركيز · العنصر والأولوية','#c5b98d','arts-focus')];
+    }else if(action==='arts-material'){
+      batch=[add(startX,startY,210,70,'خامة / تقنية فنية · الوصف','#d7dfc5','arts-material')];
+    }else if(action==='arts-note'){
+      batch=[add(startX,startY,210,70,'ملاحظة فنية جديدة','#eee7d7','arts-note')];
     }else if(action==='urban-landuse-board'){
       batch=[add(startX,startY,560,330,'مخطط استعمالات الأراضي · توزيع المناطق','#eee7d7','urban-landuse-board'),add(startX+12,startY+52,165,72,'سكني · منطقة سكنية','#d7dfc5','urban-zone'),add(startX+194,startY+52,165,72,'تجاري · أنشطة وخدمات','#c5b98d','urban-zone'),add(startX+376,startY+52,170,72,'تعليمي · مرفق عام','#eee7d7','urban-facility'),add(startX+12,startY+140,165,72,'طرق ومحاور حركة','#c5b98d','urban-road'),add(startX+194,startY+140,165,72,'حدائق ومساحات مفتوحة','#d7dfc5','urban-green'),add(startX+376,startY+140,170,72,'ملاحظات التنظيم','#eee7d7','urban-note')];
     }else if(action==='urban-zone'){
