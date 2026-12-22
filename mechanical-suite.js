@@ -37,7 +37,8 @@ act('حساب الإجهاد المحوري الأولي',()=>{const Fv=Number(f
 act('حساب عزم الدوران من القدرة',()=>{const P=Number(power.input.value),N=Number(rpm.input.value);if(!Number.isFinite(P)||!Number.isFinite(N)||P<0||N<=0)throw Error('القدرة غير سالبة والسرعة أكبر من صفر.');const T=P*60/(2*Math.PI*N);add('mechanical-note','عزم دوران أولي',{w:300,h:100,calculation:{type:'torque',powerW:P,speedRPM:N,torqueNm:T,formula:'T = P·60 / (2πn)',unit:'N·m',notForCertification:true}});status.textContent='عزم الدوران = '+T.toFixed(3)+' N·m (دون احتساب الفواقد).';});
 act('تصدير سجل الحسابات CSV',()=>D('lova-mechanical-calculations.csv',csv([['Type','Force N','Area mm2','Stress MPa','Power W','Speed rpm','Torque Nm'],...items().filter(o=>o.mechanical.calculation).map(o=>{const c=o.mechanical.calculation;return[c.type,c.forceN||'',c.areaMm2||'',c.stressMPa||'',c.powerW||'',c.speedRPM||'',c.torqueNm||''];})]),'text/csv'));
 }
-act('تصدير معاينة SVG',exportSVG);\nact('تصدير بيانات المشروع JSON',json);p.appendChild(status);tools.appendChild(p);
+act('تصدير معاينة SVG',exportSVG);
+act('تصدير بيانات المشروع JSON',json);p.appendChild(status);tools.appendChild(p);
 }
 window.LOVA_MECHANICAL_SUITE={mount,programs:['رسم أجزاء ميكانيكية 2D','مخطط التجميع','حسابات هندسية أولية']};
 })();
