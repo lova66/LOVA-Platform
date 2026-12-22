@@ -31,6 +31,21 @@
       chip.textContent = name;
       tools.appendChild(chip);
     });
+    if (specialty.id === 'architecture' && programName === 'OpenSCAD') {
+      const panel=document.createElement('section');panel.className='scad-workspace';
+      const heading=document.createElement('strong');heading.textContent='محرّك LOVA SCAD-2D · محرر بارامتري محدود';
+      const note=document.createElement('p');note.textContent='يدعم square وcircle وtranslate وcolor وunion فقط في 2D. لا يدعم CSG difference/intersection أو المجسمات ثلاثية الأبعاد أو ملفات SCAD الأصلية المتوافقة بالكامل.';
+      const editor=document.createElement('textarea');editor.id='lovaScadSource';editor.setAttribute('aria-label','شيفرة LOVA SCAD-2D');editor.spellcheck=false;editor.value=window.LOVA_SCAD2D.defaultSource;
+      const run=document.createElement('button');run.type='button';run.className='engine-action';run.textContent='تشغيل الشيفرة ورسم النموذج';
+      const exportBtn=document.createElement('button');exportBtn.type='button';exportBtn.className='engine-action';exportBtn.textContent='تنزيل الشيفرة .scad';
+      const result=document.createElement('p');result.className='scad-result';result.setAttribute('aria-live','polite');result.textContent='جاهز للتشغيل.';
+      run.addEventListener('click',()=>{
+        try{const generated=window.LOVA_SCAD2D.compile(editor.value);recordHistory();items.push(...generated);selected=items.length-1;draw();result.textContent='نجح التشغيل: '+generated.length+' شكل/أشكال ثنائية الأبعاد.';$('canvasMessage').textContent='تم تنفيذ LOVA SCAD-2D؛ النتائج عناصر قابلة للتحرير في مساحة LOVA.';document.querySelector('[data-tab="manual"]')?.click();}
+        catch(error){result.textContent='خطأ: '+error.message;}
+      });
+      exportBtn.addEventListener('click',()=>downloadFile(fileBase()+'.scad',editor.value,'text/plain;charset=utf-8'));
+      panel.append(heading,note,editor,run,exportBtn,result);tools.appendChild(panel);
+    }
     if (specialty.id === 'interior') {
       const actions=[
         ['interior-plan','إنشاء مخطط توزيع داخلي'],
@@ -445,6 +460,12 @@
         }
         if(i===selected){ctx.fillStyle='#d47b3d';ctx.fillRect(it.x+it.w-4,it.y+it.h-4,8,8);}
         ctx.restore();return;
+      }
+      if(it.kind==='scad-square'||it.kind==='scad-circle'){
+        ctx.save();ctx.fillStyle=(it.color||'#687342')+'33';ctx.strokeStyle=i===selected?'#d47b3d':(it.color||'#687342');ctx.lineWidth=2;
+        if(it.kind==='scad-circle'){ctx.beginPath();ctx.ellipse(it.x+it.w/2,it.y+it.h/2,it.w/2,it.h/2,0,0,Math.PI*2);ctx.fill();ctx.stroke();}
+        else{ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);}
+        if(i===selected){ctx.fillStyle='#d47b3d';ctx.fillRect(it.x+it.w-4,it.y+it.h-4,8,8);}ctx.restore();return;
       }
       if(it.kind==='arch-room'||it.kind==='arch-wall'||it.kind==='arch-door'||it.kind==='arch-window'||it.kind==='arch-dimension'||it.kind==='arch-grid'||it.kind==='arch-note'){
         ctx.save();
@@ -1252,6 +1273,8 @@
       if(it.kind==='civil-column')return '<rect x="'+x+'" y="'+y+'" width="'+it.w+'" height="'+it.h+'" fill="'+xmlEscape(it.color||'#687342')+'" stroke="#303728" stroke-width="2"/><path d="M '+(x+it.w/2)+' '+y+' V '+(y+it.h)+' M '+x+' '+(y+it.h/2)+' H '+(x+it.w)+'" stroke="#fffdf8"/>';
       if(it.kind==='civil-beam')return '<rect x="'+x+'" y="'+y+'" width="'+it.w+'" height="'+it.h+'" fill="'+xmlEscape(it.color||'#9a9b83')+'" stroke="#303728" stroke-width="2"/>';
       if(it.kind==='civil-slab'||it.kind==='civil-footing'||it.kind==='civil-grid'||it.kind==='civil-schedule'||it.kind==='civil-schedule-row'||it.kind==='civil-note'||it.kind==='civil-dimension')return '<rect x="'+x+'" y="'+y+'" width="'+it.w+'" height="'+it.h+'" fill="'+xmlEscape(it.color||'#d7dfc5')+'" fill-opacity=".35" stroke="#59663c" stroke-width="1.5"/><text x="'+(x+it.w/2)+'" y="'+(y+it.h/2)+'" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="11">'+xmlEscape(it.name)+'</text>';
+      if(it.kind==='scad-circle')return '<ellipse cx="'+(x+it.w/2)+'" cy="'+(y+it.h/2)+'" rx="'+(it.w/2)+'" ry="'+(it.h/2)+'" fill="'+xmlEscape(it.color||'#687342')+'" fill-opacity=".2" stroke="'+xmlEscape(it.color||'#687342')+'" stroke-width="2"/>';
+      if(it.kind==='scad-square')return '<rect x="'+x+'" y="'+y+'" width="'+it.w+'" height="'+it.h+'" fill="'+xmlEscape(it.color||'#687342')+'" fill-opacity=".2" stroke="'+xmlEscape(it.color||'#687342')+'" stroke-width="2"/>';
       if(it.kind==='arch-door')return '<path d="M '+x+' '+(y+it.h/2)+' L '+(x+it.w)+' '+(y+it.h/2)+' M '+x+' '+(y+it.h/2)+' A '+it.w+' '+it.w+' 0 0 1 '+(x+it.w)+' '+(y-it.w/2)+'" fill="none" stroke="#d47b3d" stroke-width="2"/>';
       if(it.kind==='arch-window')return '<rect x="'+x+'" y="'+y+'" width="'+it.w+'" height="'+it.h+'" fill="#b8d4d7" stroke="#3d8290" stroke-width="3"/><path d="M '+(x+it.w/2)+' '+y+' V '+(y+it.h)+'" stroke="#3d8290" stroke-width="2"/>';
       if(it.kind==='arch-wall')return '<rect x="'+x+'" y="'+y+'" width="'+it.w+'" height="'+it.h+'" fill="'+xmlEscape(it.color||'#687342')+'" stroke="#59663c" stroke-width="1"/>';
