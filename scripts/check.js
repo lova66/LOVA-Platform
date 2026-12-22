@@ -98,7 +98,7 @@ function findFileInput(root,acceptPart){if(root.tagName==='input'&&String(root.a
  const osmText=osmPanel.host.children.flatMap(n=>n.children||[]).find(n=>n.tagName==='textarea');assert(osmText,'OSM tools must accept local GeoJSON');
  osmText.value=JSON.stringify({type:'FeatureCollection',features:[{type:'Feature',properties:{name:'Local park'},geometry:{type:'Point',coordinates:[2,3]}}]});
  findInteriorAction(osmPanel.host,'استيراد GeoJSON محلي').click();
- assert.equal(osmItems.length,1);assert.equal(osmItems[0].landscape.geometry.type,'Point');
+ assert.equal(osmItems.length,1);assert.equal(osmItems[0].landscape.geometry.type,'Point');findInteriorAction(osmPanel.host,'تصدير طبقات GeoJSON').click();const osmExport=osmRuntime.blobs.find(b=>b.type==='application/geo+json');assert(osmExport,'OSM local data must export as GeoJSON');const osmDoc=JSON.parse(String(osmExport.parts[0]));assert.equal(osmDoc.features[0].geometry.type,'Point');assert.equal(JSON.stringify(osmDoc.features[0].geometry.coordinates),JSON.stringify([2,3]));
  const materialRuntime=makeRuntime('interior-suite.js','LOVA_INTERIOR_SUITE'),materialItems=[],materialHistory={count:0},materialPanel=mount(materialRuntime,'Material Maker',materialItems,materialHistory);
  findInteriorAction(materialPanel.host,'توليد خامة إجرائية PNG').click();
  assert.equal(materialItems.length,1);assert.equal(materialItems[0].kind,'interior-material');
