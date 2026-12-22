@@ -199,7 +199,8 @@ assert(catalog[1].programInfo.every(p => p.status && p.detail), 'Every interior 
 assert(catalog[0].programInfo.every(p => p.status && p.detail), 'Every architecture program must disclose integration status and limits');
 
 assert(html.includes('architecture-suite.js') && sw.includes('architecture-suite.js'), 'Architecture suite module must load and be cached');
-for (const name of ['FreeCAD','Blender','LibreCAD','OpenSCAD','QGIS','IfcOpenShell','BlenderBIM / Bonsai','Inkscape','Krita']) assert(suiteSource.includes("programName==='"+name+"'"), 'Missing architecture module: '+name);
+for (const name of ['FreeCAD','Blender','LibreCAD','QGIS','IfcOpenShell','BlenderBIM / Bonsai','Inkscape','Krita']) assert(suiteSource.includes("programName==='"+name+"'"), 'Missing architecture module: '+name);
+assert(app.includes("programName === 'OpenSCAD'") && scadSource.includes('window.LOVA_SCAD2D'), 'OpenSCAD LOVA SCAD-2D editor must be mounted separately');
 for (const kind of ['freecad-rect','freecad-circle','dxf-line','dxf-circle']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing canvas renderer: '+kind);
 assert(app.includes('window.LOVA_ARCH_SUITE.mount'), 'Program-specific architecture workspaces must mount');
 assert(suiteSource.includes("schema:'LOVA-MODEL-EXCHANGE-1.0'") && suiteSource.includes("schema:'LOVA-BIM-JSON-1.0'"), 'BIM and model exchange formats must be present');
