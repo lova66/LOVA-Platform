@@ -327,7 +327,7 @@ for(const [programName,label] of Object.entries(architectureActions)){
 }
 const scadDefaults=scadSandbox.window.LOVA_SCAD2D.compile(scadSandbox.window.LOVA_SCAD2D.defaultSource);
 assert.equal(scadDefaults.length,3,'OpenSCAD-compatible LOVA subset must compile its documented default model');
-assert.throws(()=>scadSandbox.window.LOVA_SCAD2D.compile('difference() { square([10,10]); }'),/غير معروفة/,'Unsupported OpenSCAD CSG operations must fail explicitly');
+assert.throws(()=>scadSandbox.window.LOVA_SCAD2D.compile('difference() { square([10,10]); }'),/غير مدعومة/,'Unsupported OpenSCAD CSG operations must fail explicitly');
 let historyCalls=0,refreshCalls=0;
 const bimTarget={name:'Test Wall'};
 const bimTools=new TestElement('div');
