@@ -50,7 +50,8 @@ function findFileInput(root,acceptPart){if(root.tagName==='input'&&String(root.a
  dxfInput.files=[{text:async()=>dxfText}];await dxfInput.listeners.change[0]();
  assert.equal(dxfItems.length,3,'LibreCAD must import valid LINE and CIRCLE entities while skipping invalid coordinates');
  assert.equal(dxfItems[0].kind,'dxf-line');assert.equal(dxfItems[0].x,10);assert.equal(dxfItems[0].y,20);assert.equal(dxfItems[0].w,40);assert.equal(dxfItems[0].h,60);
- assert.equal(dxfItems[1].kind,'dxf-line');assert.equal(dxfItems[1].x,30);assert.equal(dxfItems[1].y,40);assert.equal(dxfItems[1].w,50);assert.equal(dxfItems[1].h,50);assert.deepEqual(Array.from(dxfItems[1].dxf.start),[8,9]);\n assert.equal(dxfItems[2].kind,'dxf-circle');assert.equal(dxfItems[2].w,40,'DXF circle radius must be converted to a diameter');
+ assert.equal(dxfItems[1].kind,'dxf-line');assert.equal(dxfItems[1].x,30);assert.equal(dxfItems[1].y,40);assert.equal(dxfItems[1].w,50);assert.equal(dxfItems[1].h,50);assert.deepEqual(Array.from(dxfItems[1].dxf.start),[8,9]);
+ assert.equal(dxfItems[2].kind,'dxf-circle');assert.equal(dxfItems[2].w,40,'DXF circle radius must be converted to a diameter');
  const ifcRuntime=makeRuntime('architecture-suite.js','LOVA_ARCH_SUITE'),ifcItems=[],ifcHistory={count:0},ifcPanel=mount(ifcRuntime,'IfcOpenShell',ifcItems,ifcHistory);
  const ifcInput=findFileInput(ifcPanel.host,'.ifc');assert(ifcInput,'IfcOpenShell mode must expose IFC STEP import');
  const ifcText="ISO-10303-21;\nDATA;\n#1=IFCWALL('2aBcGlobalId','External Wall',$,$,$,$,$,$,$);\n#2=IFCDOOR('door-guid','Entry Door',$,$,$,$,$,$,$);\nENDSEC;\nEND-ISO-10303-21;";
