@@ -237,3 +237,9 @@ for (const kind of ['civil-grid','civil-axis','civil-column','civil-beam','civil
 assert(app.includes("if(it.kind==='civil-column')return"), 'Civil column geometry must be preserved in SVG export');
 assert(app.includes("if(it.kind==='civil-beam')return"), 'Civil beam geometry must be preserved in SVG export');
 assert(app.includes('لا ينفذ تحليل أحمال أو FEA'), 'Civil engine must disclose that structural analysis is not implemented');
+
+assert(app.includes("if (specialty.id === 'graphic')"), 'Graphic design specialty must expose its native LOVA engine');
+for (const action of ['graphic-poster','graphic-title','graphic-text','graphic-shape','graphic-circle','graphic-line','graphic-palette']) assert(app.includes("action==='"+action+"'"), 'Missing graphic design engine action: '+action);
+for (const kind of ['graphic-board','graphic-background','graphic-title','graphic-text','graphic-shape','graphic-circle','graphic-line','graphic-palette','graphic-swatch']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing graphic design canvas renderer: '+kind);
+assert(app.includes("if(it.kind==='graphic-circle')return"), 'Graphic circle geometry must be preserved in SVG export');
+assert(app.includes('لا يفتح PSD/AI/INDD'), 'Graphic engine must disclose unsupported commercial file formats');
