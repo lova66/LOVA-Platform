@@ -42,6 +42,15 @@ assert.deepEqual(Array.from(catalog[9].programs), ['مخطط التجربة ال
 assert.deepEqual(Array.from(catalog[10].programs), ['رسم أجزاء ميكانيكية 2D','مخطط التجميع','حسابات هندسية أولية']);
 assert.deepEqual(Array.from(catalog[11].programs), ['مخطط الدوائر','توزيع الأحمال','مخطط التوصيلات']);
 assert.deepEqual(Array.from(catalog[12].programs), ['تخطيط خطوط الإنتاج','مخطط سير العمليات']);
+
+assert.deepEqual(Array.from(catalog[13].programs), ['تقييم الأثر البيئي','تخطيط موارد الطاقة']);
+assert.equal(catalog[13].workModes.length, 2, 'Environment and energy specialty must preserve two declared work modes');
+assert.equal(catalog[13].programInfo.length, 2, 'Environment and energy specialty must document both native engines');
+assert(catalog[13].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Environment and energy engine scope and limitations must be disclosed');
+for (const action of ['env-impact-map','env-impact','env-mitigation','env-energy-plan','env-source','env-load']) assert(app.includes("action==='"+action+"'"), 'Missing environment/energy action: ' + action);
+for (const kind of ['environment-zone','environment-impact','environment-mitigation','energy-source','energy-load','environment-board','energy-board']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing environment/energy canvas renderer: ' + kind);
+assert(app.includes("specialty.id === 'environment'"), 'Environment and energy workbench must expose native actions');
+
 assert.equal(catalog[12].workModes.length, 2, 'Industrial specialty must preserve two declared work modes');
 assert.equal(catalog[12].programInfo.length, 2, 'Industrial specialty must document both native engines');
 assert(catalog[12].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Industrial tool scope and limitations must be disclosed');
