@@ -1,0 +1,34 @@
+/* LOVA Environment & Energy Suite — manual impact registers and resource planning. */
+(()=>{'use strict';
+const E=(t,a={},s='')=>{const n=document.createElement(t);Object.entries(a).forEach(([k,v])=>n.setAttribute(k,v));if(s)n.textContent=s;return n;};
+const B=(s,f)=>{const b=E('button',{type:'button',class:'engine-action'},s);b.addEventListener('click',f);return b;};
+const F=(s,v,t='text')=>{const l=E('label',{class:'arch-field'},s),i=E('input',{type:t,value:String(v)});l.appendChild(i);return{wrap:l,input:i};};
+const D=(n,d,t='application/json')=>{const u=URL.createObjectURL(new Blob([d],{type:t})),a=E('a',{href:u,download:n});document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(u);};
+const csv=r=>r.map(a=>a.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n');
+function mount({tools,programName,addItems,getItems,getSelectedItem,recordHistory,refresh}){
+const p=E('section',{class:'arch-suite-panel environment-suite-panel'}),title=E('h3',{},'LOVA · '+programName),desc=E('p',{class:'arch-suite-note'},'أدوات تخطيط وتسجيل يدوي للمؤشرات البيئية وموارد الطاقة. لا تنفذ قياسات ميدانية أو محاكاة هندسية أو اعتماداً تنظيمياً.'),status=E('p',{class:'arch-suite-status','aria-live':'polite'},'جاهز.');
+const name=F('اسم العنصر','منطقة / مصدر'),detail=F('الوصف','ملاحظة'),x=F('موضع X',60,'number'),y=F('موضع Y',60,'number'),value=F('القيمة',1,'number'),unit=F('الوحدة','unit');
+const fields=E('div',{class:'interior-engine-fields'});[name.wrap,detail.wrap,x.wrap,y.wrap,value.wrap,unit.wrap].forEach(n=>fields.appendChild(n));p.append(title,desc,fields);
+const items=()=>getItems().filter(o=>o.environment?.suite==='LOVA-ENVIRONMENT');
+const position=()=>{const X=Number(x.input.value),Y=Number(y.input.value),V=Number(value.input.value);if(![X,Y,V].every(Number.isFinite)||Math.abs(X)>10000||Math.abs(Y)>10000)throw Error('أدخل موضعاً وقيمة رقمية صالحة.');return{X,Y,V};};
+const add=(kind,label,meta={})=>{const q=position();addItems([{x:q.X,y:q.Y,w:meta.w||230,h:meta.h||82,name:name.input.value||label,color:meta.color||'#d7dfc5',kind,environment:{suite:'LOVA-ENVIRONMENT',program:programName,label,description:detail.input.value,value:q.V,unit:unit.input.value,...meta}}]);status.textContent='أضيف '+label;};
+const act=(s,fn)=>p.appendChild(B(s,()=>{try{fn();}catch(e){status.textContent=e.message;}}));
+const json=()=>D('lova-environment-'+slug(programName)+'.json',JSON.stringify({format:'LOVA-ENVIRONMENT-1',program:programName,items:items()},null,2));
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'workspace';
+if(programName==='تقييم الأثر البيئي'){
+const severity=E('select',{class:'arch-select'});[['low','منخفض'],['medium','متوسط'],['high','مرتفع']].forEach(([v,t])=>severity.appendChild(new Option(t,v)));const l=E('label',{class:'arch-field'},'شدة الأثر');l.appendChild(severity);p.appendChild(l);
+act('إنشاء لوحة تقييم',()=>add('env-impact-board','لوحة تقييم الأثر',{w:520,h:340,assessment:{type:'screening-register',approval:'pending'}}));
+act('إضافة عنصر أثر بيئي',()=>add('env-impact','عنصر أثر',{impact:{severity:severity.value,category:'manual-entry',status:'unverified'}}));
+act('إضافة إجراء تخفيف',()=>add('env-mitigation','إجراء تخفيف',{mitigation:{linkedImpact:name.input.value,measure:detail.input.value,status:'proposed'}}));
+act('تصدير سجل الآثار CSV',()=>D('lova-impact-register.csv',csv([['Name','Description','Severity','Mitigation','Status'],...items().map(o=>[o.name,o.environment.description,o.environment.impact?.severity||'',o.environment.mitigation?.measure||'',o.environment.impact?.status||o.environment.mitigation?.status||''])]),'text/csv'));
+}else if(programName==='تخطيط موارد الطاقة'){
+const kind=E('select',{class:'arch-select'});[['solar','شمسي'],['wind','رياح'],['grid','شبكة'],['storage','تخزين'],['other','آخر']].forEach(([v,t])=>kind.appendChild(new Option(t,v)));const l=E('label',{class:'arch-field'},'نوع المورد');l.appendChild(kind);p.appendChild(l);
+act('إنشاء لوحة موارد الطاقة',()=>add('env-energy-board','لوحة الموارد',{w:520,h:340,energy:{plan:'resource-map',balance:'not-calculated'}}));
+act('إضافة مصدر طاقة',()=>add('env-source','مصدر طاقة',{energy:{resourceType:kind.value,role:'supply'}}));
+act('إضافة حمل / مورد مستهلك',()=>add('env-load','حمل أو استهلاك',{energy:{resourceType:'demand',role:'load'}}));
+act('تصدير سجل موارد الطاقة CSV',()=>D('lova-energy-resources.csv',csv([['Name','Role','Type','Value','Unit','Description'],...items().map(o=>[o.name,o.environment.energy?.role||'',o.environment.energy?.resourceType||'',o.environment.value,o.environment.unit,o.environment.description])]),'text/csv'));
+}
+act('تصدير بيانات المشروع JSON',json);p.appendChild(status);tools.appendChild(p);
+}
+window.LOVA_ENVIRONMENT_SUITE={mount,programs:['تقييم الأثر البيئي','تخطيط موارد الطاقة']};
+})();
