@@ -22,6 +22,8 @@ assert(unmapped.every(g=>['landscape','agriculture','game-development','transpor
 for(const required of ['./styles.css','./app.js','./manifest.webmanifest','./icons/lova.svg','./architecture-suite.js','./interior-suite.js','./landscape-suite.js'])assert(sw.includes(required),'Missing offline asset '+required);
 for(const file of ['architecture-suite.js','interior-suite.js','landscape-suite.js'])assert(html.includes(file),'Missing script include '+file);
 assert(sw.includes('lova-static-v39'),'Offline cache must be versioned for the three-specialty work');
+assert(app.includes('localStorage.setItem(projectsKey,JSON.stringify(all))'),'Project save must write the project collection to local device storage');
+assert(app.includes('function openProject(id)')&&app.includes('items=p.items'),'Saved projects must restore project items when opened');
 assert(app.includes("specialty.id === 'landscape' && programName && window.LOVA_LANDSCAPE_SUITE"),'Landscape suite must mount in the shared workbench');
 function makeRuntime(file,key){const blobs=[];const sandbox={window:{},document:{createElement:t=>new TestElement(t),body:new TestElement('body')},Option:function(text,value){this.text=text;this.value=value;},Blob:function(parts,options){this.parts=parts;this.type=options?.type||'';blobs.push(this);},URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},alert(){},setTimeout(){}};vm.runInNewContext(fs.readFileSync(file,'utf8'),sandbox);return{suite:sandbox.window[key],blobs};}
 function mount(runtime,program,items,history){const host=new TestElement('div');runtime.suite.mount({tools:host,programName:program,addItems:batch=>{items.push(...batch);history.count++;},getItems:()=>items,getSelectedItem:()=>items.at(-1)||null,recordHistory:()=>history.count++,refresh(){}});assert(host.children.length>0,'Missing engine panel for '+program);const buttons=[];const walk=n=>{if(n.tagName==='button')buttons.push(n);for(const c of n.children||[])if(c&&typeof c==='object')walk(c);};walk(host);assert(buttons.length>0,'No working actions rendered for '+program);return{host,buttons};}
@@ -49,9 +51,10 @@ function findFileInput(root,acceptPart){if(root.tagName==='input'&&String(root.a
  assert(roomRuntime.blobs.some(b=>b.type==='image/svg+xml'),'Sweet Home 3D must create SVG export blob: '+JSON.stringify(roomRuntime.blobs.map(b=>({type:b.type,content:String(b.parts?.[0]||'').slice(0,100)}))));
  const gimpRuntime=makeRuntime('interior-suite.js','LOVA_INTERIOR_SUITE'),gimpItems=[],gimpHistory={count:0},gimpPanel=mount(gimpRuntime,'GIMP',gimpItems,gimpHistory);
  findInteriorAction(gimpPanel.host,'إنشاء طبقة خلفية').click();
+ const gimpSelect=(function findSelect(n){if(n.tagName==='select')return n;for(const child of n.children||[]){const found=findSelect(child);if(found)return found;}return null;})(gimpPanel.host);assert(gimpSelect,'GIMP must expose layer blend modes');gimpSelect.value='multiply';
  findInteriorAction(gimpPanel.host,'تغيير خصائص الطبقة المحددة').click();
  assert.equal(gimpItems[0].interior.layer.opacity,.5,'GIMP mode must update selected layer opacity');
- assert.equal(gimpItems[0].interior.layer.blendMode,'normal','GIMP mode must store selected blend mode');
+ assert.equal(gimpItems[0].interior.layer.blendMode,'multiply','GIMP mode must store selected blend mode');
  findInteriorAction(gimpPanel.host,'تصدير بنية الطبقات JSON').click();
  assert(gimpRuntime.blobs.some(b=>String(b.parts[0]).includes('"opacity": 0.5')),'GIMP layer export must preserve opacity metadata');
  const terrainRuntime=makeRuntime('landscape-suite.js','LOVA_LANDSCAPE_SUITE'),terrainItems=[],terrainHistory={count:0},terrainPanel=mount(terrainRuntime,'Blender',terrainItems,terrainHistory);
@@ -88,6 +91,9 @@ function findFileInput(root,acceptPart){if(root.tagName==='input'&&String(root.a
  const kritaRuntime=makeRuntime('interior-suite.js','LOVA_INTERIOR_SUITE'),kritaItems=[],kritaHistory={count:0},kritaPanel=mount(kritaRuntime,'Krita',kritaItems,kritaHistory);
  assert(findInteriorAction(kritaPanel.host,'تراجع'),'Interior Krita must expose undo');
  assert(findInteriorAction(kritaPanel.host,'إعادة'),'Interior Krita must expose redo');
+ const paintCanvas=(function findCanvas(n){if(n.tagName==='canvas')return n;for(const child of n.children||[]){const found=findCanvas(child);if(found)return found;}return null;})(kritaPanel.host);assert(paintCanvas&&paintCanvas.listeners.pointerdown,'Interior Krita must accept brush pointer input');
+ paintCanvas.listeners.pointerdown[0]({clientX:12,clientY:18});paintCanvas.listeners.pointerup[0]();
+ findInteriorAction(kritaPanel.host,'تراجع').click();findInteriorAction(kritaPanel.host,'إعادة').click();
  const qgisRuntime=makeRuntime('architecture-suite.js','LOVA_ARCH_SUITE'),qgisItems=[],qgisHistory={count:0},qgisPanel=mount(qgisRuntime,'QGIS',qgisItems,qgisHistory);
  const geoInput=findFileInput(qgisPanel.host,'.geojson');assert(geoInput,'Architecture QGIS must expose GeoJSON import');
  geoInput.files=[{text:async()=>JSON.stringify({type:'FeatureCollection',features:[{type:'Feature',properties:{name:'Site boundary'},geometry:{type:'Polygon',coordinates:[[[0,0],[6,0],[6,4],[0,4],[0,0]]]}}]})}];await geoInput.listeners.change[0]();
