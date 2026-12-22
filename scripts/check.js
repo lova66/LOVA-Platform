@@ -219,3 +219,10 @@ assert(app.includes('function applyAssistantEdit(text)'), 'Arabic assistant edit
 assert(app.includes('const count=Math.max(1,Math.min(8,countFor(text,keys)))'), 'Assistant must support bounded multi-item additions');
 assert(app.includes('if(edit.handled)'), 'Assistant edit requests must not fall through to project regeneration');
 console.log('LOVA static checks passed: DOM references, workspace controls, editable item properties, 24 specialties, 60 work modes, cinematic entry, pricing defaults, exports and PWA assets.');
+
+assert.equal((html.match(/id="externalCatalog"/g)||[]).length, 1, 'External tools directory must not duplicate IDs');
+assert(app.includes("if (specialty.id === 'architecture')"), 'Architecture specialty must expose its native LOVA engine');
+for (const action of ['arch-plan','arch-room','arch-wall','arch-door','arch-window','arch-dimension','arch-site-grid']) assert(app.includes(action), 'Missing architecture engine action: '+action);
+for (const kind of ['arch-room','arch-wall','arch-door','arch-window','arch-dimension','arch-grid']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing architecture canvas renderer: '+kind);
+assert(app.includes("if(it.kind==='arch-door')return '<path"), 'Architecture door geometry must be preserved in SVG export');
+assert(app.includes("if(it.kind==='arch-window')return '<rect"), 'Architecture window geometry must be preserved in SVG export');
