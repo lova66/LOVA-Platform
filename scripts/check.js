@@ -541,3 +541,23 @@ const filmScheduleHost=new TestElement('div');
 filmSandbox.window.LOVA_FILM_SUITE.mount({tools:filmScheduleHost,programName:'جدول التصوير',addItems:batch=>{filmHistory++;filmItems.push(...batch)},getItems:()=>filmItems});
 for(const label of ['إنشاء جدول الإنتاج','إضافة يوم تصوير','إضافة مشهد إلى الجدول','إضافة موقع إلى الجدول','إضافة ملاحظة إنتاج','تصدير جدول الإنتاج CSV'])assert(findFilmButton(filmScheduleHost,label),'Missing production schedule tool: '+label);
 findFilmButton(filmScheduleHost,'إضافة يوم تصوير').click();assert(filmItems.at(-1).film.shootDay.number===1,'Film shoot-day creation must be numbered');assert(filmHistory>0,'Film planning edits must enter project history');
+
+
+assert(app.includes("specialty.id === 'education' && programName && window.LOVA_EDUCATION_SUITE"),'Education suite must mount in shared workbench');
+assert(html.includes('education-suite.js')&&sw.includes('education-suite.js'),'Education suite must load and cache offline');
+const educationSource=fs.readFileSync('education-suite.js','utf8');
+const educationSandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},Option:function(label,value){this.text=label;this.value=value;}};
+vm.runInNewContext(educationSource,educationSandbox);
+assert.deepEqual(Array.from(educationSandbox.window.LOVA_EDUCATION_SUITE.programs),Array.from(catalog[19].programs),'Both exact education program names must have engines');
+let educationItems=[],educationHistory=0;
+const findEducationButton=(node,label)=>{if(node.tagName==='button'&&node.textContent===label)return node;for(const child of node.children||[]){const found=findEducationButton(child,label);if(found)return found;}return null;};
+for(const program of catalog[19].programs){const host=new TestElement('div');educationSandbox.window.LOVA_EDUCATION_SUITE.mount({tools:host,programName:program,addItems:batch=>{educationHistory++;educationItems.push(...batch)},getItems:()=>educationItems});assert(host.children.length===1&&host.children[0].children.some(n=>n.tagName==='button'),'Education engine panel missing: '+program);}
+const educationPlanHost=new TestElement('div');
+educationSandbox.window.LOVA_EDUCATION_SUITE.mount({tools:educationPlanHost,programName:'تصميم خطة تعليمية',addItems:batch=>{educationHistory++;educationItems.push(...batch)},getItems:()=>educationItems});
+for(const label of ['إنشاء خطة تعليمية','إضافة هدف تعلم','إضافة مخرج تعلم','إضافة وحدة تعليمية','إضافة مورد تعليمي','إضافة أسلوب تقييم','تصدير عناصر البرنامج CSV','تصدير بيانات البرنامج JSON'])assert(findEducationButton(educationPlanHost,label),'Missing education plan tool: '+label);
+findEducationButton(educationPlanHost,'إضافة هدف تعلم').click();assert.equal(educationItems.at(-1).education.type,'goal','Education goal action must create a goal record');
+const educationLessonHost=new TestElement('div');
+educationSandbox.window.LOVA_EDUCATION_SUITE.mount({tools:educationLessonHost,programName:'مخطط الدرس والأنشطة',addItems:batch=>{educationHistory++;educationItems.push(...batch)},getItems:()=>educationItems});
+for(const label of ['إنشاء مخطط الدرس','إضافة مرحلة درس','إضافة نشاط تعليمي','إضافة مادة / وسيلة تعليمية','إضافة سؤال تحقق من الفهم','إضافة واجب أو مهمة','تصدير عناصر البرنامج CSV','تصدير بيانات البرنامج JSON'])assert(findEducationButton(educationLessonHost,label),'Missing lesson planning tool: '+label);
+findEducationButton(educationLessonHost,'إضافة مرحلة درس').click();assert.equal(educationItems.at(-1).education.type,'stage','Lesson stage action must create a stage record');
+assert(educationHistory>0,'Education changes must enter project history');
