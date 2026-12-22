@@ -647,7 +647,7 @@ assert(surveyHistory>0,'Survey/GIS edits must enter project history');
 
 assert(app.includes("specialty.id === 'agriculture' && programName && window.LOVA_AGRICULTURE_SUITE"),'Agriculture suite must mount in shared workbench');
 assert(html.includes('agriculture-suite.js')&&sw.includes('agriculture-suite.js'),'Agriculture engine must load and be cached offline');
-assert(sw.includes("lova-static-v30"),'PWA cache version must advance for agricultural engine');
+assert(sw.includes("lova-static-v31"),'PWA cache version must advance for agricultural engine');
 const agricultureSource=fs.readFileSync('agriculture-suite.js','utf8');
 const agricultureSandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},URL:{createObjectURL:()=>'',revokeObjectURL:()=>{}},Blob:function(){}};
 vm.runInNewContext(agricultureSource,agricultureSandbox);
@@ -775,7 +775,7 @@ assert(healthBehaviorHistory>=8,'Health suite additions must enter the shared pr
   assert(electricalItems.some(o=>o.electrical?.wiring?.from==='A1'&&o.electrical.wiring.to==='B1'),'Electrical wiring must retain both connection endpoints');
   button(wiring,'تصدير معاينة SVG').click();assert(electricalRuntime.blobs.some(b=>b.type==='image/svg+xml'),'Electrical suite must generate SVG export');
   assert(electricalHistory.count>=8,'Electrical operations must enter project history');
-  assert(sw.includes("lova-static-v30"),'Offline cache must advance for the three enhanced suites');
+  assert(sw.includes("lova-static-v31"),'Offline cache must advance for the three enhanced suites');
   for(const id of ['science','mechanical','electrical']){const start=catalogSource.indexOf('{id:"'+id+'"'),next=catalogSource.indexOf('\n  {id:"',start+1),end=next<0?catalogSource.length:next;assert(catalogSource.slice(start,end).includes('تصدير SVG / CSV / JSON'),'Catalog must document SVG/CSV/JSON for '+id);}
 }
 
@@ -835,5 +835,5 @@ assert(healthBehaviorHistory>=8,'Health suite additions must enter the shared pr
   assert(productItems2.some(o=>o.product?.material?.name==='ألمنيوم'),'Product material card must persist');
   assert(productItems2.some(o=>o.product?.property?.verified===false),'Product property must remain explicitly unverified');
   assert(productHistory2>=6,'Product design operations must enter project history');
-  assert(sw.includes("lova-static-v30"),'Offline cache must advance for new industrial suite and export features');
+  assert(sw.includes("lova-static-v31"),'Offline cache must advance for new industrial suite and export features');
 }
