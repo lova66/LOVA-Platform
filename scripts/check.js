@@ -52,7 +52,7 @@ function findFileInput(root,acceptPart){if(root.tagName==='input'&&String(root.a
  findInteriorAction(roomPanel.host,'إضافة جدار داخلي').click();assert.equal(roomItems[1].kind,'interior-wall');assert.equal(roomItems[1].interior.wall.thicknessCm,12);
  findInteriorAction(roomPanel.host,'إضافة قطعة أثاث').click();assert.equal(roomItems[2].kind,'interior-furniture');assert.equal(roomItems[2].interior.furniture.heightCm,280);
  findInteriorAction(roomPanel.host,'تصدير جدول الغرف والأثاث CSV').click();
- assert(roomRuntime.blobs.some(b=>b.type==='text/csv'&&String(b.parts[0]).includes('width_cm')&&String(b.parts[0]).includes('interior-room')),'Sweet Home 3D must export its created room/furniture schedule');
+ const roomCsv=roomRuntime.blobs.find(b=>String(b.type).startsWith('text/csv'));assert(roomCsv&&String(roomCsv.parts[0]).includes('width_cm')&&String(roomCsv.parts[0]).includes('interior-room'),'Sweet Home 3D must export its created room/furniture schedule');assert(String(roomCsv.parts[0]).includes('180')&&String(roomCsv.parts[0]).includes('100')&&String(roomCsv.parts[0]).includes('280'),'Sweet Home 3D CSV must preserve room dimensions in centimetres');assert((String(roomCsv.parts[0]).match(/\\n/g)||[]).length===3,'Sweet Home CSV must contain one real line per schedule row');
  findInteriorAction(roomPanel.host,'تصدير مخطط أرضي SVG').click();
  assert(roomRuntime.blobs.some(b=>b.type==='image/svg+xml'),'Sweet Home 3D must create SVG export blob: '+JSON.stringify(roomRuntime.blobs.map(b=>({type:b.type,content:String(b.parts?.[0]||'').slice(0,100)}))));
  const interiorBlenderRuntime=makeRuntime('interior-suite.js','LOVA_INTERIOR_SUITE'),interiorBlenderItems=[],interiorBlenderPanel=mount(interiorBlenderRuntime,'Blender',interiorBlenderItems,{count:0});
