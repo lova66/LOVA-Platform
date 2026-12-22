@@ -155,6 +155,12 @@
         getItems:()=>items
       });
     }
+    if (specialty.id === 'agriculture' && programName && window.LOVA_AGRICULTURE_SUITE) {
+      window.LOVA_AGRICULTURE_SUITE.mount({tools,programName,
+        addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر تخطيط الحقول والري والمحاصيل إلى المشروع.';},
+        getItems:()=>items
+      });
+    }
     if (specialty.id === 'business' && programName && window.LOVA_BUSINESS_SUITE) {
       window.LOVA_BUSINESS_SUITE.mount({tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت بيانات الأعمال والتسويق إلى المشروع.';},
@@ -219,17 +225,6 @@
       window.LOVA_HEALTH_SUITE.mount({tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر تخطيط الرعاية والعيادة والتوعية إلى المشروع.';},
         getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
-      });
-    }
-    if (specialty.id === 'agriculture') {
-      const actions = programName === 'تخطيط الحقول'
-        ? [['ag-field-plan','إنشاء مخطط وتقسيم الحقل'],['ag-area-grid','إضافة منطقة قياس']]
-        : programName === 'تصميم شبكة الري'
-          ? [['ag-irrigation-plan','إنشاء شبكة ري رئيسية وفرعية'],['ag-water-zones','إضافة قطاعات توزيع المياه']]
-          : [['ag-crop-layout','إنشاء صفوف المحاصيل'],['ag-area-grid','إضافة منطقة لحساب المساحة']];
-      actions.forEach(([action,label]) => {
-        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
-        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
     if (specialty.id === 'branding' && programName && window.LOVA_BRAND_SUITE) {
