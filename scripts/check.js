@@ -623,7 +623,7 @@ findArtsButton(artsPlanHost,'إضافة نقطة تركيز').click();assert.equ
 
 assert(app.includes("specialty.id === 'survey' && programName && window.LOVA_SURVEY_SUITE"),'Survey suite must mount in shared workbench');
 assert(html.includes('survey-suite.js')&&sw.includes('survey-suite.js'),'Survey suite must load and cache offline');
-assert(sw.includes("lova-static-v26"),'Service worker cache version must advance for survey engine');
+assert(sw.includes("lova-static-v27"),'Service worker cache version must advance for agricultural engine');
 const surveySource=fs.readFileSync('survey-suite.js','utf8');
 const surveySandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},URL:{createObjectURL:()=>'',revokeObjectURL:()=>{}},Blob:function(){}};
 vm.runInNewContext(surveySource,surveySandbox);
