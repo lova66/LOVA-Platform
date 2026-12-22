@@ -287,6 +287,8 @@ assert(blenderSource.includes("fs.push('f '+bottom") && blenderSource.includes("
 
 assert(suiteSource.includes('تصدير فهرس IFC إلى CSV'), 'IFC inspector must export its indexed records');
 assert(suiteSource.includes('recordHistory') && suiteSource.includes('refresh'), 'BIM metadata edits must participate in undo history and redraw');
+assert(suiteSource.includes("kind:'qgis-feature'") && suiteSource.includes("kind:'ifc-entity'") && suiteSource.includes("kind:'inkscape-vector'") && suiteSource.includes("kind:'krita-raster'"), 'GIS, IFC, vector and raster authoring must create project-persisted items');
+assert(app.includes("it.kind==='qgis-feature'||it.kind==='ifc-entity'||it.kind==='inkscape-vector'||it.kind==='krita-raster'"), 'Architecture native data types must render on the shared project canvas');
 assert(suiteSource.includes('lova-energy-monthly.csv'), 'OpenStudio estimate must export monthly results');
 assert(suiteSource.includes("'blender-3d-primitive'"), 'Model exchange must retain Blender primitive records');
 
