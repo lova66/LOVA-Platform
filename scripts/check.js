@@ -539,3 +539,13 @@ const findPhotoButton=(node,label)=>{if(node.tagName==='button'&&node.textConten
 for(const program of catalog[17].programs){const host=new TestElement('div');photoSandbox.window.LOVA_PHOTO_SUITE.mount({tools:host,programName:program,addItems:batch=>{photoHistory++;photoItems.push(...batch)},getItems:()=>photoItems,getSelectedItem:()=>photoItems.at(-1)||null,recordHistory:()=>photoHistory++,refresh:()=>{}});assert(host.children.length===1&&host.children[0].children.some(n=>n.tagName==='button'),'Photo engine panel missing: '+program);}
 const shotHost=new TestElement('div');photoSandbox.window.LOVA_PHOTO_SUITE.mount({tools:shotHost,programName:'تخطيط جلسة التصوير',addItems:batch=>{photoHistory++;photoItems.push(...batch)},getItems:()=>photoItems,getSelectedItem:()=>photoItems.at(-1)||null,recordHistory:()=>photoHistory++,refresh:()=>{}});const shotButton=findPhotoButton(shotHost,'إضافة لقطة إلى القائمة');assert(shotButton);shotButton.click();assert.equal(photoItems.at(-1).photo.shot.number,1);
 const storyHost=new TestElement('div');photoSandbox.window.LOVA_PHOTO_SUITE.mount({tools:storyHost,programName:'لوحة القصة البصرية',addItems:batch=>{photoHistory++;photoItems.push(...batch)},getItems:()=>photoItems,getSelectedItem:()=>photoItems.at(-1)||null,recordHistory:()=>photoHistory++,refresh:()=>{}});const frameButton=findPhotoButton(storyHost,'إضافة إطار مشهد');assert(frameButton);frameButton.click();assert.equal(photoItems.at(-1).photo.frame.number,1);assert(photoHistory>0,'Photography changes must enter project history');
+
+
+const photoToolLabels=['إنشاء لوحة جلسة','إضافة لقطة إلى القائمة','إضافة ملاحظة إضاءة','إضافة خطوة لتسلسل التصوير','تصدير قائمة اللقطات CSV'];
+const photoPlanHost=new TestElement('div');
+photoSandbox.window.LOVA_PHOTO_SUITE.mount({tools:photoPlanHost,programName:'تخطيط جلسة التصوير',addItems:batch=>photoItems.push(...batch),getItems:()=>photoItems,getSelectedItem:()=>photoItems.at(-1)||null,recordHistory:()=>photoHistory++,refresh:()=>{}});
+for(const label of photoToolLabels)assert(findPhotoButton(photoPlanHost,label),'Missing photography planning tool: '+label);
+const storyToolLabels=['إنشاء لوحة Storyboard','إضافة إطار مشهد','إضافة ملاحظة مشهد','إضافة ملاحظة إضاءة','إضافة خطوة لتسلسل المشاهد','تصدير فهرس Storyboard CSV'];
+const photoStoryHost=new TestElement('div');
+photoSandbox.window.LOVA_PHOTO_SUITE.mount({tools:photoStoryHost,programName:'لوحة القصة البصرية',addItems:batch=>photoItems.push(...batch),getItems:()=>photoItems,getSelectedItem:()=>photoItems.at(-1)||null,recordHistory:()=>photoHistory++,refresh:()=>{}});
+for(const label of storyToolLabels)assert(findPhotoButton(photoStoryHost,label),'Missing visual storyboard tool: '+label);
