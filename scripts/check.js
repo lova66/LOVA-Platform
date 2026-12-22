@@ -671,6 +671,7 @@ assert.equal(agricultureItems.at(-1).agriculture.geometry.type,'MultiLineString'
 assert.equal(agricultureItems.at(-1).agriculture.rowCount,13);
 assert(agricultureHistory>=3,'Agricultural objects must enter the project history pipeline');
 
+{
 const healthSuiteRuntimeSource=fs.readFileSync('health-suite.js','utf8');
 const healthBehaviorBlobs=[];
 const suiteHealthSandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},URL:{createObjectURL:blob=>{healthBehaviorBlobs.push(blob);return 'blob:health-test';},revokeObjectURL:()=>{}},Blob:function(parts,options){this.parts=parts;this.type=options?.type||'';}};
@@ -718,3 +719,5 @@ assert.equal(healthBehaviorItems.at(-1).health.education.role,'body','Awareness 
 findHealthButton(awarenessHost,'تصدير معاينة SVG').click();
 assert(healthBehaviorBlobs.at(-1).type==='image/svg+xml','Health awareness SVG export must produce SVG content');
 assert(healthBehaviorHistory>=8,'Health suite additions must enter the shared project history callback');
+
+}
