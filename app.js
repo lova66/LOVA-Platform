@@ -53,6 +53,15 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
+    if (specialty.id === 'industrial') {
+      const actions = programName === 'تخطيط خطوط الإنتاج'
+        ? [['ind-line','إنشاء خط إنتاج'],['ind-station','إضافة محطة عمل'],['ind-buffer','إضافة منطقة انتظار / تخزين']]
+        : [['ind-flow','إنشاء مخطط سير العمليات'],['ind-process','إضافة خطوة عملية'],['ind-decision','إضافة نقطة قرار'],['ind-link','إضافة انتقال']];
+      actions.forEach(([action,label]) => {
+        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
+        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+      });
+    }
     if (specialty.id === 'electrical') {
       const actions = programName === 'مخطط الدوائر'
         ? [['elec-circuit','إنشاء دائرة أساسية'],['elec-component','إضافة عنصر دائرة'],['elec-ground','إضافة رمز تأريض']]
@@ -202,6 +211,18 @@
     if(showAxes){ctx.save();ctx.strokeStyle='#9da38b';ctx.lineWidth=1;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#687342';ctx.font='10px sans-serif';ctx.fillText('X',w-14,h/2-7);ctx.fillText('Y',w/2+8,12);ctx.restore();}
     syncItemProperties();
     items.forEach((it,i)=>{
+      if(it.kind==='industrial-station'||it.kind==='industrial-buffer'||it.kind==='industrial-node'||it.kind==='industrial-decision'){
+        ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'aa';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;
+        if(it.kind==='industrial-decision'){ctx.beginPath();ctx.moveTo(it.x+it.w/2,it.y);ctx.lineTo(it.x+it.w,it.y+it.h/2);ctx.lineTo(it.x+it.w/2,it.y+it.h);ctx.lineTo(it.x,it.y+it.h/2);ctx.closePath();ctx.fill();ctx.stroke();}
+        else{ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);}
+        ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
+      }
+      if(it.kind==='industrial-line'||it.kind==='industrial-flow'){
+        ctx.save();ctx.fillStyle='#f4efe3';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#687342';ctx.fillRect(it.x,it.y,it.w,32);ctx.fillStyle='#fff';ctx.font='bold 12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+21);ctx.restore();return;
+      }
+      if(it.kind==='industrial-link'){
+        ctx.save();ctx.strokeStyle=it.color||'#3d8290';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(it.x,it.y+Math.max(2,it.h/2));ctx.lineTo(it.x+it.w,it.y+Math.max(2,it.h/2));ctx.stroke();ctx.fillStyle=it.color||'#3d8290';ctx.beginPath();ctx.arc(it.x,it.y+Math.max(2,it.h/2),4,0,Math.PI*2);ctx.arc(it.x+it.w,it.y+Math.max(2,it.h/2),4,0,Math.PI*2);ctx.fill();ctx.restore();return;
+      }
       if(it.kind==='electrical-symbol'){
         ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'99';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
       }
@@ -345,6 +366,20 @@
       batch=[add(startX,startY,300,180,'منطقة قياس المساحة','#8b9b62','ag-field'),add(startX+24,startY+24,252,132,'منطقة صافية قابلة للقياس','#c5b98d','ag-field')];
     }else if(action==='ag-water-zones'){
       batch=[add(startX,startY,340,220,'قطاعات توزيع المياه','#3d8290','ag-irrigation'),add(startX+18,startY+18,304,184,'خطوط فرعية ونقاط توزيع','#3d8290','ag-irrigation')];
+    }else if(action==='ind-line'){
+      batch=[add(startX,startY,440,230,'خط إنتاج مبدئي','#eee7d7','industrial-line'),add(startX+22,startY+82,100,78,'استلام المواد','#d7dfc5','industrial-station'),add(startX+166,startY+82,100,78,'التجهيز','#c5b98d','industrial-station'),add(startX+310,startY+82,100,78,'الفحص والتسليم','#d7dfc5','industrial-station'),add(startX+122,startY+116,44,8,'','#3d8290','industrial-link'),add(startX+266,startY+116,44,8,'','#3d8290','industrial-link')];
+    }else if(action==='ind-station'){
+      batch=[add(startX,startY,150,86,'محطة عمل جديدة','#d7dfc5','industrial-station')];
+    }else if(action==='ind-buffer'){
+      batch=[add(startX,startY,150,86,'منطقة انتظار / تخزين','#c5b98d','industrial-buffer')];
+    }else if(action==='ind-flow'){
+      batch=[add(startX,startY,430,250,'مخطط سير العمليات','#eee7d7','industrial-flow'),add(startX+24,startY+82,100,58,'بداية','#d7dfc5','industrial-node'),add(startX+164,startY+82,112,58,'تنفيذ العملية','#c5b98d','industrial-node'),add(startX+314,startY+82,92,58,'نهاية','#d7dfc5','industrial-node'),add(startX+124,startY+106,40,8,'','#3d8290','industrial-link'),add(startX+276,startY+106,38,8,'','#3d8290','industrial-link')];
+    }else if(action==='ind-process'){
+      batch=[add(startX,startY,150,66,'خطوة عملية جديدة','#c5b98d','industrial-node')];
+    }else if(action==='ind-decision'){
+      batch=[add(startX,startY,130,82,'نقطة قرار / فحص','#d7dfc5','industrial-decision')];
+    }else if(action==='ind-link'){
+      batch=[add(startX,startY,120,12,'انتقال بين الخطوات','#3d8290','industrial-link')];
     }else if(action==='elec-circuit'){
       batch=[add(startX,startY,390,230,'مخطط دائرة أساسية','#eee7d7','electrical-circuit'),add(startX+42,startY+76,62,62,'مصدر','#d7dfc5','electrical-symbol'),add(startX+164,startY+76,62,62,'حمل','#c5b98d','electrical-symbol'),add(startX+286,startY+76,62,62,'مفتاح','#d7dfc5','electrical-symbol'),add(startX+104,startY+174,210,28,'مسار التوصيل','#3d8290','electrical-wire')];
     }else if(action==='elec-component'){
