@@ -1,7 +1,7 @@
 /* LOVA native specialty workbench catalog.
    These are in-platform work modes, not claims of compatibility with commercial software. */
 window.LOVA_CATALOG = [
-  {id:"architecture",name:"الهندسة المعمارية",programs:["FreeCAD","Blender","LibreCAD","OpenSCAD","QGIS","IfcOpenShell","BlenderBIM / Bonsai","Inkscape","Krita"],workModes:["التصميم الهندسي والنمذجة ثلاثية الأبعاد","النمذجة والإظهار ثلاثي الأبعاد","الرسم الهندسي ثنائي الأبعاد","التصميم الهندسي القائم على الكود","المعلومات الجغرافية والخرائط","التعامل البرمجي مع ملفات IFC","بيئة BIM وسير العمل","المخططات والرسوم التوضيحية","معالجة الرسومات والرسم"],programInfo:[
+  {id:"architecture",name:"الهندسة المعمارية",programs:["FreeCAD","Blender","LibreCAD","OpenSCAD","QGIS","IfcOpenShell","BlenderBIM / Bonsai","Inkscape","Krita"],workModes:["مخططات معمارية 2D","تخطيط الكتل والواجهات","دراسة المساحات والوظائف"],programInfo:[
     {name:"FreeCAD",status:"محرك LOVA Parametric Sketch قيد التطوير",detail:"إنشاء وتحرير أشكال هندسية بارامترية ثنائية الأبعاد بوحدات mm وتصدير DXF/SVG. لا يشغّل نواة FreeCAD ولا يفتح FCStd أو يحل جميع القيود الهندسية."},
     {name:"Blender",status:"محرك LOVA ثلاثي الأبعاد قيد التطوير",detail:"إنشاء مجسمات هندسية أساسية بإحداثيات XYZ ومعاينة إسقاطية وتصدير OBJ. لا يشغّل Blender ولا يفتح BLEND أو يوفر محاكاة وخامات وتحريكاً كاملاً."},
     {name:"LibreCAD",status:"محرر وتبادل DXF محدود",detail:"إنشاء وتحرير عناصر CAD المدعومة واستيراد DXF ASCII لخطوط ودوائر وتصدير DXF R12. لا يقرأ DWG أو جميع كيانات DXF ولا يشغّل LibreCAD."},
