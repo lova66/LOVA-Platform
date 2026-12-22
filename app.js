@@ -146,13 +146,10 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
-    if (specialty.id === 'business') {
-      const actions = programName === 'نموذج العمل التجاري'
-        ? [['biz-model-board','إنشاء نموذج العمل'],['biz-customer','إضافة شريحة عملاء'],['biz-value','إضافة قيمة مقترحة'],['biz-channel','إضافة قناة'],['biz-cost','إضافة بند تكلفة'],['biz-revenue','إضافة مصدر إيراد']]
-        : [['biz-campaign-board','إنشاء خطة الحملة'],['biz-audience','إضافة جمهور مستهدف'],['biz-message','إضافة رسالة'],['biz-campaign-item','إضافة قناة / محتوى'],['biz-metric','إضافة مؤشر أداء'],['biz-schedule','إضافة مرحلة زمنية']];
-      actions.forEach(([action,label]) => {
-        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
-        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+    if (specialty.id === 'business' && programName && window.LOVA_BUSINESS_SUITE) {
+      window.LOVA_BUSINESS_SUITE.mount({tools,programName,
+        addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت بيانات الأعمال والتسويق إلى المشروع.';},
+        getItems:()=>items
       });
     }
     if (specialty.id === 'education' && programName && window.LOVA_EDUCATION_SUITE) {
