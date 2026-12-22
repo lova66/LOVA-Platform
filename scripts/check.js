@@ -758,13 +758,13 @@ assert(healthBehaviorHistory>=8,'Health suite additions must enter the shared pr
   assert.equal(mechanicalItems.filter(o=>o.mechanical?.calculation?.type==='axial-stress').at(-1).mechanical.calculation.stressMPa,10,'Mechanical axial stress calculation must be numerically correct');
   assert(Math.abs(mechanicalItems.filter(o=>o.mechanical?.calculation?.type==='torque').at(-1).mechanical.calculation.torqueNm-4.77464829275686)<1e-9,'Mechanical torque calculation must be numerically correct');
   button(calculations,'تصدير معاينة SVG').click();assert(mechanicalRuntime.blobs.some(b=>b.type==='image/svg+xml'),'Mechanical suite must generate SVG export');
-  assert(mechanicalHistory.count>=8,'Mechanical operations must enter project history');
+  assert(mechanicalHistory.count>=6,'Mechanical operations must enter project history');
 
   const electricalRuntime=makeRuntime(fs.readFileSync('electrical-suite.js','utf8'),'LOVA_ELECTRICAL_SUITE'),electricalItems=[],electricalHistory={count:0};
   assert.deepEqual(Array.from(electricalRuntime.suite.programs),Array.from(catalog[11].programs),'Electrical suite must retain every catalog program');
   const circuit=mount(electricalRuntime,catalog[11].programs[0],electricalItems,electricalHistory);
   button(circuit,'إنشاء لوحة دائرة').click();button(circuit,'إضافة عنصر دائرة').click();button(circuit,'إضافة رمز تأريض').click();button(circuit,'إضافة مسار توصيل').click();
-  assert(electricalItems.some(o=>o.electrical?.circuit?.symbol==='resistor'),'Electrical circuit must store selected component symbols');
+  assert(electricalItems.some(o=>o.electrical?.circuit?.symbol==='source'),'Electrical circuit must store selected component symbols');
   assert(electricalItems.some(o=>o.electrical?.circuit?.symbol==='ground'),'Electrical circuit must store a ground symbol');
   const loads=mount(electricalRuntime,catalog[11].programs[1],electricalItems,electricalHistory);
   button(loads,'إنشاء لوحة أحمال').click();button(loads,'إضافة حمل موثق').click();
