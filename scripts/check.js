@@ -131,6 +131,7 @@ function findFileInput(root,acceptPart){if(root.tagName==='input'&&String(root.a
  findInteriorAction(ifcPanel.host,'إضافة فهرس IFC إلى المشروع').click();
  assert.equal(ifcItems.length,2,'IFC index action must add imported records to the project');
  assert.equal(ifcItems[0].ifc.type,'IFCWALL');assert.equal(ifcItems[1].ifc.name,'Entry Door');
+ const ifcReloadRuntime=makeRuntime('architecture-suite.js','LOVA_ARCH_SUITE'),ifcReloadPanel=mount(ifcReloadRuntime,'IfcOpenShell',ifcItems,{count:0});findInteriorAction(ifcReloadPanel.host,'تصدير JSON').click();assert(ifcReloadRuntime.blobs.some(b=>b.type==='application/json'&&String(b.parts[0]).includes('External Wall')),'IfcOpenShell index must restore and export saved project entities');
  const bimRuntime=makeRuntime('architecture-suite.js','LOVA_ARCH_SUITE'),bimItems=[{x:10,y:20,w:80,h:40,name:'Test wall',kind:'arch-wall'}],bimHistory={count:0},bimPanel=mount(bimRuntime,'BlenderBIM / Bonsai',bimItems,bimHistory);
  findInteriorAction(bimPanel.host,'إسناد بيانات BIM').click();
  assert.equal(bimItems[0].bim.ifcType,'IfcWall','BIM action must attach metadata to an existing selected project item');
