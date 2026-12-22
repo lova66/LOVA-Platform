@@ -245,15 +245,10 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
-    if (specialty.id === 'health') {
-      const actions = programName === 'مخطط إجراءات الرعاية'
-        ? [['health-care-flow','إنشاء مسار إجراءات الرعاية'],['health-care-step','إضافة خطوة رعاية'],['health-decision','إضافة نقطة قرار']]
-        : programName === 'تنظيم مساحة العيادة'
-          ? [['health-clinic-plan','إنشاء مخطط العيادة'],['health-room','إضافة غرفة / قسم'],['health-service-zone','إضافة منطقة خدمات']]
-          : [['health-awareness-board','إنشاء لوحة توعوية'],['health-poster-title','إضافة عنوان توعوي'],['health-message','إضافة مساحة رسالة']];
-      actions.forEach(([action,label]) => {
-        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
-        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+    if (specialty.id === 'health' && programName && window.LOVA_HEALTH_SUITE) {
+      window.LOVA_HEALTH_SUITE.mount({tools,programName,
+        addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر تخطيط الرعاية والعيادة والتوعية إلى المشروع.';},
+        getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'agriculture') {
