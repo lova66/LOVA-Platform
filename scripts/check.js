@@ -245,3 +245,8 @@ for (const action of ['graphic-poster','graphic-title','graphic-text','graphic-s
 for (const kind of ['graphic-board','graphic-background','graphic-title','graphic-text','graphic-shape','graphic-circle','graphic-line','graphic-palette','graphic-swatch']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing graphic design canvas renderer: '+kind);
 assert(app.includes("if(it.kind==='graphic-circle')return"), 'Graphic circle geometry must be preserved in SVG export');
 assert(app.includes('لا يفتح PSD/AI/INDD'), 'Graphic engine must disclose unsupported commercial file formats');
+
+assert(app.includes("if(it.kind==='arch-room')return"), 'Architectural room geometry must be preserved in SVG export');
+assert(app.includes("if(it.kind==='arch-grid'){"), 'Architectural axis grid must preserve its grid lines in SVG export');
+assert(app.includes("if(it.kind==='arch-dimension')return"), 'Architectural dimension lines and labels must be preserved in SVG export');
+assert(app.includes("if(it.kind==='arch-note')return"), 'Architectural notes must retain their label and fill in SVG export');
