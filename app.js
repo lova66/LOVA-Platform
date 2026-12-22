@@ -31,6 +31,24 @@
       chip.textContent = name;
       tools.appendChild(chip);
     });
+    if (specialty.id === 'architecture') {
+      const actions = [
+        ['arch-plan','إنشاء مخطط منزل نموذجي'],
+        ['arch-room','إضافة مساحة / غرفة'],
+        ['arch-wall','إضافة جدار'],
+        ['arch-door','إضافة باب'],
+        ['arch-window','إضافة نافذة'],
+        ['arch-dimension','إضافة قياس'],
+        ['arch-site-grid','إضافة شبكة محاور']
+      ];
+      const note=document.createElement('p');note.className='engine-note';
+      note.textContent='محرك LOVA المعماري ثنائي الأبعاد: ينشئ عناصر مخطط قابلة للتحديد والتحريك وتعديل الأبعاد والاسم واللون، مع تصدير SVG وDXF. لا يشغّل ملفات أو محركات AutoCAD / Revit / Blender.';
+      tools.appendChild(note);
+      actions.forEach(([action,label])=>{
+        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
+        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+      });
+    }
     if (specialty.id === 'webapp') {
       const actions = programName === 'مخطط واجهات المستخدم'
         ? [['ui-screen','إنشاء شاشة تطبيق'],['ui-navbar','إضافة شريط تنقل'],['ui-heading','إضافة عنوان'],['ui-button','إضافة زر'],['ui-input','إضافة حقل إدخال'],['ui-card','إضافة بطاقة محتوى']]
@@ -310,6 +328,33 @@
     if(showAxes){ctx.save();ctx.strokeStyle='#9da38b';ctx.lineWidth=1;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#687342';ctx.font='10px sans-serif';ctx.fillText('X',w-14,h/2-7);ctx.fillText('Y',w/2+8,12);ctx.restore();}
     syncItemProperties();
     items.forEach((it,i)=>{
+      if(it.kind==='arch-room'||it.kind==='arch-wall'||it.kind==='arch-door'||it.kind==='arch-window'||it.kind==='arch-dimension'||it.kind==='arch-grid'||it.kind==='arch-note'){
+        ctx.save();
+        const stroke=i===selected?'#d47b3d':'#59663c';
+        if(it.kind==='arch-wall'){
+          ctx.fillStyle=it.color||'#687342';ctx.fillRect(it.x,it.y,it.w,it.h);
+          ctx.strokeStyle=stroke;ctx.lineWidth=i===selected?3:1;ctx.strokeRect(it.x,it.y,it.w,it.h);
+        }else if(it.kind==='arch-door'){
+          ctx.strokeStyle='#d47b3d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(it.x,it.y+it.h/2);ctx.lineTo(it.x+it.w,it.y+it.h/2);ctx.stroke();
+          ctx.strokeStyle='#9a9b83';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(it.x,it.y+it.h/2,it.w,Math.PI,Math.PI*1.5);ctx.stroke();
+        }else if(it.kind==='arch-window'){
+          ctx.fillStyle='#b8d4d7';ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeStyle='#3d8290';ctx.lineWidth=3;ctx.strokeRect(it.x,it.y,it.w,it.h);
+          ctx.beginPath();ctx.moveTo(it.x+it.w/2,it.y);ctx.lineTo(it.x+it.w/2,it.y+it.h);ctx.stroke();
+        }else if(it.kind==='arch-dimension'){
+          ctx.strokeStyle='#9a9b83';ctx.fillStyle='#303728';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(it.x,it.y+it.h/2);ctx.lineTo(it.x+it.w,it.y+it.h/2);ctx.moveTo(it.x,it.y+it.h/2-7);ctx.lineTo(it.x,it.y+it.h/2+7);ctx.moveTo(it.x+it.w,it.y+it.h/2-7);ctx.lineTo(it.x+it.w,it.y+it.h/2+7);ctx.stroke();
+          ctx.font='11px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y-5);
+        }else if(it.kind==='arch-grid'){
+          ctx.fillStyle='#fffdf8';ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.strokeRect(it.x,it.y,it.w,it.h);
+          ctx.strokeStyle='#b9b99f';ctx.lineWidth=1;
+          for(let n=1;n<4;n++){const x=it.x+it.w*n/4;ctx.beginPath();ctx.moveTo(x,it.y);ctx.lineTo(x,it.y+it.h);ctx.stroke();const y=it.y+it.h*n/4;ctx.beginPath();ctx.moveTo(it.x,y);ctx.lineTo(it.x+it.w,y);ctx.stroke();}
+          ctx.fillStyle='#303728';ctx.font='11px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h+16);
+        }else{
+          ctx.fillStyle=(it.color||'#d7dfc5')+'55';ctx.strokeStyle=stroke;ctx.lineWidth=i===selected?3:1.5;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);
+          if(it.kind==='arch-room'||it.kind==='arch-note'){ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);}
+        }
+        if(i===selected){ctx.fillStyle='#d47b3d';ctx.fillRect(it.x+it.w-4,it.y+it.h-4,8,8);}
+        ctx.restore();return;
+      }
       if(it.kind==='industrial-station'||it.kind==='industrial-buffer'||it.kind==='industrial-node'||it.kind==='industrial-decision'){
         ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'aa';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;
         if(it.kind==='industrial-decision'){ctx.beginPath();ctx.moveTo(it.x+it.w/2,it.y);ctx.lineTo(it.x+it.w,it.y+it.h/2);ctx.lineTo(it.x+it.w/2,it.y+it.h);ctx.lineTo(it.x,it.y+it.h/2);ctx.closePath();ctx.fill();ctx.stroke();}
@@ -483,7 +528,41 @@
     const add=(x,y,w,h,name,color,kind='brand')=>({x,y,w,h,name,color,kind});
     const startX=30+(items.length%3)*18,startY=30+(items.length%4)*16;
     let batch=[];
-    if(action==='logo-grid'){
+    if(action==='arch-plan'){
+      batch=[
+        add(startX,startY,560,390,'حدود المخطط · 14 × 10 م','#eee7d7','arch-room'),
+        add(startX,startY,560,12,'جدار خارجي شمالي','#687342','arch-wall'),
+        add(startX,startY+378,560,12,'جدار خارجي جنوبي','#687342','arch-wall'),
+        add(startX,startY,12,390,'جدار خارجي غربي','#687342','arch-wall'),
+        add(startX+548,startY,12,390,'جدار خارجي شرقي','#687342','arch-wall'),
+        add(startX+250,startY+12,10,170,'فاصل داخلي 1','#687342','arch-wall'),
+        add(startX+12,startY+180,536,10,'فاصل داخلي 2','#687342','arch-wall'),
+        add(startX+390,startY+190,10,188,'فاصل داخلي 3','#687342','arch-wall'),
+        add(startX+260,startY+190,10,188,'فاصل داخلي 4','#687342','arch-wall'),
+        add(startX+30,startY+45,190,110,'معيشة · 4.75 × 2.75 م','#d7dfc5','arch-room'),
+        add(startX+280,startY+45,220,110,'غرفة نوم · 5.5 × 2.75 م','#eee7d7','arch-room'),
+        add(startX+30,startY+215,190,130,'مطبخ · 4.75 × 3.25 م','#e7d6bd','arch-room'),
+        add(startX+280,startY+215,95,130,'حمام · 2.4 × 3.25 م','#d9e4df','arch-room'),
+        add(startX+410,startY+215,110,130,'غرفة · 2.75 × 3.25 م','#d7dfc5','arch-room'),
+        add(startX+245,startY+180,52,10,'باب مدخل','#d47b3d','arch-door'),
+        add(startX+250,startY+95,10,48,'باب داخلي','#d47b3d','arch-door'),
+        add(startX+70,startY,100,12,'نافذة شمالية','#3d8290','arch-window'),
+        add(startX+548,startY+250,12,80,'نافذة شرقية','#3d8290','arch-window'),
+        add(startX+20,startY+402,250,24,'مقياس تخطيطي توضيحي · الأبعاد بالمتر','#9a9b83','arch-note')
+      ];
+    }else if(action==='arch-room'){
+      batch=[add(startX,startY,180,120,'مساحة جديدة · أدخل الاسم والأبعاد','#d7dfc5','arch-room')];
+    }else if(action==='arch-wall'){
+      batch=[add(startX,startY,220,12,'جدار جديد · سماكة 0.20 م','#687342','arch-wall')];
+    }else if(action==='arch-door'){
+      batch=[add(startX,startY,54,12,'باب · فتحة 0.90 م','#d47b3d','arch-door')];
+    }else if(action==='arch-window'){
+      batch=[add(startX,startY,100,12,'نافذة · فتحة 1.50 م','#3d8290','arch-window')];
+    }else if(action==='arch-dimension'){
+      batch=[add(startX,startY,220,28,'قياس توضيحي · 5.50 م','#9a9b83','arch-dimension')];
+    }else if(action==='arch-site-grid'){
+      batch=[add(startX,startY,420,300,'شبكة محاور · A–D / 1–4','#eee7d7','arch-grid')];
+    }else if(action==='logo-grid'){
       batch=[add(startX,startY,260,180,'شبكة بناء الشعار','#eee7d7'),add(startX+35,startY+30,70,70,'منطقة الرمز','#687342'),add(startX+125,startY+48,105,28,'اسم العلامة','#d47b3d'),add(startX+125,startY+88,90,16,'الوصف المختصر','#263b2d')];
     }else if(action==='logo-symbol'){
       batch=[add(startX,startY,190,190,'حاوية الرمز','#eee7d7'),add(startX+35,startY+35,120,120,'الكتلة الأساسية','#687342'),add(startX+65,startY+65,60,60,'العنصر الداخلي','#d47b3d')];
@@ -937,7 +1016,13 @@
     const pad=20,minX=items.length?Math.min(...items.map(x=>x.x)):0,minY=items.length?Math.min(...items.map(x=>x.y)):0;
     const maxX=items.length?Math.max(...items.map(x=>x.x+x.w)):300,maxY=items.length?Math.max(...items.map(x=>x.y+x.h)):200;
     const width=Math.max(1,maxX-minX+pad*2),height=Math.max(1,maxY-minY+pad*2);
-    const shapes=items.map(it=>'<rect x="'+(it.x-minX+pad)+'" y="'+(it.y-minY+pad)+'" width="'+it.w+'" height="'+it.h+'" fill="'+xmlEscape(it.color||'#7b8956')+'" fill-opacity=".18" stroke="#59663c" stroke-width="2"/><text x="'+(it.x-minX+pad+it.w/2)+'" y="'+(it.y-minY+pad+it.h/2)+'" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="12">'+xmlEscape(it.name)+'</text>').join('');
+    const shapes=items.map(it=>{
+      const x=it.x-minX+pad,y=it.y-minY+pad;
+      if(it.kind==='arch-door')return '<path d="M '+x+' '+(y+it.h/2)+' L '+(x+it.w)+' '+(y+it.h/2)+' M '+x+' '+(y+it.h/2)+' A '+it.w+' '+it.w+' 0 0 1 '+(x+it.w)+' '+(y-it.w/2)+'" fill="none" stroke="#d47b3d" stroke-width="2"/>';
+      if(it.kind==='arch-window')return '<rect x="'+x+'" y="'+y+'" width="'+it.w+'" height="'+it.h+'" fill="#b8d4d7" stroke="#3d8290" stroke-width="3"/><path d="M '+(x+it.w/2)+' '+y+' V '+(y+it.h)+'" stroke="#3d8290" stroke-width="2"/>';
+      if(it.kind==='arch-wall')return '<rect x="'+x+'" y="'+y+'" width="'+it.w+'" height="'+it.h+'" fill="'+xmlEscape(it.color||'#687342')+'" stroke="#59663c" stroke-width="1"/>';
+      return '<rect x="'+x+'" y="'+y+'" width="'+it.w+'" height="'+it.h+'" fill="'+xmlEscape(it.color||'#7b8956')+'" fill-opacity=".18" stroke="#59663c" stroke-width="2"/><text x="'+(x+it.w/2)+'" y="'+(y+it.h/2)+'" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="12">'+xmlEscape(it.name)+'</text>';
+    }).join('');
     downloadFile(fileBase()+'.svg','<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'">'+shapes+'</svg>','image/svg+xml;charset=utf-8');
   };
   $('exportDXF').onclick=()=>{
