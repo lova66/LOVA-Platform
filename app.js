@@ -53,6 +53,17 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
+    if (specialty.id === 'agriculture') {
+      const actions = programName === 'تخطيط الحقول'
+        ? [['ag-field-plan','إنشاء مخطط وتقسيم الحقل'],['ag-area-grid','إضافة منطقة قياس']]
+        : programName === 'تصميم شبكة الري'
+          ? [['ag-irrigation-plan','إنشاء شبكة ري رئيسية وفرعية'],['ag-water-zones','إضافة قطاعات توزيع المياه']]
+          : [['ag-crop-layout','إنشاء صفوف المحاصيل'],['ag-area-grid','إضافة منطقة لحساب المساحة']];
+      actions.forEach(([action,label]) => {
+        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
+        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+      });
+    }
     if (specialty.id === 'branding') {
       const actions = programName === 'استوديو الشعارات'
         ? [['logo-grid','إنشاء شبكة شعار'],['logo-symbol','تكوين رمز متجهي'],['brand-palette','إنشاء لوحة ألوان'],['type-specimen','بطاقة الخطوط']]
@@ -147,6 +158,15 @@
     if(showAxes){ctx.save();ctx.strokeStyle='#9da38b';ctx.lineWidth=1;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#687342';ctx.font='10px sans-serif';ctx.fillText('X',w-14,h/2-7);ctx.fillText('Y',w/2+8,12);ctx.restore();}
     syncItemProperties();
     items.forEach((it,i)=>{
+      if(it.kind==='ag-field'){
+        ctx.save();ctx.fillStyle='#8b9b62'+'22';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.setLineDash([6,4]);ctx.strokeStyle='#9a9b83';ctx.strokeRect(it.x+it.w*.08,it.y+it.h*.08,it.w*.84,it.h*.84);ctx.setLineDash([]);ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
+      }
+      if(it.kind==='ag-irrigation'){
+        ctx.save();ctx.strokeStyle=it.color||'#3d8290';ctx.lineWidth=3;ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(it.x+it.w*.08,it.y+it.h*.18);ctx.lineTo(it.x+it.w*.92,it.y+it.h*.18);for(let n=1;n<=4;n++){const x=it.x+it.w*(.18+n*.14);ctx.moveTo(x,it.y+it.h*.18);ctx.lineTo(x,it.y+it.h*.88);}ctx.stroke();ctx.fillStyle='#3d8290';for(let n=1;n<=4;n++){const x=it.x+it.w*(.18+n*.14);ctx.beginPath();ctx.arc(x,it.y+it.h*.52,4,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h+14);ctx.restore();return;
+      }
+      if(it.kind==='ag-crops'){
+        ctx.save();ctx.strokeStyle=it.color||'#687342';ctx.lineWidth=2;for(let n=0;n<6;n++){const y=it.y+it.h*(.12+n*.14);ctx.beginPath();ctx.moveTo(it.x+it.w*.08,y);ctx.lineTo(it.x+it.w*.92,y);ctx.stroke();for(let k=0;k<7;k++){const x=it.x+it.w*(.12+k*.12);ctx.beginPath();ctx.arc(x,y,2.5,0,Math.PI*2);ctx.fillStyle='#8b9b62';ctx.fill();}}ctx.strokeStyle=i===selected?'#d47b3d':'#9a9b83';ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h+14);ctx.restore();return;
+      }
       if(it.kind==='ui-flow-link'){
         ctx.save();ctx.strokeStyle=it.color||'#d47b3d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(it.x,it.y);ctx.lineTo(it.w,it.h);ctx.stroke();ctx.fillStyle=it.color||'#d47b3d';ctx.beginPath();ctx.arc(it.w,it.h,4,0,Math.PI*2);ctx.fill();ctx.restore();return;
       }
@@ -229,6 +249,17 @@
       batch=[add(startX,startY,280,62,'مصدر البيانات · Data Store','#9a9b83','app-layer')];
     }else if(action==='brand-cover'){
       batch=[add(startX,startY,320,210,'دليل الهوية البصرية','#eee7d7'),add(startX+22,startY+50,120,120,'رمز العلامة','#687342'),add(startX+160,startY+70,140,24,'اسم العلامة','#d47b3d'),add(startX+160,startY+108,120,16,'إصدار الدليل 01','#263b2d')];
+    }
+    }else if(action==='ag-field-plan'){
+      batch=[add(startX,startY,360,250,'حدود الحقل الزراعي','#8b9b62','ag-field'),add(startX+28,startY+30,145,82,'منطقة زراعة A','#a7b875','ag-field'),add(startX+190,startY+30,140,82,'منطقة زراعة B','#a7b875','ag-field'),add(startX+28,startY+132,302,82,'منطقة خدمات / دوران','#c5b98d','ag-field')];
+    }else if(action==='ag-irrigation-plan'){
+      batch=[add(startX,startY,360,235,'شبكة الري · رئيسي وفرعي','#3d8290','ag-irrigation'),add(startX+18,startY+18,28,28,'مصدر المياه','#3d8290','ag-water-source')];
+    }else if(action==='ag-crop-layout'){
+      batch=[add(startX,startY,360,220,'صفوف المحاصيل · توزيع منتظم','#687342','ag-crops')];
+    }else if(action==='ag-area-grid'){
+      batch=[add(startX,startY,300,180,'منطقة قياس المساحة','#8b9b62','ag-field'),add(startX+24,startY+24,252,132,'منطقة صافية قابلة للقياس','#c5b98d','ag-field')];
+    }else if(action==='ag-water-zones'){
+      batch=[add(startX,startY,340,220,'قطاعات توزيع المياه','#3d8290','ag-irrigation'),add(startX+18,startY+18,304,184,'خطوط فرعية ونقاط توزيع','#3d8290','ag-irrigation')];
     }
     if(!batch.length)return;
     recordHistory();items.push(...batch);selected=items.length-1;draw();
