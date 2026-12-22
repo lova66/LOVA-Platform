@@ -74,6 +74,16 @@ function findFileInput(root,acceptPart){if(root.tagName==='input'&&String(root.a
  const grid=grassItems[0].landscape;assert.equal(grid.cells,grid.rows*grid.columns);assert.equal(grid.values.length,grid.cells);
  assert(grid.min<=grid.mean&&grid.mean<=grid.max,'Elevation grid statistics must be internally consistent');
  assert.equal(grid.analysis,'synthetic-example-grid-not-survey-data');
+ const grassImportRuntime=makeRuntime('landscape-suite.js','LOVA_LANDSCAPE_SUITE'),grassImportItems=[],grassImportHistory={count:0},grassImportPanel=mount(grassImportRuntime,'GRASS GIS',grassImportItems,grassImportHistory);
+ const grassCsv=(function findTextarea(n){if(n.tagName==='textarea')return n;for(const child of n.children||[]){const found=findTextarea(child);if(found)return found;}return null;})(grassImportPanel.host);assert(grassCsv,'GRASS GIS must accept user elevation CSV');
+ grassCsv.value='10,11,12\\n13,14,15';findInteriorAction(grassImportPanel.host,'استيراد شبكة ارتفاعات CSV').click();
+ assert.equal(grassImportItems.length,1);assert.equal(grassImportItems[0].landscape.analysis,'user-supplied-elevation-csv');
+ assert.equal(grassImportItems[0].landscape.min,10);assert.equal(grassImportItems[0].landscape.max,15);assert.equal(grassImportItems[0].landscape.mean,12.5);
+ findInteriorAction(grassImportPanel.host,'تصدير شبكة الارتفاعات CSV').click();
+ assert(grassImportRuntime.blobs.some(b=>b.type==='text/csv'&&String(b.parts[0]).includes('10,11,12')),'GRASS GIS must export the imported elevation grid');
+ const badGrassRuntime=makeRuntime('landscape-suite.js','LOVA_LANDSCAPE_SUITE'),badGrassItems=[],badGrassHistory={count:0},badGrassPanel=mount(badGrassRuntime,'GRASS GIS',badGrassItems,badGrassHistory);
+ const badGrassCsv=(function findTextarea(n){if(n.tagName==='textarea')return n;for(const child of n.children||[]){const found=findTextarea(child);if(found)return found;}return null;})(badGrassPanel.host);badGrassCsv.value='1,2\\n3,nope';
+ findInteriorAction(badGrassPanel.host,'استيراد شبكة ارتفاعات CSV').click();assert.equal(badGrassItems.length,0,'Invalid elevation values must be rejected');
  const osmRuntime=makeRuntime('landscape-suite.js','LOVA_LANDSCAPE_SUITE'),osmItems=[],osmHistory={count:0},osmPanel=mount(osmRuntime,'OpenStreetMap tools',osmItems,osmHistory);
  const osmText=osmPanel.host.children.flatMap(n=>n.children||[]).find(n=>n.tagName==='textarea');assert(osmText,'OSM tools must accept local GeoJSON');
  osmText.value=JSON.stringify({type:'FeatureCollection',features:[{type:'Feature',properties:{name:'Local park'},geometry:{type:'Point',coordinates:[2,3]}}]});
