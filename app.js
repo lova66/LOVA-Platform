@@ -103,15 +103,10 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
-    if (specialty.id === 'programming') {
-      const actions = programName === 'محرر المنطق والخوارزميات'
-        ? [['flow-start','إضافة بداية'],['flow-input','إضافة إدخال'],['flow-process','إضافة معالجة'],['flow-decision','إضافة قرار'],['flow-output','إضافة إخراج'],['flow-end','إضافة نهاية']]
-        : programName === 'مخطط تدفق'
-          ? [['flow-template','إنشاء مخطط أساسي'],['flow-start','عقدة بداية'],['flow-process','عقدة معالجة'],['flow-decision','عقدة قرار'],['flow-end','عقدة نهاية']]
-          : [['data-entity','إضافة كيان بيانات'],['data-fields','إضافة حقول'],['data-relation','إضافة علاقة'],['data-template','إنشاء نموذج بيانات']];
-      actions.forEach(([action,label]) => {
-        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
-        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+    if (specialty.id === 'programming' && programName && window.LOVA_PROGRAMMING_SUITE) {
+      window.LOVA_PROGRAMMING_SUITE.mount({tools,programName,
+        addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر البرمجة إلى المشروع.';},
+        getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'industrial') {
