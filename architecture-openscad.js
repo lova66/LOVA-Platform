@@ -48,7 +48,7 @@
           if(center){x-=w/2;y-=h/2;}
           out.push({x,y,w,h,name:'SCAD square',color:state.color,kind:'scad-square'});
         }else if(fn==='circle'){
-          const a=argsOf(raw),r=a.find(x=>/^r\\s*=/.test(x)),d=a.find(x=>/^d\\s*=/.test(x));
+          const a=argsOf(raw),r=a.find(x=>/^r\s*=/.test(x)),d=a.find(x=>/^d\s*=/.test(x));
           const radius=number(r?r.split('=').slice(1).join('=').trim():d?d.split('=').slice(1).join('=').trim()/2:a[0]);
           if(radius<=0)throw new Error('نصف قطر الدائرة يجب أن يكون موجباً.');
           const size=radius*2*SCALE;out.push({x:state.x-size/2,y:state.y-size/2,w:size,h:size,name:'SCAD circle',color:state.color,kind:'scad-circle'});
