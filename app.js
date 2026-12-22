@@ -279,7 +279,6 @@
       batch=[add(startX,startY,300,180,'منطقة قياس المساحة','#8b9b62','ag-field'),add(startX+24,startY+24,252,132,'منطقة صافية قابلة للقياس','#c5b98d','ag-field')];
     }else if(action==='ag-water-zones'){
       batch=[add(startX,startY,340,220,'قطاعات توزيع المياه','#3d8290','ag-irrigation'),add(startX+18,startY+18,304,184,'خطوط فرعية ونقاط توزيع','#3d8290','ag-irrigation')];
-    }
     }else if(action==='health-care-flow'){
       batch=[add(startX,startY,240,54,'استقبال الحالة وتسجيلها','#d7dfc5','health-flow'),add(startX,startY+92,240,54,'تقييم أولي بواسطة المختص','#eee7d7','health-flow'),add(startX,startY+184,240,54,'تنفيذ الإجراء المعتمد','#d7dfc5','health-flow'),add(startX,startY+276,240,54,'توثيق ومتابعة الحالة','#eee7d7','health-flow')];
     }else if(action==='health-care-step'){
