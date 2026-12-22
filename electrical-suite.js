@@ -40,7 +40,8 @@ act('إضافة طرف توصيل',()=>add('electrical-symbol','طرف '+termina
 act('إضافة وصلة بين طرفين',()=>{const a=from.input.value.trim(),b=to.input.value.trim();if(!a||!b||a===b)throw Error('أدخل طرفين مختلفين.');add('electrical-wire','وصلة '+a+' → '+b,{w:220,h:12,color:'#3d8290',wiring:{wireId:'C'+(items().length+1),from:a,to:b,description:detail.input.value}});});
 act('تصدير جدول التوصيلات CSV',()=>D('lova-wiring-list.csv',csv([['Wire ID','From','To','Description'],...items().filter(o=>o.electrical.wiring?.wireId).map(o=>[o.electrical.wiring.wireId,o.electrical.wiring.from,o.electrical.wiring.to,o.electrical.wiring.description])]),'text/csv'));
 }
-act('تصدير معاينة SVG',exportSVG);\nact('تصدير بيانات المشروع JSON',json);p.appendChild(status);tools.appendChild(p);
+act('تصدير معاينة SVG',exportSVG);
+act('تصدير بيانات المشروع JSON',json);p.appendChild(status);tools.appendChild(p);
 }
 window.LOVA_ELECTRICAL_SUITE={mount,programs:['مخطط الدوائر','توزيع الأحمال','مخطط التوصيلات']};
 })();
