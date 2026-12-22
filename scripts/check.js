@@ -45,6 +45,12 @@ assert.deepEqual(Array.from(catalog[12].programs), ['تخطيط خطوط الإ�
 
 assert.deepEqual(Array.from(catalog[13].programs), ['تقييم الأثر البيئي','تخطيط موارد الطاقة']);
 
+assert.deepEqual(Array.from(catalog[22].programs), ['لوحة الرسم والتكوين','تخطيط العمل الفني']);
+assert.equal(catalog[22].programInfo.length, 2, 'Arts must document both native engines');
+assert(catalog[22].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Arts engines must disclose scope and limits');
+for (const action of ['arts-composition-board','arts-shape','arts-color-area','arts-layer','arts-plan-board','arts-reference','arts-focus','arts-material','arts-note']) assert(app.includes("action==='"+action+"'"), 'Missing arts action: ' + action);
+for (const kind of ['arts-composition-board','arts-plan-board','arts-shape','arts-color-area','arts-layer','arts-note','arts-reference','arts-focus','arts-material']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing arts renderer: ' + kind);
+assert(app.includes("specialty.id === 'arts'"), 'Arts workbench must expose native actions');
 assert.deepEqual(Array.from(catalog[21].programs), ['مخطط استعمالات الأراضي','تخطيط الأحياء']);
 assert.equal(catalog[21].programInfo.length, 2, 'Urban planning must document both native engines');
 assert(catalog[21].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Urban engines must disclose scope and limits');
