@@ -624,7 +624,7 @@ findArtsButton(artsPlanHost,'إضافة نقطة تركيز').click();assert.equ
 
 assert(app.includes("specialty.id === 'survey' && programName && window.LOVA_SURVEY_SUITE"),'Survey suite must mount in shared workbench');
 assert(html.includes('survey-suite.js')&&sw.includes('survey-suite.js'),'Survey suite must load and cache offline');
-assert(sw.includes("lova-static-v28"),'Service worker cache version must advance for agricultural engine');
+assert(sw.includes("lova-static-v29"),'Service worker cache version must advance for agricultural engine');
 const surveySource=fs.readFileSync('survey-suite.js','utf8');
 const surveySandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},URL:{createObjectURL:()=>'',revokeObjectURL:()=>{}},Blob:function(){}};
 vm.runInNewContext(surveySource,surveySandbox);
@@ -647,7 +647,7 @@ assert(surveyHistory>0,'Survey/GIS edits must enter project history');
 
 assert(app.includes("specialty.id === 'agriculture' && programName && window.LOVA_AGRICULTURE_SUITE"),'Agriculture suite must mount in shared workbench');
 assert(html.includes('agriculture-suite.js')&&sw.includes('agriculture-suite.js'),'Agriculture engine must load and be cached offline');
-assert(sw.includes("lova-static-v28"),'PWA cache version must advance for agricultural engine');
+assert(sw.includes("lova-static-v29"),'PWA cache version must advance for agricultural engine');
 const agricultureSource=fs.readFileSync('agriculture-suite.js','utf8');
 const agricultureSandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},URL:{createObjectURL:()=>'',revokeObjectURL:()=>{}},Blob:function(){}};
 vm.runInNewContext(agricultureSource,agricultureSandbox);
