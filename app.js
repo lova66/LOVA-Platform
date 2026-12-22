@@ -152,6 +152,12 @@
         getItems:()=>items
       });
     }
+    if (specialty.id === 'arts' && programName && window.LOVA_ARTS_SUITE) {
+      window.LOVA_ARTS_SUITE.mount({tools,programName,
+        addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر الرسم والتكوين إلى المشروع.';},
+        getItems:()=>items
+      });
+    }
     if (specialty.id === 'business' && programName && window.LOVA_BUSINESS_SUITE) {
       window.LOVA_BUSINESS_SUITE.mount({tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت بيانات الأعمال والتسويق إلى المشروع.';},
