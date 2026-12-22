@@ -322,7 +322,8 @@ const architectureActions={
 for(const [programName,label] of Object.entries(architectureActions)){
   const host=new TestElement('div');
   suiteSandbox.window.LOVA_ARCH_SUITE.mount({tools:host,programName,addItems:()=>{},getItems:()=>[],getSelectedItem:()=>null,recordHistory:()=>{},refresh:()=>{}});
-  assert(findButton(host,label),'Missing required ARCHITECT action '+label+' for '+programName);
+  const hasAction=node=>(node.tagName==='button'&&node.textContent===label)||(node.children||[]).some(hasAction);
+  assert(hasAction(host),'Missing required ARCHITECT action '+label+' for '+programName);
 }
 const scadDefaults=scadSandbox.window.LOVA_SCAD2D.compile(scadSandbox.window.LOVA_SCAD2D.defaultSource);
 assert.equal(scadDefaults.length,3,'OpenSCAD-compatible LOVA subset must compile its documented default model');
