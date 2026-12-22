@@ -674,7 +674,7 @@ assert(agricultureHistory>=3,'Agricultural objects must enter the project histor
 {
 const healthSuiteRuntimeSource=fs.readFileSync('health-suite.js','utf8');
 const healthBehaviorBlobs=[];
-const suiteHealthSandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},URL:{createObjectURL:blob=>{healthBehaviorBlobs.push(blob);return 'blob:health-test';},revokeObjectURL:()=>{}},Blob:function(parts,options){this.parts=parts;this.type=options?.type||'';}};
+const suiteHealthSandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},URL:{createObjectURL:blob=>{healthBehaviorBlobs.push(blob);return 'blob:health-test';},revokeObjectURL:()=>{}},Blob:function(parts,options){this.parts=parts;this.type=options?.type||'';},Option:function(label,value){this.text=label;this.value=value;}};
 vm.runInNewContext(healthSuiteRuntimeSource,suiteHealthSandbox);
 assert.deepEqual(Array.from(suiteHealthSandbox.window.LOVA_HEALTH_SUITE.programs),Array.from(catalog[8].programs),'Health suite must declare all exact catalog programs');
 let healthBehaviorItems=[],healthBehaviorHistory=0;
