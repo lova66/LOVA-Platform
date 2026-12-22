@@ -1137,5 +1137,47 @@
   };
   window.addEventListener('appinstalled',()=>{$('installApp').hidden=true;$('saveStatus').textContent='تم تثبيت LOVA على الجهاز.';});
 
-  initCatalog();initEntryCinema();loadSaved();renderProjects();loadPricing();resize();window.addEventListener('resize',resize);updateHistoryButtons();
+  function initExternalToolsDirectory(){
+    const groups=Array.isArray(window.LOVA_EXTERNAL_TOOLS)?window.LOVA_EXTERNAL_TOOLS:[];
+    const search=$('externalToolSearch'), filter=$('externalToolSpecialty'), list=$('externalToolsList'), count=$('externalToolCount');
+    if(!search||!filter||!list||!count)return;
+    groups.forEach(group=>{
+      const option=document.createElement('option');
+      option.value=group.slug;
+      option.textContent=group.name_ar+' · '+group.name_en;
+      filter.appendChild(option);
+    });
+    function render(){
+      const term=search.value.trim().toLocaleLowerCase();
+      const selected=filter.value;
+      list.replaceChildren();
+      let shown=0;
+      groups.filter(group=>!selected||group.slug===selected).forEach(group=>{
+        const tools=(group.tools||[]).filter(tool=>!term||[tool.name_ar,tool.name_en].some(value=>(value||'').toLocaleLowerCase().includes(term)));
+        if(!tools.length)return;
+        shown+=tools.length;
+        const card=document.createElement('article');card.className='external-tool-group';
+        const heading=document.createElement('div');heading.className='external-tool-group-head';
+        const title=document.createElement('strong');title.textContent=group.name_ar;
+        const subtitle=document.createElement('span');subtitle.textContent=group.name_en+' · '+tools.length+' أدوات';
+        heading.append(title,subtitle);card.appendChild(heading);
+        const items=document.createElement('ul');items.className='external-tool-items';
+        tools.forEach(tool=>{
+          const item=document.createElement('li');
+          const name=document.createElement('span');name.className='external-tool-name';name.textContent=tool.name_en;
+          const arabic=document.createElement('small');arabic.textContent=tool.name_ar&&tool.name_ar!==tool.name_en?tool.name_ar:'';
+          const state=document.createElement('em');state.className='external-tool-state';state.textContent=tool.type==='web_app'?'تطبيق ويب خارجي · غير مدمج':'برنامج خارجي · غير مدمج';
+          const label=document.createElement('div');label.className='external-tool-label';label.append(name,arabic);
+          item.append(label,state);items.appendChild(item);
+        });
+        card.appendChild(items);list.appendChild(card);
+      });
+      count.textContent=shown+' إدراجاً من أصل 173 · 131 اسماً مختلفاً في القائمة الكاملة';
+      if(!shown){const empty=document.createElement('p');empty.className='external-tool-empty';empty.textContent='لا توجد نتائج مطابقة. جرّب كلمة أخرى.';list.appendChild(empty);}
+    }
+    search.addEventListener('input',render);
+    filter.addEventListener('change',render);
+    render();
+  }
+  initCatalog();initExternalToolsDirectory();initEntryCinema();loadSaved();renderProjects();loadPricing();resize();window.addEventListener('resize',resize);updateHistoryButtons();
 })();
