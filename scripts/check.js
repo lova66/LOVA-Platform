@@ -310,6 +310,7 @@ class TestElement {
 }
 const suiteSandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},Option:function(label,value){this.text=label;this.value=value;}};
 vm.runInNewContext(suiteSource,suiteSandbox);
+const findButton=(node,label)=>{if(node.tagName==='button'&&node.textContent===label)return node;for(const child of node.children||[]){const found=findButton(child,label);if(found)return found;}return null;};
 const suitePrograms=Array.from(catalog[0].programs).filter(name=>name!=='OpenSCAD');
 assert.equal(suitePrograms.length,8,'Exactly eight ARCHITECT catalog entries must mount in the architecture suite; OpenSCAD mounts through its dedicated compiler.');
 for(const programName of suitePrograms){
@@ -346,7 +347,6 @@ assert.equal(cadRefresh,1,'FreeCAD sketch creation must refresh the shared canva
 const bimTarget={name:'Test Wall'};
 const bimTools=new TestElement('div');
 suiteSandbox.window.LOVA_ARCH_SUITE.mount({tools:bimTools,programName:'BlenderBIM / Bonsai',addItems:()=>{},getItems:()=>[bimTarget],getSelectedItem:()=>bimTarget,recordHistory:()=>historyCalls++,refresh:()=>refreshCalls++});
-const findButton=(node,label)=>{if(node.tagName==='button'&&node.textContent===label)return node;for(const child of node.children||[]){const found=findButton(child,label);if(found)return found;}return null;};
 const bimButton=findButton(bimTools,'إسناد بيانات BIM');
 assert(bimButton,'BIM assignment action must be present');
 bimButton.click();
