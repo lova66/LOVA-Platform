@@ -28,6 +28,8 @@ act('إضافة مصدر طاقة',()=>add('env-source','مصدر طاقة',{ene
 act('إضافة حمل / مورد مستهلك',()=>add('env-load','حمل أو استهلاك',{energy:{resourceType:'demand',role:'load'}}));
 act('تصدير سجل موارد الطاقة CSV',()=>D('lova-energy-resources.csv',csv([['Name','Role','Type','Value','Unit','Description'],...items().map(o=>[o.name,o.environment.energy?.role||'',o.environment.energy?.resourceType||'',o.environment.value,o.environment.unit,o.environment.description])]),'text/csv'));
 }
+const svg=()=>{const rows=items().map(o=>'<g><rect x="'+Number(o.x||0)+'" y="'+Number(o.y||0)+'" width="'+Number(o.w||180)+'" height="'+Number(o.h||70)+'" rx="6" fill="'+String(o.color||'#d7dfc5')+'" stroke="#59663c"/><text x="'+(Number(o.x||0)+Number(o.w||180)/2)+'" y="'+(Number(o.y||0)+24)+'" text-anchor="middle" font-size="13" fill="#303728">'+String(o.name||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</text></g>').join('');return '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">'+rows+'</svg>';};
+act('تصدير معاينة SVG',()=>D('lova-environment-preview.svg',svg(),'image/svg+xml'));
 act('تصدير بيانات المشروع JSON',json);p.appendChild(status);tools.appendChild(p);
 }
 window.LOVA_ENVIRONMENT_SUITE={mount,programs:['تقييم الأثر البيئي','تخطيط موارد الطاقة']};
