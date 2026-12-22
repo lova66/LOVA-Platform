@@ -45,6 +45,12 @@ assert.deepEqual(Array.from(catalog[12].programs), ['تخطيط خطوط الإ�
 
 assert.deepEqual(Array.from(catalog[13].programs), ['تقييم الأثر البيئي','تخطيط موارد الطاقة']);
 
+assert.deepEqual(Array.from(catalog[17].programs), ['تخطيط جلسة التصوير','لوحة القصة البصرية']);
+assert.equal(catalog[17].programInfo.length, 2, 'Photography specialty must document both native engines');
+assert(catalog[17].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Photography engines must disclose their scope and limits');
+for (const action of ['photo-session-board','photo-shot','photo-lighting','photo-storyboard','photo-frame','photo-note']) assert(app.includes("action==='"+action+"'"), 'Missing photography engine action: ' + action);
+for (const kind of ['photo-session-board','photo-shot','photo-lighting','photo-storyboard','photo-frame','photo-note']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing photography canvas renderer: ' + kind);
+assert(app.includes("specialty.id === 'photo'"), 'Photography workbench must expose native actions');
 assert.deepEqual(Array.from(catalog[16].programs), ['لوحة تصميم الأزياء','تخطيط مجموعة الأزياء']);
 assert.equal(catalog[16].programInfo.length, 2, 'Fashion specialty must document both native engines');
 assert(catalog[16].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Fashion engines must disclose their scope and limits');
