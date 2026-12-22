@@ -58,7 +58,8 @@
       window.LOVA_ARCH_SUITE.mount({
         tools, programName,
         addItems: batch => { if (!Array.isArray(batch) || !batch.length) return; recordHistory(); items.push(...batch); selected=items.length-1; draw(); $('canvasMessage').textContent='تمت إضافة '+batch.length+' عنصر/عناصر إلى مشروع العمارة.'; },
-        getItems: () => items
+        getItems: () => items,
+        getSelectedItem: () => items[selected] || null
       });
     }
     if (specialty.id === 'interior') {
