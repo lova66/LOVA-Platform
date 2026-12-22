@@ -49,6 +49,24 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
+    if (specialty.id === 'civil') {
+      const actions=[
+        ['civil-plan','إنشاء شبكة محاور إنشائية'],
+        ['civil-column','إضافة عمود'],
+        ['civil-beam','إضافة كمرة'],
+        ['civil-slab','إضافة بلاطة'],
+        ['civil-footing','إضافة قاعدة منفردة'],
+        ['civil-dimension','إضافة قياس إنشائي'],
+        ['civil-schedule','إنشاء جدول العناصر']
+      ];
+      const note=document.createElement('p');note.className='engine-note';
+      note.textContent='محرك LOVA المدني والإنشائي 2D: تخطيط محاور وعناصر خرسانية وجدول عناصر أولي. لا ينفذ تحليل أحمال أو FEA أو تصميم كود إنشائي، ولا يشغّل ETABS / SAP2000 / Civil 3D / Tekla / SAFE.';
+      tools.appendChild(note);
+      actions.forEach(([action,label])=>{
+        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
+        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+      });
+    }
     if (specialty.id === 'architecture') {
       const actions = [
         ['arch-plan','إنشاء مخطط منزل نموذجي'],
@@ -364,6 +382,34 @@
         if(i===selected){ctx.fillStyle='#d47b3d';ctx.fillRect(it.x+it.w-4,it.y+it.h-4,8,8);}
         ctx.restore();return;
       }
+      if(it.kind==='civil-grid'||it.kind==='civil-axis'||it.kind==='civil-column'||it.kind==='civil-beam'||it.kind==='civil-slab'||it.kind==='civil-footing'||it.kind==='civil-dimension'||it.kind==='civil-schedule'||it.kind==='civil-schedule-row'||it.kind==='civil-note'){
+        ctx.save();const edge=i===selected?'#d47b3d':'#59663c';
+        if(it.kind==='civil-grid'){
+          ctx.fillStyle='#fffdf8';ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeStyle=edge;ctx.lineWidth=2;ctx.strokeRect(it.x,it.y,it.w,it.h);
+          ctx.fillStyle='#303728';ctx.font='11px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h+16);
+        }else if(it.kind==='civil-axis'){
+          ctx.strokeStyle='#9a9b83';ctx.lineWidth=1.4;ctx.setLineDash([5,4]);ctx.beginPath();
+          if(it.w<=3){ctx.moveTo(it.x,it.y);ctx.lineTo(it.x,it.y+it.h);}else{ctx.moveTo(it.x,it.y);ctx.lineTo(it.x+it.w,it.y);}
+          ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#303728';ctx.font='10px sans-serif';ctx.fillText(it.name,it.x+8,it.y-5);
+        }else if(it.kind==='civil-column'){
+          ctx.fillStyle=it.color||'#687342';ctx.strokeStyle=edge;ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);
+          ctx.beginPath();ctx.moveTo(it.x+it.w/2,it.y);ctx.lineTo(it.x+it.w/2,it.y+it.h);ctx.moveTo(it.x,it.y+it.h/2);ctx.lineTo(it.x+it.w,it.y+it.h/2);ctx.stroke();
+        }else if(it.kind==='civil-beam'){
+          ctx.fillStyle=it.color||'#9a9b83';ctx.strokeStyle=edge;ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);
+          ctx.beginPath();ctx.moveTo(it.x+8,it.y+it.h/2);ctx.lineTo(it.x+it.w-8,it.y+it.h/2);ctx.stroke();
+        }else if(it.kind==='civil-footing'){
+          ctx.fillStyle=it.color||'#c5b98d';ctx.strokeStyle=edge;ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x+it.w*.22,it.y+it.h*.22,it.w*.56,it.h*.56);
+        }else if(it.kind==='civil-dimension'){
+          ctx.strokeStyle='#9a9b83';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(it.x,it.y+it.h/2);ctx.lineTo(it.x+it.w,it.y+it.h/2);ctx.moveTo(it.x,it.y+it.h/2-7);ctx.lineTo(it.x,it.y+it.h/2+7);ctx.moveTo(it.x+it.w,it.y+it.h/2-7);ctx.lineTo(it.x+it.w,it.y+it.h/2+7);ctx.stroke();
+          ctx.fillStyle='#303728';ctx.font='11px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y-5);
+        }else{
+          ctx.fillStyle=(it.color||'#d7dfc5')+'88';ctx.strokeStyle=edge;ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);
+          if(it.kind==='civil-slab'){ctx.strokeStyle='#9a9b83';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(it.x+it.w/2,it.y);ctx.lineTo(it.x+it.w/2,it.y+it.h);ctx.moveTo(it.x,it.y+it.h/2);ctx.lineTo(it.x+it.w,it.y+it.h/2);ctx.stroke();}
+          ctx.fillStyle='#303728';ctx.font='11px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);
+        }
+        if(i===selected){ctx.fillStyle='#d47b3d';ctx.fillRect(it.x+it.w-4,it.y+it.h-4,8,8);}
+        ctx.restore();return;
+      }
       if(it.kind==='arch-room'||it.kind==='arch-wall'||it.kind==='arch-door'||it.kind==='arch-window'||it.kind==='arch-dimension'||it.kind==='arch-grid'||it.kind==='arch-note'){
         ctx.save();
         const stroke=i===selected?'#d47b3d':'#59663c';
@@ -599,6 +645,44 @@
         add(startX+160,startY+48,58,92,'قماش زيتي','#687342','interior-material'),
         add(startX+232,startY+48,58,92,'معدن دافئ','#d47b3d','interior-material'),
         add(startX+304,startY+48,40,92,'زجاج','#b8d4d7','interior-material')
+      ];
+    }else if(action==='civil-plan'){
+      batch=[
+        add(startX,startY,420,300,'لوحة المحاور الإنشائية · تخطيط أولي','#fffdf8','civil-grid'),
+        add(startX+105,startY+12,2,276,'محور A','#9a9b83','civil-axis'),
+        add(startX+210,startY+12,2,276,'محور B','#9a9b83','civil-axis'),
+        add(startX+315,startY+12,2,276,'محور C','#9a9b83','civil-axis'),
+        add(startX+12,startY+75,396,2,'محور 1','#9a9b83','civil-axis'),
+        add(startX+12,startY+150,396,2,'محور 2','#9a9b83','civil-axis'),
+        add(startX+12,startY+225,396,2,'محور 3','#9a9b83','civil-axis'),
+        add(startX+92,startY+62,26,26,'عمود A1','#687342','civil-column'),
+        add(startX+197,startY+62,26,26,'عمود B1','#687342','civil-column'),
+        add(startX+302,startY+62,26,26,'عمود C1','#687342','civil-column'),
+        add(startX+92,startY+137,26,26,'عمود A2','#687342','civil-column'),
+        add(startX+197,startY+137,26,26,'عمود B2','#687342','civil-column'),
+        add(startX+302,startY+137,26,26,'عمود C2','#687342','civil-column'),
+        add(startX+92,startY+212,26,26,'عمود A3','#687342','civil-column'),
+        add(startX+197,startY+212,26,26,'عمود B3','#687342','civil-column'),
+        add(startX+302,startY+212,26,26,'عمود C3','#687342','civil-column'),
+        add(startX+12,startY+286,240,20,'المسافات والمحاور تخطيطية وليست قيماً تنفيذية','#d7dfc5','civil-note')
+      ];
+    }else if(action==='civil-column'){
+      batch=[add(startX,startY,30,30,'عمود خرساني C1 · مقطع توضيحي','#687342','civil-column')];
+    }else if(action==='civil-beam'){
+      batch=[add(startX,startY,240,16,'كمرة B1 · مقطع تخطيطي','#9a9b83','civil-beam')];
+    }else if(action==='civil-slab'){
+      batch=[add(startX,startY,220,150,'بلاطة S1 · حدود تخطيطية','#d7dfc5','civil-slab')];
+    }else if(action==='civil-footing'){
+      batch=[add(startX,startY,100,100,'قاعدة منفردة F1','#c5b98d','civil-footing')];
+    }else if(action==='civil-dimension'){
+      batch=[add(startX,startY,220,26,'قياس توضيحي · 6.00 م','#9a9b83','civil-dimension')];
+    }else if(action==='civil-schedule'){
+      batch=[
+        add(startX,startY,360,190,'جدول العناصر الإنشائية الأولي','#eee7d7','civil-schedule'),
+        add(startX+12,startY+42,336,30,'النوع        الرمز        العدد        ملاحظة','#d7dfc5','civil-schedule-row'),
+        add(startX+12,startY+78,336,26,'أعمدة        C           9          مقاطع توضيحية','#fffdf8','civil-schedule-row'),
+        add(startX+12,startY+110,336,26,'كمرات        B           0          أضف الكمرات للرسم','#fffdf8','civil-schedule-row'),
+        add(startX+12,startY+142,336,26,'بلاطات       S           0          أضف البلاطات للرسم','#fffdf8','civil-schedule-row')
       ];
     }else if(action==='arch-plan'){
       batch=[
@@ -1090,6 +1174,10 @@
     const width=Math.max(1,maxX-minX+pad*2),height=Math.max(1,maxY-minY+pad*2);
     const shapes=items.map(it=>{
       const x=it.x-minX+pad,y=it.y-minY+pad;
+      if(it.kind==='civil-axis')return '<path d="M '+x+' '+y+' L '+(x+it.w)+' '+(y+it.h)+'" fill="none" stroke="#9a9b83" stroke-dasharray="5 4"/>';
+      if(it.kind==='civil-column')return '<rect x="'+x+'" y="'+y+'" width="'+it.w+'" height="'+it.h+'" fill="'+xmlEscape(it.color||'#687342')+'" stroke="#303728" stroke-width="2"/><path d="M '+(x+it.w/2)+' '+y+' V '+(y+it.h)+' M '+x+' '+(y+it.h/2)+' H '+(x+it.w)+'" stroke="#fffdf8"/>';
+      if(it.kind==='civil-beam')return '<rect x="'+x+'" y="'+y+'" width="'+it.w+'" height="'+it.h+'" fill="'+xmlEscape(it.color||'#9a9b83')+'" stroke="#303728" stroke-width="2"/>';
+      if(it.kind==='civil-slab'||it.kind==='civil-footing'||it.kind==='civil-grid'||it.kind==='civil-schedule'||it.kind==='civil-schedule-row'||it.kind==='civil-note'||it.kind==='civil-dimension')return '<rect x="'+x+'" y="'+y+'" width="'+it.w+'" height="'+it.h+'" fill="'+xmlEscape(it.color||'#d7dfc5')+'" fill-opacity=".35" stroke="#59663c" stroke-width="1.5"/><text x="'+(x+it.w/2)+'" y="'+(y+it.h/2)+'" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="11">'+xmlEscape(it.name)+'</text>';
       if(it.kind==='arch-door')return '<path d="M '+x+' '+(y+it.h/2)+' L '+(x+it.w)+' '+(y+it.h/2)+' M '+x+' '+(y+it.h/2)+' A '+it.w+' '+it.w+' 0 0 1 '+(x+it.w)+' '+(y-it.w/2)+'" fill="none" stroke="#d47b3d" stroke-width="2"/>';
       if(it.kind==='arch-window')return '<rect x="'+x+'" y="'+y+'" width="'+it.w+'" height="'+it.h+'" fill="#b8d4d7" stroke="#3d8290" stroke-width="3"/><path d="M '+(x+it.w/2)+' '+y+' V '+(y+it.h)+'" stroke="#3d8290" stroke-width="2"/>';
       if(it.kind==='arch-wall')return '<rect x="'+x+'" y="'+y+'" width="'+it.w+'" height="'+it.h+'" fill="'+xmlEscape(it.color||'#687342')+'" stroke="#59663c" stroke-width="1"/>';
