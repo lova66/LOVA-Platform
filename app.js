@@ -1139,12 +1139,19 @@
 
   function initExternalToolsDirectory(){
     const groups=Array.isArray(window.LOVA_EXTERNAL_TOOLS)?window.LOVA_EXTERNAL_TOOLS:[];
+    const specialties=Array.isArray(window.LOVA_CATALOG)?window.LOVA_CATALOG:[];
     const search=$('externalToolSearch'), filter=$('externalToolSpecialty'), list=$('externalToolsList'), count=$('externalToolCount');
     if(!search||!filter||!list||!count)return;
-    groups.forEach(group=>{
+    specialties.forEach(specialty=>{
       const option=document.createElement('option');
-      option.value=group.slug;
-      option.textContent=group.name_ar+' · '+group.name_en;
+      option.value=specialty.id;
+      option.textContent=specialty.name+' · تخصص LOVA';
+      filter.appendChild(option);
+    });
+    groups.filter(group=>!group.lova_specialty_id).forEach(group=>{
+      const option=document.createElement('option');
+      option.value='db:'+group.slug;
+      option.textContent=group.name_ar+' · مجموعة قاعدة بيانات بلا مقابل';
       filter.appendChild(option);
     });
     function render(){
@@ -1152,14 +1159,17 @@
       const selected=filter.value;
       list.replaceChildren();
       let shown=0;
-      groups.filter(group=>!selected||group.slug===selected).forEach(group=>{
+      groups.filter(group=>!selected
+        || (selected.startsWith('db:') ? group.slug===selected.slice(3) : group.lova_specialty_id===selected)
+      ).forEach(group=>{
         const tools=(group.tools||[]).filter(tool=>!term||[tool.name_ar,tool.name_en].some(value=>(value||'').toLocaleLowerCase().includes(term)));
         if(!tools.length)return;
         shown+=tools.length;
+        const specialty=specialties.find(item=>item.id===group.lova_specialty_id);
         const card=document.createElement('article');card.className='external-tool-group';
         const heading=document.createElement('div');heading.className='external-tool-group-head';
-        const title=document.createElement('strong');title.textContent=group.name_ar;
-        const subtitle=document.createElement('span');subtitle.textContent=group.name_en+' · '+tools.length+' أدوات';
+        const title=document.createElement('strong');title.textContent=specialty?specialty.name:group.name_ar;
+        const subtitle=document.createElement('span');subtitle.textContent=(specialty?group.name_ar+' · ':'')+group.name_en+' · '+tools.length+' إدراجات خارجية';
         heading.append(title,subtitle);card.appendChild(heading);
         const items=document.createElement('ul');items.className='external-tool-items';
         tools.forEach(tool=>{
@@ -1172,8 +1182,8 @@
         });
         card.appendChild(items);list.appendChild(card);
       });
-      count.textContent=shown+' إدراجاً من أصل 173 · 131 اسماً مختلفاً في القائمة الكاملة';
-      if(!shown){const empty=document.createElement('p');empty.className='external-tool-empty';empty.textContent='لا توجد نتائج مطابقة. جرّب كلمة أخرى.';list.appendChild(empty);}
+      count.textContent=shown+' إدراجات ظاهرة · 173 إدراجاً إجمالاً · 131 اسماً مختلفاً';
+      if(!shown){const empty=document.createElement('p');empty.className='external-tool-empty';empty.textContent='لا توجد إدراجات خارجية مرتبطة بهذا التخصص حتى الآن.';list.appendChild(empty);}
     }
     search.addEventListener('input',render);
     filter.addEventListener('change',render);
