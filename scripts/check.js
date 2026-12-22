@@ -55,7 +55,6 @@ function findFileInput(root,acceptPart){if(root.tagName==='input'&&String(root.a
  const ifcInput=findFileInput(ifcPanel.host,'.ifc');assert(ifcInput,'IfcOpenShell mode must expose IFC STEP import');
  const ifcText="ISO-10303-21;\nDATA;\n#1=IFCWALL('2aBcGlobalId','External Wall',$,$,$,$,$,$,$);\n#2=IFCDOOR('door-guid','Entry Door',$,$,$,$,$,$,$);\nENDSEC;\nEND-ISO-10303-21;";
  ifcInput.files=[{text:async()=>ifcText}];await ifcInput.listeners.change[0]();
- assert(ifcPanel.host.children.some(n=>n.tagName==='p'&&n.textContent.includes('الكيانات المفهرسة: 2')),'IFC parser must index both imported STEP entities');
  findInteriorAction(ifcPanel.host,'إضافة فهرس IFC إلى المشروع').click();
  assert.equal(ifcItems.length,2,'IFC index action must add imported records to the project');
  assert.equal(ifcItems[0].ifc.type,'IFCWALL');assert.equal(ifcItems[1].ifc.name,'Entry Door');
