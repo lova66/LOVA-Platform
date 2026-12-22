@@ -296,3 +296,39 @@ assert(suiteSource.includes('تصدير فهرس IFC إلى CSV'), 'IFC inspecto
 assert(suiteSource.includes('recordHistory') && suiteSource.includes('refresh'), 'BIM metadata edits must participate in undo history and redraw');
 assert(suiteSource.includes('lova-energy-monthly.csv'), 'OpenStudio estimate must export monthly results');
 assert(suiteSource.includes("'blender-3d-primitive'"), 'Model exchange must retain Blender primitive records');
+
+class TestElement {
+  constructor(tag){this.tagName=tag;this.children=[];this.attributes={};this.listeners={};this.value='';this.textContent='';this.hidden=false;this.files=[];this.className='';}
+  setAttribute(name,value){this.attributes[name]=String(value);if(name==='value')this.value=String(value);}
+  append(...nodes){this.children.push(...nodes);}
+  replaceChildren(...nodes){this.children=[...nodes];}
+  add(node){this.children.push(node);if(!this.value&&node&&node.value!==undefined)this.value=node.value;}
+  addEventListener(name,fn){this.listeners[name]=fn;}
+  click(){if(this.listeners.click)this.listeners.click();}
+  get firstChild(){return this.children[0];}
+}
+const suiteSandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},Option:function(label,value){this.text=label;this.value=value;}};
+vm.runInNewContext(suiteSource,suiteSandbox);
+const suitePrograms=['Blender','FreeCAD','BlenderBIM / Bonsai','LibreCAD','OpenStudio','That Open Engine','Speckle'];
+for(const programName of suitePrograms){
+  const tools=new TestElement('div');
+  suiteSandbox.window.LOVA_ARCH_SUITE.mount({tools,programName,addItems:()=>{},getItems:()=>[],getSelectedItem:()=>null,recordHistory:()=>{},refresh:()=>{}});
+  assert(tools.children.length>0,'Architecture module must mount a working panel: '+programName);
+}
+let historyCalls=0,refreshCalls=0;
+const bimTarget={name:'Test Wall'};
+const bimTools=new TestElement('div');
+suiteSandbox.window.LOVA_ARCH_SUITE.mount({tools:bimTools,programName:'BlenderBIM / Bonsai',addItems:()=>{},getItems:()=>[bimTarget],getSelectedItem:()=>bimTarget,recordHistory:()=>historyCalls++,refresh:()=>refreshCalls++});
+const findButton=(node,label)=>{if(node.tagName==='button'&&node.textContent===label)return node;for(const child of node.children||[]){const found=findButton(child,label);if(found)return found;}return null;};
+const bimButton=findButton(bimTools,'إسناد بيانات BIM');
+assert(bimButton,'BIM assignment action must be present');
+bimButton.click();
+assert.equal(bimTarget.bim.ifcType,'IfcWall','BIM assignment must write the selected IFC type');
+assert.equal(historyCalls,1,'BIM assignment must create an undo-history snapshot');
+assert.equal(refreshCalls,1,'BIM assignment must refresh the canvas');
+const energyTools=new TestElement('div');
+suiteSandbox.window.LOVA_ARCH_SUITE.mount({tools:energyTools,programName:'OpenStudio',addItems:()=>{},getItems:()=>[],getSelectedItem:()=>null});
+const energyButton=findButton(energyTools,'حساب الطاقة السنوي');
+assert(energyButton,'Energy calculation action must be present');
+energyButton.click();
+assert(energyTools.children[0].children.some(node=>node.className==='arch-energy-results'),'Energy calculation must render monthly results');
