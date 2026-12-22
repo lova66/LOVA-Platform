@@ -37,6 +37,13 @@ for (const action of ['logo-grid','logo-symbol','brand-palette','type-specimen',
 assert(app.includes('function executeNativeEngine(action)'), 'Brand identity engine actions must be implemented');
 assert(app.includes("button.addEventListener('click',()=>executeNativeEngine(action))"), 'Brand identity engine controls must be actionable');
 assert.deepEqual(Array.from(catalog[7].programs), ['تخطيط الحقول','تصميم شبكة الري','تخطيط المحاصيل وتقدير المساحات']);
+assert.deepEqual(Array.from(catalog[8].programs), ['مخطط إجراءات الرعاية','تنظيم مساحة العيادة','مخطط التوعية الصحية']);
+assert.equal(catalog[8].programInfo.length, 3, 'Health specialty must document all three native engines');
+assert(catalog[8].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Health engines must disclose scope and clinical limits');
+for (const action of ['health-care-flow','health-care-step','health-decision','health-clinic-plan','health-room','health-service-zone','health-awareness-board','health-poster-title','health-message']) assert(app.includes(action), 'Missing health engine action: ' + action);
+for (const kind of ['health-room','health-flow','health-poster']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing specialized health canvas renderer: ' + kind);
+assert(app.includes("specialty.id === 'health'"), 'Health workbench must expose native actions');
+
 assert.equal(catalog[7].programInfo.length, 3, 'Agriculture specialty must document all three native engines');
 assert(catalog[7].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Agriculture engines must disclose their scope and limits');
 for (const action of ['ag-field-plan','ag-irrigation-plan','ag-crop-layout','ag-area-grid','ag-water-zones']) assert(app.includes(action), 'Missing agriculture engine action: ' + action);
