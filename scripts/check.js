@@ -630,7 +630,7 @@ vm.runInNewContext(surveySource,surveySandbox);
 assert.deepEqual(Array.from(surveySandbox.window.LOVA_SURVEY_SUITE.programs),Array.from(catalog[23].programs),'Both exact survey and GIS program names must have engines');
 let surveyItems=[],surveyHistory=0;
 const findSurveyButton=(node,label)=>{if(node.tagName==='button'&&node.textContent===label)return node;for(const child of node.children||[]){const found=findSurveyButton(child,label);if(found)return found;}return null;};
-for(const program of catalog[23].programs){const host=new TestElement('div');surveySandbox.window.LOVA_SURVEY_SUITE.mount({tools:host,programName:program,addItems:batch=>{surveyHistory++;surveyItems.push(...batch)},getItems:()=>surveyItems});assert(host.children.some(n=>n.tagName==='button'),'Survey/GIS engine panel missing: '+program);}
+for(const program of catalog[23].programs){const host=new TestElement('div');surveySandbox.window.LOVA_SURVEY_SUITE.mount({tools:host,programName:program,addItems:batch=>{surveyHistory++;surveyItems.push(...batch)},getItems:()=>surveyItems});assert(host.children.some(n=>n.children?.some(child=>child.tagName==='button')),'Survey/GIS engine panel missing: '+program);}
 const siteHost=new TestElement('div');
 surveySandbox.window.LOVA_SURVEY_SUITE.mount({tools:siteHost,programName:'مخطط المسح الموقعي',addItems:batch=>{surveyHistory++;surveyItems.push(...batch)},getItems:()=>surveyItems});
 for(const label of ['إنشاء مخطط المسح الموقعي','إضافة نقطة مسح','إضافة حد / منطقة','إضافة قياس مسافة','إضافة ملاحظة ميدانية','تصدير معاينة SVG','تصدير سجل العناصر CSV','تصدير بيانات المسح JSON'])assert(findSurveyButton(siteHost,label),'Missing site-survey action: '+label);
