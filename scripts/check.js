@@ -242,10 +242,8 @@ for (const kind of ['arch-room','arch-wall','arch-door','arch-window','arch-dime
 assert(app.includes("if(it.kind==='arch-door')return '<path"), 'Architecture door geometry must be preserved in SVG export');
 assert(app.includes("if(it.kind==='arch-window')return '<rect"), 'Architecture window geometry must be preserved in SVG export');
 
-assert(app.includes("if (specialty.id === 'interior')"), 'Interior specialty must expose its native LOVA engine');
-for (const action of ['interior-plan','interior-sofa','interior-bed','interior-table','interior-storage','interior-light','interior-material-board']) assert(app.includes(action), 'Missing interior engine action: '+action);
-for (const kind of ['interior-room','interior-wall','interior-sofa','interior-bed','interior-table','interior-storage','interior-light','interior-material-board','interior-material']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing interior canvas renderer: '+kind);
-
+assert(app.includes("specialty.id === 'interior' && programName && window.LOVA_INTERIOR_SUITE"), 'Interior specialty must mount its dedicated LOVA program suite');
+assert(html.includes('interior-suite.js')&&sw.includes('interior-suite.js'),'Interior suite must load and cache offline');
 assert(app.includes("if (specialty.id === 'civil')"), 'Civil specialty must expose its native LOVA engine');
 for (const action of ['civil-plan','civil-column','civil-beam','civil-slab','civil-footing','civil-dimension','civil-schedule']) assert(app.includes("action==='"+action+"'"), 'Missing civil/structural engine action: '+action);
 for (const kind of ['civil-grid','civil-axis','civil-column','civil-beam','civil-slab','civil-footing','civil-dimension','civil-schedule','civil-schedule-row','civil-note']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing civil/structural canvas renderer: '+kind);
