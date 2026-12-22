@@ -296,6 +296,7 @@ class TestElement {
   add(node){this.children.push(node);if(!this.value&&node&&node.value!==undefined)this.value=node.value;}
   addEventListener(name,fn){this.listeners[name]=fn;}
   click(){if(this.listeners.click)this.listeners.click();}
+  remove(){}
   get firstChild(){return this.children[0];}
 }
 const suiteSandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},Option:function(label,value){this.text=label;this.value=value;}};
@@ -669,3 +670,51 @@ findAgriButton(cropHost,'إنشاء تخطيط صفوف المحاصيل').click
 assert.equal(agricultureItems.at(-1).agriculture.geometry.type,'MultiLineString');
 assert.equal(agricultureItems.at(-1).agriculture.rowCount,13);
 assert(agricultureHistory>=3,'Agricultural objects must enter the project history pipeline');
+
+const healthSource=fs.readFileSync('health-suite.js','utf8');
+const healthBlobs=[];
+const suiteHealthSandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},URL:{createObjectURL:blob=>{healthBlobs.push(blob);return 'blob:health-test';},revokeObjectURL:()=>{}},Blob:function(parts,options){this.parts=parts;this.type=options?.type||'';}};
+vm.runInNewContext(healthSource,suiteHealthSandbox);
+assert.deepEqual(Array.from(suiteHealthSandbox.window.LOVA_HEALTH_SUITE.programs),Array.from(catalog[8].programs),'Health suite must declare all exact catalog programs');
+let healthItems=[],healthHistory=0;
+const findHealthButton=(node,label)=>{if(node.tagName==='button'&&node.textContent===label)return node;for(const child of node.children||[]){const found=findHealthButton(child,label);if(found)return found;}return null;};
+const mountHealth=program=>{const host=new TestElement('div');suiteHealthSandbox.window.LOVA_HEALTH_SUITE.mount({tools:host,programName:program,addItems:batch=>{healthHistory++;healthItems.push(...batch)},getItems:()=>healthItems});return host;};
+const careHost=mountHealth('مخطط إجراءات الرعاية');
+for(const label of ['إنشاء مسار توثيق عام','إضافة مرحلة','إضافة توثيق','إضافة إحالة / تسليم','تصدير جدول الإجراءات CSV','تصدير معاينة SVG','تصدير بيانات مساحة الصحة JSON'])assert(findHealthButton(careHost,label),'Missing care workflow tool: '+label);
+findHealthButton(careHost,'إنشاء مسار توثيق عام').click();
+const careItems=healthItems.filter(o=>o.health?.program==='مخطط إجراءات الرعاية');
+assert.equal(careItems.length,5,'Care workflow template must create five stages');
+assert.deepEqual(careItems.map(o=>o.health.workflow.sequence),[1,2,3,4,5],'Care workflow stages must be sequential');
+assert(careItems.some(o=>o.kind==='health-decision'),'Care workflow must include a decision node');
+findHealthButton(careHost,'إضافة مرحلة').click();
+assert.equal(healthItems.at(-1).health.workflow.sequence,6,'Manually added care stages must continue the sequence');
+findHealthButton(careHost,'تصدير معاينة SVG').click();
+assert(healthBlobs.at(-1).type==='image/svg+xml','Health workflow SVG export must produce SVG content');
+
+const clinicHost=mountHealth('تنظيم مساحة العيادة');
+for(const label of ['إنشاء مخطط عيادة مبدئي','إضافة غرفة / قسم','إضافة منطقة خدمات','تصدير جدول المساحات CSV','تصدير معاينة SVG','تصدير بيانات مساحة الصحة JSON'])assert(findHealthButton(clinicHost,label),'Missing clinic planning tool: '+label);
+findHealthButton(clinicHost,'إنشاء مخطط عيادة مبدئي').click();
+const clinicItems=healthItems.filter(o=>o.health?.program==='تنظيم مساحة العيادة');
+assert.equal(clinicItems.length,5,'Clinic template must create all five planned spaces');
+assert.equal(clinicItems[0].health.space.area,26000,'Clinic room area must be calculated from its dimensions');
+assert.equal(clinicItems[0].health.space.unit,'drawing-square-units','Clinic area units must be explicit, not mislabeled as m²');
+findHealthButton(clinicHost,'إضافة غرفة / قسم').click();
+assert(healthItems.at(-1).health.space.zone,'Custom clinic room must preserve its zone category');
+findHealthButton(clinicHost,'إضافة منطقة خدمات').click();
+assert.equal(healthItems.at(-1).kind,'health-service-zone','Clinic service zone must create a renderable project item');
+findHealthButton(clinicHost,'تصدير معاينة SVG').click();
+assert(healthBlobs.at(-1).type==='image/svg+xml','Clinic SVG export must produce SVG content');
+
+const awarenessHost=mountHealth('مخطط التوعية الصحية');
+for(const label of ['إنشاء لوحة توعوية','إضافة عنوان توعوي','إضافة مساحة رسالة','تصدير قائمة محتوى التوعية CSV','تصدير معاينة SVG','تصدير بيانات مساحة الصحة JSON'])assert(findHealthButton(awarenessHost,label),'Missing health awareness tool: '+label);
+findHealthButton(awarenessHost,'إنشاء لوحة توعوية').click();
+const awarenessItems=healthItems.filter(o=>o.health?.program==='مخطط التوعية الصحية');
+assert.equal(awarenessItems.length,3,'Awareness board template must create a board, headline and message');
+assert(awarenessItems.every(o=>o.health.education.reviewStatus==='requires-clinical-review'),'Health education content must be flagged for clinical review');
+findHealthButton(awarenessHost,'إضافة عنوان توعوي').click();
+assert.equal(healthItems.at(-1).health.education.role,'headline','Awareness headline must be structured');
+findHealthButton(awarenessHost,'إضافة مساحة رسالة').click();
+assert.equal(healthItems.at(-1).health.education.role,'body','Awareness message must be structured');
+findHealthButton(awarenessHost,'تصدير معاينة SVG').click();
+assert(healthBlobs.at(-1).type==='image/svg+xml','Health awareness SVG export must produce SVG content');
+assert(healthHistory>=8,'Health suite additions must enter the shared project history callback');
