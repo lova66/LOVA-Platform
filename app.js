@@ -62,6 +62,15 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
+    if (specialty.id === 'furniture') {
+      const actions = programName === 'مخطط قطعة الأثاث'
+        ? [['furniture-plan','إنشاء مسقط قطعة أثاث'],['furniture-panel','إضافة لوح / جزء'],['furniture-dimension','إضافة بطاقة أبعاد']]
+        : [['furniture-cutlist','إنشاء قائمة القص والتجميع'],['furniture-cut-part','إضافة قطعة للقائمة'],['furniture-assembly-note','إضافة ملاحظة تجميع']];
+      actions.forEach(([action,label]) => {
+        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
+        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+      });
+    }
     if (specialty.id === 'product') {
       const actions = programName === 'تخطيط المنتج ومكوناته'
         ? [['product-plan','إنشاء لوحة المنتج'],['product-component','إضافة مكوّن'],['product-dimension','إضافة بطاقة أبعاد']]
@@ -241,6 +250,14 @@
       if(it.kind==='industrial-link'){
         ctx.save();ctx.strokeStyle=it.color||'#3d8290';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(it.x,it.y+Math.max(2,it.h/2));ctx.lineTo(it.x+it.w,it.y+Math.max(2,it.h/2));ctx.stroke();ctx.fillStyle=it.color||'#3d8290';ctx.beginPath();ctx.arc(it.x,it.y+Math.max(2,it.h/2),4,0,Math.PI*2);ctx.arc(it.x+it.w,it.y+Math.max(2,it.h/2),4,0,Math.PI*2);ctx.fill();ctx.restore();return;
       }
+      if(it.kind==='furniture-panel'||it.kind==='furniture-dimension'||it.kind==='furniture-cut-part'||it.kind==='furniture-assembly-note'){
+        ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'aa';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);
+        ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
+      }
+      if(it.kind==='furniture-board'||it.kind==='furniture-cutlist'){
+        ctx.save();ctx.fillStyle='#f4efe3';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#687342';ctx.fillRect(it.x,it.y,it.w,34);ctx.fillStyle='#fff';ctx.font='bold 12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+22);
+        ctx.strokeStyle='#a6aa91';ctx.lineWidth=1;for(let row=1;row<=3;row++){const y=it.y+34+(it.h-34)*row/4;ctx.beginPath();ctx.moveTo(it.x+8,y);ctx.lineTo(it.x+it.w-8,y);ctx.stroke();}ctx.restore();return;
+      }
       if(it.kind==='product-component'||it.kind==='product-dimension'||it.kind==='product-material'||it.kind==='product-property'){
         ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'aa';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);
         ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
@@ -414,6 +431,18 @@
       batch=[add(startX,startY,130,82,'نقطة قرار / فحص','#d7dfc5','industrial-decision')];
     }else if(action==='ind-link'){
       batch=[add(startX,startY,120,12,'انتقال بين الخطوات','#3d8290','industrial-link')];
+    }else if(action==='furniture-plan'){
+      batch=[add(startX,startY,390,270,'مسقط قطعة الأثاث · واجهة وأبعاد','#eee7d7','furniture-board'),add(startX+34,startY+76,150,150,'الواجهة الأمامية','#d7dfc5','furniture-panel'),add(startX+210,startY+76,140,150,'المسقط الجانبي','#c5b98d','furniture-panel'),add(startX+70,startY+242,220,22,'العرض / الارتفاع / العمق','#d7dfc5','furniture-dimension')];
+    }else if(action==='furniture-panel'){
+      batch=[add(startX,startY,150,92,'لوح / جزء جديد · مادة وسماكة','#d7dfc5','furniture-panel')];
+    }else if(action==='furniture-dimension'){
+      batch=[add(startX,startY,190,68,'الأبعاد: طول × عرض × سماكة','#c5b98d','furniture-dimension')];
+    }else if(action==='furniture-cutlist'){
+      batch=[add(startX,startY,430,250,'قائمة القص والتجميع','#eee7d7','furniture-cutlist'),add(startX+14,startY+54,402,42,'الجانب A · 1200 × 450 · عدد 1','#d7dfc5','furniture-cut-part'),add(startX+14,startY+106,402,42,'الجانب B · 1200 × 450 · عدد 1','#c5b98d','furniture-cut-part'),add(startX+14,startY+158,402,42,'الرف · 700 × 420 · عدد 2','#d7dfc5','furniture-cut-part')];
+    }else if(action==='furniture-cut-part'){
+      batch=[add(startX,startY,300,48,'قطعة قص جديدة · الطول × العرض × العدد','#d7dfc5','furniture-cut-part')];
+    }else if(action==='furniture-assembly-note'){
+      batch=[add(startX,startY,260,76,'ملاحظة تجميع / نوع الوصلة','#c5b98d','furniture-assembly-note')];
     }else if(action==='product-plan'){
       batch=[add(startX,startY,430,250,'لوحة تخطيط المنتج','#eee7d7','product-board'),add(startX+24,startY+82,112,78,'الهيكل الرئيسي','#d7dfc5','product-component'),add(startX+166,startY+82,112,78,'مكوّن فرعي','#c5b98d','product-component'),add(startX+308,startY+82,96,78,'وحدة إضافية','#d7dfc5','product-component')];
     }else if(action==='product-component'){
@@ -499,7 +528,7 @@
     }
     if(!batch.length)return;
     recordHistory();items.push(...batch);selected=items.length-1;draw();
-    $('canvasMessage').textContent='تم إنشاء عناصر محرك الهوية الأصلي؛ يمكنك تحديد كل عنصر وتغيير اسمه وأبعاده ولونه ثم تصدير اللوحة SVG.';
+    $('canvasMessage').textContent='تم إنشاء عناصر محرك LOVA الأصلي؛ يمكنك تحديد العناصر وتعديل الاسم والأبعاد واللون ثم تصدير اللوحة.';
     document.querySelector('[data-tab="manual"]')?.click();
   }
   function syncItemProperties(){
