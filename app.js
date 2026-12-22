@@ -71,6 +71,15 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
+    if (specialty.id === 'education') {
+      const actions = programName === 'تصميم خطة تعليمية'
+        ? [['edu-plan-board','إنشاء خطة تعليمية'],['edu-goal','إضافة هدف تعلم'],['edu-unit','إضافة وحدة تعليمية'],['edu-resource','إضافة مورد']]
+        : [['edu-lesson-board','إنشاء مخطط الدرس'],['edu-lesson-step','إضافة مرحلة درس'],['edu-activity','إضافة نشاط'],['edu-assessment','إضافة سؤال تقويم']];
+      actions.forEach(([action,label]) => {
+        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
+        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+      });
+    }
     if (specialty.id === 'film') {
       const actions = programName === 'لوحة المشاهد'
         ? [['film-scene-board','إنشاء لوحة المشاهد'],['film-scene','إضافة مشهد'],['film-shot','إضافة لقطة'],['film-location','إضافة موقع تصوير']]
@@ -284,6 +293,13 @@
       if(it.kind==='film-scene'||it.kind==='film-shot'||it.kind==='film-location'||it.kind==='film-schedule-row'||it.kind==='film-production-note'){
         ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'aa';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);
         ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
+      }
+      if(it.kind==='edu-goal'||it.kind==='edu-unit'||it.kind==='edu-resource'||it.kind==='edu-activity'||it.kind==='edu-lesson-step'||it.kind==='edu-assessment'){
+        ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'aa';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
+      }
+      if(it.kind==='edu-plan-board'||it.kind==='edu-lesson-board'){
+        ctx.save();ctx.fillStyle='#f4efe3';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#687342';ctx.fillRect(it.x,it.y,it.w,34);ctx.fillStyle='#fff';ctx.font='bold 12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+22);
+        const cols=it.kind==='edu-plan-board'?2:3;ctx.strokeStyle='#c5b98d';ctx.lineWidth=1;for(let col=1;col<cols;col++){const x=it.x+it.w*col/cols;ctx.beginPath();ctx.moveTo(x,it.y+44);ctx.lineTo(x,it.y+it.h-10);ctx.stroke();}for(let row=1;row<=(it.kind==='edu-plan-board'?2:1);row++){const y=it.y+34+(it.h-34)*row/(it.kind==='edu-plan-board'?3:2);ctx.beginPath();ctx.moveTo(it.x+8,y);ctx.lineTo(it.x+it.w-8,y);ctx.stroke();}ctx.restore();return;
       }
       if(it.kind==='film-scene-board'||it.kind==='film-schedule-board'){
         ctx.save();ctx.fillStyle='#f4efe3';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#687342';ctx.fillRect(it.x,it.y,it.w,34);ctx.fillStyle='#fff';ctx.font='bold 12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+22);
@@ -592,6 +608,22 @@
       batch=[add(startX,startY,300,60,'عنوان توعوي قابل للتحرير','#687342','health-poster')];
     }else if(action==='health-message'){
       batch=[add(startX,startY,300,90,'مساحة رسالة ومعلومة موثوقة','#d7dfc5','health-poster')];
+    }else if(action==='edu-plan-board'){
+      batch=[add(startX,startY,460,300,'الخطة التعليمية · الأهداف والوحدات','#eee7d7','edu-plan-board'),add(startX+14,startY+52,205,68,'هدف التعلم 01 · المعرفة','#d7dfc5','edu-goal'),add(startX+240,startY+52,205,68,'هدف التعلم 02 · التطبيق','#eee7d7','edu-goal'),add(startX+14,startY+136,205,68,'وحدة المحتوى · المفاهيم','#eee7d7','edu-unit'),add(startX+240,startY+136,205,68,'الموارد · مصادر التعلم','#d7dfc5','edu-resource')];
+    }else if(action==='edu-goal'){
+      batch=[add(startX,startY,205,68,'هدف تعلم جديد · فعل قابل للقياس','#d7dfc5','edu-goal')];
+    }else if(action==='edu-unit'){
+      batch=[add(startX,startY,205,68,'وحدة / موضوع تعليمي جديد','#eee7d7','edu-unit')];
+    }else if(action==='edu-resource'){
+      batch=[add(startX,startY,205,68,'مورد تعليمي · رابط أو مادة أو أداة','#c5b98d','edu-resource')];
+    }else if(action==='edu-lesson-board'){
+      batch=[add(startX,startY,510,280,'مخطط الدرس والأنشطة · تسلسل الحصة','#eee7d7','edu-lesson-board'),add(startX+12,startY+54,150,78,'التهيئة · 5 دقائق','#d7dfc5','edu-lesson-step'),add(startX+180,startY+54,150,78,'شرح المفهوم · 15 دقيقة','#eee7d7','edu-lesson-step'),add(startX+348,startY+54,150,78,'نشاط تطبيقي · 15 دقيقة','#d7dfc5','edu-activity'),add(startX+12,startY+154,150,78,'تقويم الفهم · 5 دقائق','#eee7d7','edu-assessment')];
+    }else if(action==='edu-lesson-step'){
+      batch=[add(startX,startY,180,70,'مرحلة درس جديدة · الزمن والهدف','#d7dfc5','edu-lesson-step')];
+    }else if(action==='edu-activity'){
+      batch=[add(startX,startY,180,70,'نشاط جديد · المهمة وطريقة التنفيذ','#eee7d7','edu-activity')];
+    }else if(action==='edu-assessment'){
+      batch=[add(startX,startY,180,70,'سؤال تحقق / تقويم تكويني','#c5b98d','edu-assessment')];
     }else if(action==='film-scene-board'){
       batch=[add(startX,startY,510,260,'لوحة المشاهد · Storyboard','#eee7d7','film-scene-board'),add(startX+12,startY+52,150,170,'مشهد 01 · تأسيس المكان','#d7dfc5','film-scene'),add(startX+180,startY+52,150,170,'مشهد 02 · الحدث الرئيسي','#eee7d7','film-scene'),add(startX+348,startY+52,150,170,'مشهد 03 · الخاتمة','#d7dfc5','film-scene')];
     }else if(action==='film-scene'){
