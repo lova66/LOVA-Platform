@@ -36,6 +36,12 @@ assert(catalog[4].programInfo.every(p => p.status === 'محرك LOVA أصلي' &
 for (const action of ['logo-grid','logo-symbol','brand-palette','type-specimen','logo-safe-area','brand-applications','brand-cover']) assert(app.includes(action), 'Missing native branding engine action: ' + action);
 assert(app.includes('function executeNativeEngine(action)'), 'Brand identity engine actions must be implemented');
 assert(app.includes("button.addEventListener('click',()=>executeNativeEngine(action))"), 'Brand identity engine controls must be actionable');
+assert.deepEqual(Array.from(catalog[7].programs), ['تخطيط الحقول','تصميم شبكة الري','تخطيط المحاصيل وتقدير المساحات']);
+assert.equal(catalog[7].programInfo.length, 3, 'Agriculture specialty must document all three native engines');
+assert(catalog[7].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Agriculture engines must disclose their scope and limits');
+for (const action of ['ag-field-plan','ag-irrigation-plan','ag-crop-layout','ag-area-grid','ag-water-zones']) assert(app.includes(action), 'Missing agriculture engine action: ' + action);
+for (const kind of ['ag-field','ag-irrigation','ag-crops']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing specialized agriculture canvas renderer: ' + kind);
+assert(app.includes("specialty.id === 'agriculture'"), 'Agriculture workbench must expose its native actions');
 assert.deepEqual(Array.from(catalog[6].programs), ['مخطط واجهات المستخدم','خريطة تدفق الشاشات','مخطط بنية التطبيق']);
 assert.equal(catalog[6].programInfo.length, 3, 'Web and app specialty must document all three native engines');
 assert(catalog[6].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Web/app engines must disclose their scope and limits');
