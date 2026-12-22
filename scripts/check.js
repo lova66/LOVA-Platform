@@ -619,3 +619,26 @@ const artsPlanHost=new TestElement('div');
 artsSandbox.window.LOVA_ARTS_SUITE.mount({tools:artsPlanHost,programName:'تخطيط العمل الفني',addItems:batch=>{artsHistory++;artsItems.push(...batch)},getItems:()=>artsItems});
 for(const label of ['إنشاء مخطط العمل الفني','إضافة منطقة رئيسية','إضافة منطقة ثانوية','إضافة نقطة تركيز','إضافة طبقة خلفية','إضافة طبقة تفاصيل','إضافة ملاحظة تكوين','إضافة عينة لون','تصدير التكوين SVG','تصدير سجل العناصر CSV','تصدير بيانات العمل JSON'])assert(findArtsButton(artsPlanHost,label),'Missing art planning tool: '+label);
 findArtsButton(artsPlanHost,'إضافة نقطة تركيز').click();assert.equal(artsItems.at(-1).arts.kind,'focalPoint');assert(artsHistory>0,'Arts edits must enter project history');
+
+
+assert(app.includes("specialty.id === 'survey' && programName && window.LOVA_SURVEY_SUITE"),'Survey suite must mount in shared workbench');
+assert(html.includes('survey-suite.js')&&sw.includes('survey-suite.js'),'Survey suite must load and cache offline');
+assert(sw.includes("lova-static-v26"),'Service worker cache version must advance for survey engine');
+const surveySource=fs.readFileSync('survey-suite.js','utf8');
+const surveySandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},URL:{createObjectURL:()=>'',revokeObjectURL:()=>{}},Blob:function(){}};
+vm.runInNewContext(surveySource,surveySandbox);
+assert.deepEqual(Array.from(surveySandbox.window.LOVA_SURVEY_SUITE.programs),Array.from(catalog[23].programs),'Both exact survey and GIS program names must have engines');
+let surveyItems=[],surveyHistory=0;
+const findSurveyButton=(node,label)=>{if(node.tagName==='button'&&node.textContent===label)return node;for(const child of node.children||[]){const found=findSurveyButton(child,label);if(found)return found;}return null;};
+for(const program of catalog[23].programs){const host=new TestElement('div');surveySandbox.window.LOVA_SURVEY_SUITE.mount({tools:host,programName:program,addItems:batch=>{surveyHistory++;surveyItems.push(...batch)},getItems:()=>surveyItems});assert(host.children.some(n=>n.tagName==='button'),'Survey/GIS engine panel missing: '+program);}
+const siteHost=new TestElement('div');
+surveySandbox.window.LOVA_SURVEY_SUITE.mount({tools:siteHost,programName:'مخطط المسح الموقعي',addItems:batch=>{surveyHistory++;surveyItems.push(...batch)},getItems:()=>surveyItems});
+for(const label of ['إنشاء مخطط المسح الموقعي','إضافة نقطة مسح','إضافة حد / منطقة','إضافة قياس مسافة','إضافة ملاحظة ميدانية','تصدير معاينة SVG','تصدير سجل العناصر CSV','تصدير بيانات المسح JSON'])assert(findSurveyButton(siteHost,label),'Missing site-survey action: '+label);
+findSurveyButton(siteHost,'إضافة نقطة مسح').click();assert.equal(surveyItems.at(-1).survey.geometry.type,'Point');assert.deepEqual(Array.from(surveyItems.at(-1).survey.geometry.coordinates),[100,100]);
+findSurveyButton(siteHost,'إضافة قياس مسافة').click();assert.equal(surveyItems.at(-1).survey.geometry.type,'LineString');
+const gisHost=new TestElement('div');
+surveySandbox.window.LOVA_SURVEY_SUITE.mount({tools:gisHost,programName:'طبقات GIS المبسطة',addItems:batch=>{surveyHistory++;surveyItems.push(...batch)},getItems:()=>surveyItems});
+for(const label of ['إنشاء لوحة طبقات GIS','إضافة طبقة','إضافة معلم نقطي','إضافة معلم خطي','إضافة معلم منطقة','إضافة سمة للمعلم','إضافة ملاحظة للطبقة','تصدير معاينة SVG','تصدير سجل العناصر CSV','تصدير بيانات المسح JSON'])assert(findSurveyButton(gisHost,label),'Missing GIS action: '+label);
+findSurveyButton(gisHost,'إضافة معلم منطقة').click();assert.equal(surveyItems.at(-1).survey.geometry.type,'Polygon');
+findSurveyButton(gisHost,'إضافة سمة للمعلم').click();assert(Object.hasOwn(surveyItems.at(-1).survey.attributes,'الوصف'),'GIS attributes must be editable on the latest project feature');
+assert(surveyHistory>0,'Survey/GIS edits must enter project history');
