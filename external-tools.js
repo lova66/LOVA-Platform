@@ -3,6 +3,7 @@
 window.LOVA_EXTERNAL_TOOLS = [
   {
     "slug": "architecture",
+    "lova_specialty_id": "architecture",
     "name_ar": "العمارة والتصميم المعماري",
     "name_en": "Architecture",
     "tools": [
@@ -58,6 +59,7 @@ window.LOVA_EXTERNAL_TOOLS = [
   },
   {
     "slug": "interior-design",
+    "lova_specialty_id": "interior",
     "name_ar": "التصميم الداخلي والديكور",
     "name_en": "Interior Design",
     "tools": [
@@ -101,6 +103,7 @@ window.LOVA_EXTERNAL_TOOLS = [
   },
   {
     "slug": "civil-structural",
+    "lova_specialty_id": "civil",
     "name_ar": "الهندسة المدنية والإنشائية",
     "name_en": "Civil & Structural Engineering",
     "tools": [
@@ -150,6 +153,7 @@ window.LOVA_EXTERNAL_TOOLS = [
   },
   {
     "slug": "landscape",
+    "lova_specialty_id": null,
     "name_ar": "تنسيق الحدائق والمناظر الطبيعية",
     "name_en": "Landscape Design",
     "tools": [
@@ -199,6 +203,7 @@ window.LOVA_EXTERNAL_TOOLS = [
   },
   {
     "slug": "graphic-design",
+    "lova_specialty_id": "graphic",
     "name_ar": "التصميم الجرافيكي",
     "name_en": "Graphic Design",
     "tools": [
@@ -248,6 +253,7 @@ window.LOVA_EXTERNAL_TOOLS = [
   },
   {
     "slug": "brand-identity",
+    "lova_specialty_id": "branding",
     "name_ar": "الشعارات والهوية البصرية",
     "name_en": "Logo & Brand Identity",
     "tools": [
@@ -297,6 +303,7 @@ window.LOVA_EXTERNAL_TOOLS = [
   },
   {
     "slug": "software-development",
+    "lova_specialty_id": "programming",
     "name_ar": "البرمجة وتطوير البرمجيات",
     "name_en": "Software Development",
     "tools": [
@@ -352,6 +359,7 @@ window.LOVA_EXTERNAL_TOOLS = [
   },
   {
     "slug": "agriculture",
+    "lova_specialty_id": "agriculture",
     "name_ar": "الزراعة والعلوم الزراعية",
     "name_en": "Agriculture",
     "tools": [
@@ -407,6 +415,7 @@ window.LOVA_EXTERNAL_TOOLS = [
   },
   {
     "slug": "health-sciences",
+    "lova_specialty_id": "health",
     "name_ar": "العلوم الصحية والطبية",
     "name_en": "Health & Medical Sciences",
     "tools": [
@@ -462,6 +471,7 @@ window.LOVA_EXTERNAL_TOOLS = [
   },
   {
     "slug": "natural-sciences",
+    "lova_specialty_id": "science",
     "name_ar": "العلوم الطبيعية والمخبرية",
     "name_en": "Natural Sciences",
     "tools": [
@@ -517,6 +527,7 @@ window.LOVA_EXTERNAL_TOOLS = [
   },
   {
     "slug": "mechanical-engineering",
+    "lova_specialty_id": "mechanical",
     "name_ar": "الهندسة الميكانيكية",
     "name_en": "Mechanical Engineering",
     "tools": [
@@ -566,6 +577,7 @@ window.LOVA_EXTERNAL_TOOLS = [
   },
   {
     "slug": "electrical-electronics",
+    "lova_specialty_id": "electrical",
     "name_ar": "الهندسة الكهربائية والإلكترونية",
     "name_en": "Electrical & Electronics Engineering",
     "tools": [
@@ -621,6 +633,7 @@ window.LOVA_EXTERNAL_TOOLS = [
   },
   {
     "slug": "industrial-engineering",
+    "lova_specialty_id": "industrial",
     "name_ar": "الهندسة الصناعية",
     "name_en": "Industrial Engineering",
     "tools": [
@@ -670,6 +683,7 @@ window.LOVA_EXTERNAL_TOOLS = [
   },
   {
     "slug": "environment-energy",
+    "lova_specialty_id": "environment",
     "name_ar": "البيئة والطاقة المتجددة",
     "name_en": "Environmental & Energy Engineering",
     "tools": [
@@ -719,6 +733,7 @@ window.LOVA_EXTERNAL_TOOLS = [
   },
   {
     "slug": "product-design",
+    "lova_specialty_id": "product",
     "name_ar": "التصميم الصناعي وتصميم المنتجات",
     "name_en": "Industrial & Product Design",
     "tools": [
@@ -762,6 +777,7 @@ window.LOVA_EXTERNAL_TOOLS = [
   },
   {
     "slug": "fashion-design",
+    "lova_specialty_id": "fashion",
     "name_ar": "الأزياء وتصميم الملابس",
     "name_en": "Fashion & Apparel Design",
     "tools": [
@@ -805,6 +821,7 @@ window.LOVA_EXTERNAL_TOOLS = [
   },
   {
     "slug": "photography",
+    "lova_specialty_id": "photo",
     "name_ar": "التصوير الفوتوغرافي",
     "name_en": "Photography",
     "tools": [
@@ -848,6 +865,7 @@ window.LOVA_EXTERNAL_TOOLS = [
   },
   {
     "slug": "arts-drawing",
+    "lova_specialty_id": "arts",
     "name_ar": "الفنون والرسم",
     "name_en": "Arts & Drawing",
     "tools": [
@@ -897,6 +915,7 @@ window.LOVA_EXTERNAL_TOOLS = [
   },
   {
     "slug": "film-production",
+    "lova_specialty_id": "film",
     "name_ar": "السينما والإنتاج المرئي",
     "name_en": "Film & Visual Production",
     "tools": [
@@ -952,6 +971,7 @@ window.LOVA_EXTERNAL_TOOLS = [
   },
   {
     "slug": "education",
+    "lova_specialty_id": "education",
     "name_ar": "التعليم والتصميم التعليمي",
     "name_en": "Education & Instructional Design",
     "tools": [
@@ -1001,6 +1021,7 @@ window.LOVA_EXTERNAL_TOOLS = [
   },
   {
     "slug": "game-development",
+    "lova_specialty_id": null,
     "name_ar": "تطوير الألعاب",
     "name_en": "Game Development",
     "tools": [
@@ -1056,6 +1077,7 @@ window.LOVA_EXTERNAL_TOOLS = [
   },
   {
     "slug": "business-marketing",
+    "lova_specialty_id": "business",
     "name_ar": "إدارة الأعمال والتسويق",
     "name_en": "Business & Marketing",
     "tools": [
@@ -1105,6 +1127,7 @@ window.LOVA_EXTERNAL_TOOLS = [
   },
   {
     "slug": "transport-automotive",
+    "lova_specialty_id": null,
     "name_ar": "النقل والسيارات",
     "name_en": "Transport & Automotive",
     "tools": [
@@ -1160,6 +1183,7 @@ window.LOVA_EXTERNAL_TOOLS = [
   },
   {
     "slug": "geography-urban-planning",
+    "lova_specialty_id": "urban",
     "name_ar": "الجغرافيا والتخطيط الحضري",
     "name_en": "Geography & Urban Planning",
     "tools": [
