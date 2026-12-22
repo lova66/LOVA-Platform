@@ -35,6 +35,15 @@ assert.equal(externalCatalog.length, 24, 'External tools directory must preserve
 assert.equal(externalCatalog.reduce((sum, group) => sum + group.tools.length, 0), 173, 'External tools directory must preserve all 173 active specialty assignments');
 assert.equal(new Set(externalCatalog.flatMap(group => group.tools.map(tool => tool.name_en.trim().toLowerCase()))).size, 131, 'External tools directory must report 131 distinct names');
 assert.equal(inactiveExternalCatalog.length, 6, 'Inactive specialty records must remain separate from active directory');
+
+const mappedExternal = externalCatalog.filter(group => group.lova_specialty_id);
+const unmappedExternal = externalCatalog.filter(group => !group.lova_specialty_id);
+assert.equal(mappedExternal.length, 21, '21 active external groups must map to an existing LOVA specialty');
+assert.equal(unmappedExternal.length, 3, 'Three external DB groups must remain explicitly unmapped');
+assert(mappedExternal.every(group => catalog.some(specialty => specialty.id === group.lova_specialty_id)), 'Every mapped external group must reference a real LOVA specialty');
+assert(unmappedExternal.every(group => ['landscape','game-development','transport-automotive'].includes(group.slug)), 'Only the three known unmatched DB groups may remain unmapped');
+assert(app.includes('تخصص LOVA') && app.includes('مجموعة قاعدة بيانات بلا مقابل'), 'External directory filters must distinguish LOVA specialties from unmatched DB groups');
+
 assert(app.includes('function initExternalToolsDirectory()'), 'External tools directory must render in the app');
 assert(app.includes("tool.type==='web_app'?'تطبيق ويب خارجي · غير مدمج':'برنامج خارجي · غير مدمج'"), 'External tools must be clearly labelled as not embedded');
 assert.equal(catalog.length, 24, 'LOVA must declare 24 specialties');
