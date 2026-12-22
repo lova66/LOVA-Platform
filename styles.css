@@ -78,3 +78,12 @@
 .external-tool-state{flex:0 0 auto;font-style:normal;font-size:9px;color:#805b36;background:#fbf0e2;border:1px solid #eed8bd;border-radius:6px;padding:4px 6px}
 .external-tool-empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:22px}
 @media(max-width:760px){.external-catalog{padding:15px}.external-catalog-controls{grid-template-columns:1fr}.external-tools-grid{grid-template-columns:1fr}.external-catalog .section-heading{align-items:flex-start;flex-direction:column}.external-catalog-total{white-space:normal}}
+
+/* LOVA SCAD-2D parametric editor */
+.scad-workspace{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:start;width:100%;margin-top:12px;padding:12px;border:1px solid #d8d9c9;border-radius:12px;background:#fffdf8}
+.scad-workspace strong,.scad-workspace p{grid-column:1/-1}
+.scad-workspace strong{color:#35432d;font-size:13px}
+.scad-workspace p{margin:0;color:#6e715f;font-size:11px;line-height:1.7}
+.scad-workspace textarea{grid-column:1/-1;width:100%;min-height:190px;resize:vertical;direction:ltr;text-align:left;white-space:pre;font:12px/1.6 ui-monospace,monospace;color:#e9eadf;background:#20291f;border:1px solid #526044;border-radius:8px;padding:12px;tab-size:2}
+.scad-workspace .scad-result{grid-column:1/-1;padding:7px 9px;background:#f1f1e8;border-radius:7px}
+@media(max-width:760px){.scad-workspace{grid-template-columns:1fr}.scad-workspace .engine-action{width:100%}}
