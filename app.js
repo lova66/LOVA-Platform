@@ -149,7 +149,8 @@
     if (specialty.id === 'survey' && programName && window.LOVA_SURVEY_SUITE) {
       window.LOVA_SURVEY_SUITE.mount({tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر المسح وGIS إلى المشروع.';},
-        getItems:()=>items
+        getItems:()=>items,
+        updateItem:(previous,next)=>{const index=items.indexOf(previous);if(index<0)return;recordHistory();items[index]=next;selected=index;draw();$('canvasMessage').textContent='تم تحديث سمات عنصر GIS وتسجيل التعديل.';}
       });
     }
     if (specialty.id === 'agriculture' && programName && window.LOVA_AGRICULTURE_SUITE) {
