@@ -1,16 +1,17 @@
 /* LOVA native specialty workbench catalog.
    These are in-platform work modes, not claims of compatibility with commercial software. */
 window.LOVA_CATALOG = [
-  {id:"architecture",name:"الهندسة المعمارية",programs:["Blender","FreeCAD","BlenderBIM / Bonsai","LibreCAD","OpenSCAD","OpenStudio","That Open Engine","Speckle"],workModes:["مخططات معمارية 2D","تخطيط الكتل والواجهات","دراسة المساحات والوظائف"],programInfo:[
-    {name:"Blender",status:"محرك LOVA ثلاثي الأبعاد أولي",detail:"مساحة نمذجة LOVA تنشئ صناديق وأسطوانات بإحداثيات XYZ وتعرض معاينة إسقاطية وتصدر OBJ. لا تشغّل Blender ولا تفتح BLEND أو توفر خامات وتحريكاً."},
-    {name:"FreeCAD",status:"محرر LOVA Parametric Sketch 2D",detail:"ينشئ مستطيلات ودوائر بأبعاد mm كعناصر قابلة للتحرير والتصدير. لا يشغّل نواة FreeCAD ولا يفتح FCStd أو يحل القيود الهندسية."},
-    {name:"BlenderBIM / Bonsai",status:"مدير بيانات BIM من LOVA",detail:"يسند أنواع IFC وخصائص الطابق والمادة وتصنيف الحريق ويصدر سجل BIM JSON. لا يشغّل Bonsai ولا ينتج IFC STEP معتمداً."},
-    {name:"LibreCAD",status:"تبادل DXF محدود",detail:"استيراد DXF ASCII للكيانات LINE وCIRCLE وتصدير DXF R12 لعناصر LOVA المدعومة. لا يشغّل LibreCAD ولا يقرأ DWG أو كل كيانات DXF."},
-    {name:"OpenSCAD",status:"محرك LOVA SCAD-2D محدود",detail:"محرر ومفسر لأوامر square/circle/translate/color ثنائية الأبعاد فقط. لا يدعم CSG أو 3D أو لغة SCAD الكاملة ولا يدمج محرك OpenSCAD الرسمي."},
-    {name:"OpenStudio",status:"حاسبة طاقة LOVA أولية",detail:"تقدير مبسط للتدفئة والتبريد من المساحة ومعامل U ودرجات الأيام والتشغيل. ليست محاكاة OpenStudio/EnergyPlus ولا تستخدم طقساً فعلياً."},
-    {name:"That Open Engine",status:"قارئ بيانات IFC من LOVA",detail:"يفهرس أسماء ومعرّفات مجموعة من كيانات IFC STEP النصية. ليس That Open Engine ولا عارض BIM ثلاثي الأبعاد ولا يحلل الهندسة الكاملة."},
-    {name:"Speckle",status:"حزم تبادل محلية من LOVA",detail:"استيراد وتصدير حزم JSON محلية لعناصر المشروع وبيانات BIM. لا يوجد اتصال بخادم Speckle أو مصادقة أو مزامنة سحابية."}
-  ],tools:["مخطط معماري 2D","رسم الجدران","إضافة الأبواب والنوافذ","توزيع الفراغات","قياس المساحات","خصائص العناصر","تصدير DXF / SVG / JSON"]},
+  {id:"architecture",name:"الهندسة المعمارية",programs:["FreeCAD","Blender","LibreCAD","OpenSCAD","QGIS","IfcOpenShell","BlenderBIM / Bonsai","Inkscape","Krita"],workModes:["التصميم الهندسي والنمذجة ثلاثية الأبعاد","النمذجة والإظهار ثلاثي الأبعاد","الرسم الهندسي ثنائي الأبعاد","التصميم الهندسي القائم على الكود","المعلومات الجغرافية والخرائط","التعامل البرمجي مع ملفات IFC","بيئة BIM وسير العمل","المخططات والرسوم التوضيحية","معالجة الرسومات والرسم"],programInfo:[
+    {name:"FreeCAD",status:"محرك LOVA Parametric Sketch قيد التطوير",detail:"إنشاء وتحرير أشكال هندسية بارامترية ثنائية الأبعاد بوحدات mm وتصدير DXF/SVG. لا يشغّل نواة FreeCAD ولا يفتح FCStd أو يحل جميع القيود الهندسية."},
+    {name:"Blender",status:"محرك LOVA ثلاثي الأبعاد قيد التطوير",detail:"إنشاء مجسمات هندسية أساسية بإحداثيات XYZ ومعاينة إسقاطية وتصدير OBJ. لا يشغّل Blender ولا يفتح BLEND أو يوفر محاكاة وخامات وتحريكاً كاملاً."},
+    {name:"LibreCAD",status:"محرر وتبادل DXF محدود",detail:"إنشاء وتحرير عناصر CAD المدعومة واستيراد DXF ASCII لخطوط ودوائر وتصدير DXF R12. لا يقرأ DWG أو جميع كيانات DXF ولا يشغّل LibreCAD."},
+    {name:"OpenSCAD",status:"محرك LOVA SCAD-2D محدود",detail:"محرر ومفسر آمن لمجموعة موثقة من أوامر square/circle/translate/color ثنائية الأبعاد. لا يدعم CSG أو النمذجة ثلاثية الأبعاد أو لغة SCAD كاملة."},
+    {name:"QGIS",status:"محرر طبقات جغرافية LOVA أولي",detail:"استيراد GeoJSON والتحقق من المعالم وعرض سجل الطبقات وإضافة نقاط جغرافية وتصدير GeoJSON/CSV. لا يشغّل QGIS ولا يقدم نظام إسقاطات أو تحليلات GIS متقدمة."},
+    {name:"IfcOpenShell",status:"قارئ بيانات IFC من LOVA",detail:"قراءة كيانات IFC STEP النصية وفهرستها حسب النوع والمعرّف والاسم وتصدير JSON/CSV. لا يشغّل مكتبة IfcOpenShell ولا يحلل المجسمات أو العلاقات الهندسية كاملة."},
+    {name:"BlenderBIM / Bonsai",status:"مدير بيانات BIM من LOVA",detail:"إسناد نوع IFC والطابق والمادة وتصنيف الحريق وخصائص العنصر وتصدير سجل BIM JSON. لا يشغّل Bonsai ولا ينتج IFC STEP معتمداً."},
+    {name:"Inkscape",status:"استوديو متجهي LOVA",detail:"إنشاء أشكال متجهية أساسية وتحرير خصائصها وتصدير SVG. لا يفتح ملفات SVG المعقدة بكامل خصائصها ولا يشغّل Inkscape."},
+    {name:"Krita",status:"لوحة رسم نقطية LOVA",detail:"لوحة رسم نقطية بفرشاة وممحاة واختيار لون وحجم وتصدير PNG. لا توفر جميع فرش Krita أو إدارة ملفات KRA والطبقات الاحترافية."}
+  ],tools:["رسم المخططات","الجدران والأبواب والنوافذ","الأبعاد والقياسات","حساب المساحات","الطوابق","تنظيم العناصر","النمذجة","عرض الواجهات","معاينة التصميم","جداول الكميات","استيراد وتصدير الملفات المدعومة"]},
   {id:"interior",name:"التصميم الداخلي",programs:["3ds Max + V-Ray","AutoCAD","SketchUp","Revit","Blender","Enscape","Twinmotion","Chief Architect"],workModes:["تخطيط الفراغات الداخلية","توزيع الأثاث","لوحة المواد والألوان"],programInfo:[
     {name:"3ds Max + V-Ray",status:"محرك LOVA Mesh وOBJ مستقل",detail:"إنشاء عناصر Mesh صندوقية وأسطوانية وأرضية، وتصدير هندسة OBJ. لا يوفر V-Ray أو تصييراً واقعياً أو ملفات MAX."},
     {name:"AutoCAD",status:"محرر مخطط LOVA مع DXF R12",detail:"إنشاء عناصر جدران وفتحات وقياسات وطبقات وتصدير DXF ASCII R12 محدود. لا يفتح DWG ولا يشغّل AutoCAD."},
