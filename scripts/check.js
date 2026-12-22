@@ -45,6 +45,12 @@ assert.deepEqual(Array.from(catalog[12].programs), ['تخطيط خطوط الإ�
 
 assert.deepEqual(Array.from(catalog[13].programs), ['تقييم الأثر البيئي','تخطيط موارد الطاقة']);
 
+assert.deepEqual(Array.from(catalog[15].programs), ['مخطط قطعة الأثاث','قائمة القص والتجميع']);
+assert.equal(catalog[15].programInfo.length, 2, 'Furniture specialty must document both native engines');
+assert(catalog[15].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Furniture engines must disclose their scope and manufacturing limits');
+for (const action of ['furniture-plan','furniture-panel','furniture-dimension','furniture-cutlist','furniture-cut-part','furniture-assembly-note']) assert(app.includes("action==='"+action+"'"), 'Missing furniture engine action: ' + action);
+for (const kind of ['furniture-board','furniture-panel','furniture-dimension','furniture-cutlist','furniture-cut-part','furniture-assembly-note']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing furniture canvas renderer: ' + kind);
+assert(app.includes("specialty.id === 'furniture'"), 'Furniture workbench must expose native actions');
 assert.deepEqual(Array.from(catalog[14].programs), ['تخطيط المنتج ومكوناته','لوحة مواصفات المنتج']);
 assert.equal(catalog[14].workModes.length, 2, 'Product design specialty must preserve two declared work modes');
 assert.equal(catalog[14].programInfo.length, 2, 'Product design specialty must document both native engines');
