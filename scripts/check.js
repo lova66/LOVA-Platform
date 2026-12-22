@@ -816,7 +816,7 @@ assert(healthBehaviorHistory>=8,'Health suite additions must enter the shared pr
   assert(envItems.some(o=>o.environment?.mitigation?.status==='proposed'),'Mitigation must be stored as a proposed action');
   findSuiteButton(impact,'تصدير معاينة SVG').click();assert(envRuntime.blobs.some(b=>b.type==='image/svg+xml'),'Environment suite must export actual SVG Blob');
   const energy=mountEnv(catalog[13].programs[1]);
-  findSuiteButton(energy,'إنشاء لوحة موارد الطاقة').click();findSuiteButton(energy,'إضافة مصدر طاقة').click();findSuiteButton(energy,'إضافة حمل / استهلاك').click();
+  findSuiteButton(energy,'إنشاء لوحة موارد الطاقة').click();findSuiteButton(energy,'إضافة مصدر طاقة').click();findSuiteButton(energy,'إضافة حمل / مورد مستهلك').click();
   assert(envItems.some(o=>o.environment?.energy?.role==='supply'),'Energy source must be stored');
   assert(envItems.some(o=>o.environment?.energy?.role==='load'),'Energy load must be stored');
   assert(envHistory>=5,'Environment operations must enter project history');
