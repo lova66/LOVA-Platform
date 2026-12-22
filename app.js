@@ -31,6 +31,24 @@
       chip.textContent = name;
       tools.appendChild(chip);
     });
+    if (specialty.id === 'interior') {
+      const actions=[
+        ['interior-plan','إنشاء مخطط توزيع داخلي'],
+        ['interior-sofa','إضافة أريكة'],
+        ['interior-bed','إضافة سرير'],
+        ['interior-table','إضافة طاولة طعام'],
+        ['interior-storage','إضافة وحدة تخزين'],
+        ['interior-light','إضافة نقطة إضاءة'],
+        ['interior-material-board','إنشاء لوحة مواد وألوان']
+      ];
+      const note=document.createElement('p');note.className='engine-note';
+      note.textContent='محرك LOVA للتخطيط الداخلي ثنائي الأبعاد: توزيع فراغات وأثاث وعناصر إضاءة ولوحة مواد قابلة للتحرير والتصدير. لا يشغّل 3ds Max أو V-Ray أو SketchUp أو Revit.';
+      tools.appendChild(note);
+      actions.forEach(([action,label])=>{
+        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
+        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+      });
+    }
     if (specialty.id === 'architecture') {
       const actions = [
         ['arch-plan','إنشاء مخطط منزل نموذجي'],
@@ -328,6 +346,24 @@
     if(showAxes){ctx.save();ctx.strokeStyle='#9da38b';ctx.lineWidth=1;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#687342';ctx.font='10px sans-serif';ctx.fillText('X',w-14,h/2-7);ctx.fillText('Y',w/2+8,12);ctx.restore();}
     syncItemProperties();
     items.forEach((it,i)=>{
+      if(it.kind==='interior-room'||it.kind==='interior-wall'||it.kind==='interior-sofa'||it.kind==='interior-bed'||it.kind==='interior-table'||it.kind==='interior-storage'||it.kind==='interior-light'||it.kind==='interior-material-board'||it.kind==='interior-material'){
+        ctx.save();
+        const selectedStroke=i===selected?'#d47b3d':'#59663c';
+        if(it.kind==='interior-wall'){
+          ctx.fillStyle=it.color||'#687342';ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeStyle=selectedStroke;ctx.strokeRect(it.x,it.y,it.w,it.h);
+        }else if(it.kind==='interior-light'){
+          ctx.fillStyle='#f3c76c';ctx.strokeStyle=selectedStroke;ctx.lineWidth=2;ctx.beginPath();ctx.arc(it.x+it.w/2,it.y+it.h/2,Math.max(7,it.w/2),0,Math.PI*2);ctx.fill();ctx.stroke();
+          ctx.strokeStyle='#d47b3d';ctx.beginPath();ctx.moveTo(it.x+it.w/2,it.y-7);ctx.lineTo(it.x+it.w/2,it.y+it.h+7);ctx.moveTo(it.x-7,it.y+it.h/2);ctx.lineTo(it.x+it.w+7,it.y+it.h/2);ctx.stroke();
+        }else{
+          ctx.fillStyle=(it.color||'#d7dfc5')+'88';ctx.strokeStyle=selectedStroke;ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);
+          if(it.kind==='interior-sofa'){ctx.strokeRect(it.x+8,it.y+8,it.w-16,it.h-16);ctx.beginPath();ctx.moveTo(it.x+it.w/3,it.y+8);ctx.lineTo(it.x+it.w/3,it.y+it.h-8);ctx.moveTo(it.x+it.w*2/3,it.y+8);ctx.lineTo(it.x+it.w*2/3,it.y+it.h-8);ctx.stroke();}
+          if(it.kind==='interior-bed'){ctx.fillStyle='#fffdf8';ctx.fillRect(it.x+8,it.y+8,it.w-16,Math.min(38,it.h*.22));ctx.strokeRect(it.x+8,it.y+8,it.w-16,Math.min(38,it.h*.22));}
+          if(it.kind==='interior-table'){ctx.beginPath();ctx.moveTo(it.x+it.w/2,it.y);ctx.lineTo(it.x+it.w/2,it.y+it.h);ctx.stroke();}
+          if(it.name){ctx.fillStyle='#303728';ctx.font='11px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);}
+        }
+        if(i===selected){ctx.fillStyle='#d47b3d';ctx.fillRect(it.x+it.w-4,it.y+it.h-4,8,8);}
+        ctx.restore();return;
+      }
       if(it.kind==='arch-room'||it.kind==='arch-wall'||it.kind==='arch-door'||it.kind==='arch-window'||it.kind==='arch-dimension'||it.kind==='arch-grid'||it.kind==='arch-note'){
         ctx.save();
         const stroke=i===selected?'#d47b3d':'#59663c';
@@ -528,7 +564,43 @@
     const add=(x,y,w,h,name,color,kind='brand')=>({x,y,w,h,name,color,kind});
     const startX=30+(items.length%3)*18,startY=30+(items.length%4)*16;
     let batch=[];
-    if(action==='arch-plan'){
+    if(action==='interior-plan'){
+      batch=[
+        add(startX,startY,520,360,'المخطط الداخلي · مساحة 13 × 9 م','#eee7d7','interior-room'),
+        add(startX,startY,520,12,'جدار شمالي','#687342','interior-wall'),
+        add(startX,startY+348,520,12,'جدار جنوبي','#687342','interior-wall'),
+        add(startX,startY,12,360,'جدار غربي','#687342','interior-wall'),
+        add(startX+508,startY,12,360,'جدار شرقي','#687342','interior-wall'),
+        add(startX+310,startY+12,10,336,'فاصل منطقة النوم','#687342','interior-wall'),
+        add(startX+12,startY+215,298,10,'فاصل المعيشة والخدمات','#687342','interior-wall'),
+        add(startX+42,startY+55,180,80,'أريكة رئيسية · 3 مقاعد','#d7dfc5','interior-sofa'),
+        add(startX+110,startY+150,100,45,'طاولة وسط','#c5b98d','interior-table'),
+        add(startX+350,startY+60,125,180,'سرير مزدوج','#e7d6bd','interior-bed'),
+        add(startX+30,startY+245,115,70,'وحدة تخزين','#9a9b83','interior-storage'),
+        add(startX+190,startY+260,60,60,'طاولة طعام','#d7dfc5','interior-table'),
+        add(startX+260,startY+55,18,18,'إضاءة سقفية 01','#d47b3d','interior-light'),
+        add(startX+430,startY+275,18,18,'إضاءة سقفية 02','#d47b3d','interior-light')
+      ];
+    }else if(action==='interior-sofa'){
+      batch=[add(startX,startY,190,78,'أريكة · 3 مقاعد','#d7dfc5','interior-sofa')];
+    }else if(action==='interior-bed'){
+      batch=[add(startX,startY,130,190,'سرير مزدوج','#e7d6bd','interior-bed')];
+    }else if(action==='interior-table'){
+      batch=[add(startX,startY,110,70,'طاولة / سطح عمل','#c5b98d','interior-table')];
+    }else if(action==='interior-storage'){
+      batch=[add(startX,startY,150,55,'وحدة تخزين','#9a9b83','interior-storage')];
+    }else if(action==='interior-light'){
+      batch=[add(startX,startY,22,22,'نقطة إضاءة','#d47b3d','interior-light')];
+    }else if(action==='interior-material-board'){
+      batch=[
+        add(startX,startY,360,190,'لوحة المواد والألوان','#eee7d7','interior-material-board'),
+        add(startX+16,startY+48,58,92,'خشب طبيعي','#c5b98d','interior-material'),
+        add(startX+88,startY+48,58,92,'حجر فاتح','#d8d2c4','interior-material'),
+        add(startX+160,startY+48,58,92,'قماش زيتي','#687342','interior-material'),
+        add(startX+232,startY+48,58,92,'معدن دافئ','#d47b3d','interior-material'),
+        add(startX+304,startY+48,40,92,'زجاج','#b8d4d7','interior-material')
+      ];
+    }else if(action==='arch-plan'){
       batch=[
         add(startX,startY,560,390,'حدود المخطط · 14 × 10 م','#eee7d7','arch-room'),
         add(startX,startY,560,12,'جدار خارجي شمالي','#687342','arch-wall'),
