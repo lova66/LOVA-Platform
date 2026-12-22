@@ -11,9 +11,11 @@ const name=F('اسم العنصر','منطقة جديدة'),detail=F('الوصف
 const fields=E('div',{class:'interior-engine-fields'});[name.wrap,detail.wrap,x.wrap,y.wrap,w.wrap,h.wrap].forEach(n=>fields.appendChild(n));p.append(title,desc,fields);
 const items=()=>getItems().filter(o=>o.health?.suite==='LOVA-HEALTH');
 const pos=()=>{const X=Number(x.input.value),Y=Number(y.input.value),W=Number(w.input.value),H=Number(h.input.value);if(![X,Y,W,H].every(Number.isFinite)||W<=0||H<=0||W>5000||H>5000||Math.abs(X)>10000||Math.abs(Y)>10000)throw Error('تحقق من الموضع والأبعاد؛ يجب أن تكون الأبعاد بين 1 و5000.');return{X,Y,W,H};};
-const add=(kind,label,meta={})=>{const q=pos();addItems([{x:q.X,y:q.Y,w:meta.w||q.W,h:meta.h||q.H,name:name.input.value||label,color:meta.color||'#eee7d7',kind,health:{suite:'LOVA-HEALTH',program:programName,label,description:detail.input.value,...meta}}]);status.textContent='أضيف '+label+' إلى المشروع.';};
+const add=(kind,label,meta={})=>{const q=pos(),workflow=meta.workflow?{...meta.workflow,sequence:meta.workflow.sequence||items().filter(o=>o.health.workflow).length+1,reviewRequired:true}:undefined;addItems([{x:q.X,y:q.Y,w:meta.w||q.W,h:meta.h||q.H,name:name.input.value||label,color:meta.color||'#eee7d7',kind,health:{suite:'LOVA-HEALTH',program:programName,label,description:detail.input.value,...meta,...(workflow?{workflow}:{})}}]);status.textContent='أضيف '+label+' إلى المشروع.';};
 const act=(s,fn)=>p.appendChild(B(s,()=>{try{fn();}catch(e){status.textContent=e.message;}}));
 const json=()=>D('lova-health-'+slug(programName)+'.json',JSON.stringify({format:'LOVA-HEALTH-1',program:programName,items:items()},null,2));
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('\"','&quot;');
+const svg=()=>{const rows=items(),maxX=Math.max(640,...rows.map(o=>Number(o.x||0)+Number(o.w||0)+24)),maxY=Math.max(420,...rows.map(o=>Number(o.y||0)+Number(o.h||0)+48));const shapes=rows.map(o=>{const x=Number(o.x||0),y=Number(o.y||0),w=Number(o.w||160),h=Number(o.h||72),fill=esc(o.color||'#d7dfc5'),label=esc(o.name);const shape=o.kind==='health-decision'?`<polygon points=\"${x+w/2},${y} ${x+w},${y+h/2} ${x+w/2},${y+h} ${x},${y+h/2}\" fill=\"${fill}\" stroke=\"#687342\"/>`:`<rect x=\"${x}\" y=\"${y}\" width=\"${w}\" height=\"${h}\" rx=\"8\" fill=\"${fill}\" stroke=\"#687342\"/>`;return `${shape}<text x=\"${x+w/2}\" y=\"${y+h/2}\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-size=\"14\" fill=\"#263b2d\">${label}</text>`;}).join('');D('lova-health-'+slug(programName)+'.svg',`<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 ${maxX} ${maxY}\"><rect width=\"100%\" height=\"100%\" fill=\"#fffdf6\"/>${shapes}</svg>`,'image/svg+xml');};
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'workspace';
 if(programName==='مخطط إجراءات الرعاية'){
 const role=E('select',{class:'arch-select'});[['step','خطوة إجرائية'],['decision','نقطة قرار'],['record','توثيق'],['handoff','تسليم / إحالة']].forEach(([v,t])=>role.appendChild(new Option(t,v)));const rl=E('label',{class:'arch-field'},'نوع المرحلة');rl.appendChild(role);p.appendChild(rl);
@@ -35,7 +37,7 @@ act('إضافة عنوان توعوي',()=>add('health-poster-title','عنوان
 act('إضافة مساحة رسالة',()=>add('health-message','رسالة توعوية',{education:{role:'body',content:detail.input.value,reviewStatus:'requires-clinical-review'}}));
 act('تصدير قائمة محتوى التوعية CSV',()=>D('lova-health-education.csv',csv([['Role','Title','Content','Review Status'],...items().filter(o=>o.health.education).map(o=>[o.health.education.role,o.name,o.health.education.content||'',o.health.education.reviewStatus||'requires-clinical-review'])]),'text/csv'));
 }
-act('تصدير بيانات مساحة الصحة JSON',json);p.appendChild(status);tools.appendChild(p);
+act('تصدير معاينة SVG',svg);act('تصدير بيانات مساحة الصحة JSON',json);p.appendChild(status);tools.appendChild(p);
 }
 window.LOVA_HEALTH_SUITE={mount,programs:['مخطط إجراءات الرعاية','تنظيم مساحة العيادة','مخطط التوعية الصحية']};
 })();
