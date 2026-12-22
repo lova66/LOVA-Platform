@@ -437,6 +437,7 @@ const assemblyHost=new TestElement('div');mechanicalSandbox.window.LOVA_MECHANIC
 const calcHost=new TestElement('div');mechanicalSandbox.window.LOVA_MECHANICAL_SUITE.mount({tools:calcHost,programName:'حسابات هندسية أولية',addItems:batch=>{mechanicalHistory++;mechanicalItems.push(...batch)},getItems:()=>mechanicalItems,getSelectedItem:()=>mechanicalItems.at(-1)||null,recordHistory:()=>mechanicalHistory++,refresh:()=>{}});const stressButton=findMechanicalButton(calcHost,'حساب الإجهاد المحوري الأولي');assert(stressButton);stressButton.click();assert.equal(mechanicalItems.at(-1).mechanical.calculation.stressMPa,10,'1000 N / 100 mm² should equal 10 MPa');assert(mechanicalHistory>0,'Mechanical edits must enter project history');
 
 
+{
 const programmingSource=fs.readFileSync('programming-suite.js','utf8');
 const programmingSandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},Option:function(label,value){this.text=label;this.value=value;}};
 vm.runInNewContext(programmingSource,programmingSandbox);
@@ -463,6 +464,8 @@ const uiHost=new TestElement('div');webappSandbox.window.LOVA_WEBAPP_SUITE.mount
 const flowHost=new TestElement('div');webappSandbox.window.LOVA_WEBAPP_SUITE.mount({tools:flowHost,programName:'خريطة تدفق الشاشات',addItems:batch=>{webappHistory++;webappItems.push(...batch)},getItems:()=>webappItems,getSelectedItem:()=>webappItems.at(-1)||null,recordHistory:()=>webappHistory++,refresh:()=>{}});const routeButton=findWebappButton(flowHost,'إنشاء مسار مستخدم أساسي');assert(routeButton);routeButton.click();assert.equal(webappItems.filter(o=>o.webapp?.program==='خريطة تدفق الشاشات').length,4,'User flow should create four screen nodes');
 assert(webappHistory>0,'Webapp authoring actions must participate in project history');
 
+
+}
 
 assert(app.includes("specialty.id === 'electrical' && programName && window.LOVA_ELECTRICAL_SUITE"),'Electrical suite must mount in the shared workbench');
 assert(html.includes('electrical-suite.js')&&sw.includes('electrical-suite.js'),'Electrical suite must load and cache offline');
