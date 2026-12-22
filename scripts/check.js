@@ -265,6 +265,8 @@ assert.equal(scadModel[0].kind, 'scad-square');
 assert.equal(scadModel[1].kind, 'scad-circle');
 assert.equal(scadModel[1].x, 400, 'Translated circle must use millimetre-to-canvas scale');
 assert.throws(() => scad.compile('cube([10,10,10]);'), /غير مدعومة/, 'Unsupported 3D commands must fail clearly');
+assert.throws(() => scad.compile('union() { square([10,10]); }'), /غير مدعومة/, 'Boolean union must not be claimed by the 2D subset');
+assert.throws(() => scad.compile('translate([1,2,3]) { square([10,10]); }'), /ثنائي الأبعاد/, 'Z translation must be rejected in the 2D engine');
 assert.throws(() => scad.compile('square([-1,10]);'), /موجبة/, 'Negative dimensions must be rejected');
 assert( html.includes('architecture-openscad.js') && sw.includes('architecture-openscad.js'), 'SCAD engine must load and be cached offline');
 assert(app.includes('window.LOVA_SCAD2D.compile') && app.includes("it.kind==='scad-circle'"), 'OpenSCAD program workspace must compile and render its native 2D output');
