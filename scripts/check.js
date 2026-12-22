@@ -304,7 +304,7 @@ class TestElement {
   click(){if(this.listeners.click)this.listeners.click();}
   remove(){}
   get firstChild(){return this.children[0];}
-  getContext(){return {fillStyle:'',strokeStyle:'',lineWidth:1,lineCap:'',lineJoin:'',fillRect(){},clearRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){}};}
+  getContext(){return {fillStyle:'',strokeStyle:'',lineWidth:1,lineCap:'',lineJoin:'',fillRect(){},clearRect(){},getImageData(){return {data:new Uint8ClampedArray(4)};},putImageData(){},beginPath(){},moveTo(){},lineTo(){},stroke(){}};}
   toBlob(callback){callback({type:'image/png'});}
   toDataURL(){return 'data:image/png;base64,TE9WQQ==';}
 }
@@ -354,6 +354,13 @@ suiteSandbox.window.LOVA_ARCH_SUITE.mount({tools:rasterTools,programName:'Krita'
 findButton(rasterTools,'حفظ الرسم داخل المشروع').click();
 assert.equal(rasterItems[0].kind,'krita-raster','Krita raster snapshot must be stored as a project item');
 assert(rasterItems[0].raster.startsWith('data:image/png;'),'Krita project item must contain PNG image data');
+assert(findButton(rasterTools,'تراجع'),'Krita must expose undo');
+assert(findButton(rasterTools,'إعادة'),'Krita must expose redo');
+findButton(rasterTools,'تراجع').click();
+findButton(rasterTools,'إعادة').click();
+findButton(rasterTools,'مسح اللوحة').click();
+findButton(rasterTools,'تراجع').click();
+
 assert(vectorHistory.count>=2,'Vector and raster edits must enter shared project history');
 
 const energyTools=new TestElement('div');
