@@ -45,6 +45,12 @@ assert.deepEqual(Array.from(catalog[12].programs), ['تخطيط خطوط الإ�
 
 assert.deepEqual(Array.from(catalog[13].programs), ['تقييم الأثر البيئي','تخطيط موارد الطاقة']);
 
+assert.deepEqual(Array.from(catalog[18].programs), ['لوحة المشاهد','جدول التصوير']);
+assert.equal(catalog[18].programInfo.length, 2, 'Film production must document both native engines');
+assert(catalog[18].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Film engines must disclose scope and limits');
+for (const action of ['film-scene-board','film-scene','film-shot','film-location','film-schedule-board','film-schedule-row','film-production-note']) assert(app.includes("action==='"+action+"'"), 'Missing film production action: ' + action);
+for (const kind of ['film-scene-board','film-scene','film-shot','film-location','film-schedule-board','film-schedule-row','film-production-note']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing film production renderer: ' + kind);
+assert(app.includes("specialty.id === 'film'"), 'Film production workbench must expose native actions');
 assert.deepEqual(Array.from(catalog[17].programs), ['تخطيط جلسة التصوير','لوحة القصة البصرية']);
 assert.equal(catalog[17].programInfo.length, 2, 'Photography specialty must document both native engines');
 assert(catalog[17].programInfo.every(p => p.status === 'محرك LOVA أصلي' && p.detail), 'Photography engines must disclose their scope and limits');
