@@ -41,7 +41,8 @@ act('إضافة مجموعة نقاط توضيحية',()=>{const pts=[[1,2],[2,3
 act('حساب ملخص خطي وصفي',()=>{const pts=items().map(o=>o.science.plot?.point).filter(Boolean);if(pts.length<2)throw Error('أضف نقطتين على الأقل.');const n=pts.length,sx=pts.reduce((a,p)=>a+p.x,0),sy=pts.reduce((a,p)=>a+p.y,0),sxx=pts.reduce((a,p)=>a+p.x*p.x,0),sxy=pts.reduce((a,p)=>a+p.x*p.y,0),den=n*sxx-sx*sx;if(!den)throw Error('قيم X متطابقة؛ لا يمكن حساب ميل وصفي.');const slope=(n*sxy-sx*sy)/den,intercept=(sy-slope*sx)/n;status.textContent='ملخص وصفي فقط: y = '+slope.toFixed(4)+'x + '+intercept.toFixed(4)+' · n='+n;});
 act('تصدير نقاط الرسم CSV',()=>D('lova-science-points.csv',csv([['X','Y','Unit','Illustrative'],...items().filter(o=>o.science.plot?.point).map(o=>[o.science.plot.point.x,o.science.plot.point.y,o.science.plot.unit,o.science.plot.illustrative?'yes':'no'])]),'text/csv'));
 }
-act('تصدير معاينة SVG',exportSVG);\nact('تصدير بيانات المشروع JSON',json);p.appendChild(status);tools.appendChild(p);
+act('تصدير معاينة SVG',exportSVG);
+act('تصدير بيانات المشروع JSON',json);p.appendChild(status);tools.appendChild(p);
 }
 window.LOVA_SCIENCE_SUITE={mount,programs:['مخطط التجربة العلمية','تنظيم بيانات التجربة','رسم العلاقات العلمية']};
 })();
