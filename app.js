@@ -575,7 +575,6 @@
       batch=[add(startX,startY,300,60,'عنوان توعوي قابل للتحرير','#687342','health-poster')];
     }else if(action==='health-message'){
       batch=[add(startX,startY,300,90,'مساحة رسالة ومعلومة موثوقة','#d7dfc5','health-poster')];
-    }
     }else if(action==='photo-session-board'){
       batch=[add(startX,startY,420,300,'خطة جلسة التصوير · Shot List','#eee7d7','photo-session-board'),add(startX+14,startY+48,190,68,'لقطة واسعة · زاوية أمامية','#d7dfc5','photo-shot'),add(startX+216,startY+48,190,68,'لقطة متوسطة · مستوى العين','#eee7d7','photo-shot'),add(startX+14,startY+132,190,68,'لقطة تفصيلية · إضاءة ناعمة','#eee7d7','photo-shot'),add(startX+216,startY+132,190,68,'لقطة ختامية · تكوين حر','#d7dfc5','photo-shot')];
     }else if(action==='photo-shot'){
@@ -588,6 +587,7 @@
       batch=[add(startX,startY,150,150,'إطار جديد · وصف المشهد','#d7dfc5','photo-frame')];
     }else if(action==='photo-note'){
       batch=[add(startX,startY,220,72,'ملاحظة تكوين / حركة / انتقال','#c5b98d','photo-note')];
+    }
     if(!batch.length)return;
     recordHistory();items.push(...batch);selected=items.length-1;draw();
     $('canvasMessage').textContent='تم إنشاء عناصر محرك LOVA الأصلي؛ يمكنك تحديد العناصر وتعديل الاسم والأبعاد واللون ثم تصدير اللوحة.';
