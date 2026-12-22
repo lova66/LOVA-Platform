@@ -581,3 +581,22 @@ businessSandbox.window.LOVA_BUSINESS_SUITE.mount({tools:campaignHost,programName
 for(const label of ['إنشاء خطة الحملة','إضافة جمهور مستهدف','إضافة رسالة تسويقية','إضافة قناة تسويقية','إضافة قطعة محتوى','إضافة مرحلة زمنية','إضافة مؤشر أداء KPI','إضافة إجراء / مهمة','تصدير تقرير CSV','تصدير بيانات JSON'])assert(findBusinessButton(campaignHost,label),'Missing marketing campaign tool: '+label);
 findBusinessButton(campaignHost,'إضافة مؤشر أداء KPI').click();assert.equal(businessItems.at(-1).business.type,'metric','Campaign KPI action must create a metric record');
 assert(businessHistory>0,'Business edits must enter project history');
+
+
+assert(app.includes("specialty.id === 'urban' && programName && window.LOVA_URBAN_SUITE"),'Urban suite must mount in shared workbench');
+assert(html.includes('urban-suite.js')&&sw.includes('urban-suite.js'),'Urban suite must load and cache offline');
+const urbanSource=fs.readFileSync('urban-suite.js','utf8');
+const urbanSandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},Option:function(label,value){this.text=label;this.value=value;}};
+vm.runInNewContext(urbanSource,urbanSandbox);
+assert.deepEqual(Array.from(urbanSandbox.window.LOVA_URBAN_SUITE.programs),Array.from(catalog[21].programs),'Both exact urban program names must have engines');
+let urbanItems=[],urbanHistory=0;
+const findUrbanButton=(node,label)=>{if(node.tagName==='button'&&node.textContent===label)return node;for(const child of node.children||[]){const found=findUrbanButton(child,label);if(found)return found;}return null;};
+for(const program of catalog[21].programs){const host=new TestElement('div');urbanSandbox.window.LOVA_URBAN_SUITE.mount({tools:host,programName:program,addItems:batch=>{urbanHistory++;urbanItems.push(...batch)},getItems:()=>urbanItems});assert(host.children.length===1&&host.children[0].children.some(n=>n.tagName==='button'),'Urban engine panel missing: '+program);}
+const landHost=new TestElement('div');
+urbanSandbox.window.LOVA_URBAN_SUITE.mount({tools:landHost,programName:'مخطط استعمالات الأراضي',addItems:batch=>{urbanHistory++;urbanItems.push(...batch)},getItems:()=>urbanItems});
+for(const label of ['إنشاء مخطط استعمالات الأراضي','إضافة منطقة سكنية','إضافة منطقة تجارية','إضافة منطقة خدمية','إضافة منطقة صناعية','إضافة مساحة خضراء','إضافة طريق / ممر','إضافة عنصر من مفتاح الخريطة','تصدير سجل التخطيط CSV','تصدير بيانات التخطيط JSON'])assert(findUrbanButton(landHost,label),'Missing land-use planning tool: '+label);
+findUrbanButton(landHost,'إضافة منطقة سكنية').click();assert.equal(urbanItems.at(-1).urban.type,'residential');assert.equal(urbanItems.at(-1).urban.areaM2,400,'Urban land-use area must be calculated from dimensions');
+const districtHost=new TestElement('div');
+urbanSandbox.window.LOVA_URBAN_SUITE.mount({tools:districtHost,programName:'تخطيط الأحياء',addItems:batch=>{urbanHistory++;urbanItems.push(...batch)},getItems:()=>urbanItems});
+for(const label of ['إنشاء مخطط الحي','إضافة كتلة سكنية','إضافة مدرسة / مرفق تعليمي','إضافة مرفق صحي','إضافة مرفق عام','إضافة شارع / طريق','إضافة حديقة / مساحة عامة','إضافة عنصر من مفتاح الخريطة','تصدير سجل التخطيط CSV','تصدير بيانات التخطيط JSON'])assert(findUrbanButton(districtHost,label),'Missing district planning tool: '+label);
+findUrbanButton(districtHost,'إضافة شارع / طريق').click();assert.equal(urbanItems.at(-1).urban.type,'street');assert(urbanHistory>0,'Urban planning edits must enter project history');
