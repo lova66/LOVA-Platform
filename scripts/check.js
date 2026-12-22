@@ -199,13 +199,13 @@ assert(catalog[1].programInfo.every(p => p.status && p.detail), 'Every interior 
 assert(catalog[0].programInfo.every(p => p.status && p.detail), 'Every architecture program must disclose integration status and limits');
 
 assert(html.includes('architecture-suite.js') && sw.includes('architecture-suite.js'), 'Architecture suite module must load and be cached');
-for (const name of ['Blender','FreeCAD','BlenderBIM / Bonsai','LibreCAD','OpenStudio','That Open Engine','Speckle']) assert(suiteSource.includes("programName==='"+name+"'"), 'Missing architecture module: '+name);
+for (const name of ['FreeCAD','Blender','LibreCAD','OpenSCAD','QGIS','IfcOpenShell','BlenderBIM / Bonsai','Inkscape','Krita']) assert(suiteSource.includes("programName==='"+name+"'"), 'Missing architecture module: '+name);
 for (const kind of ['freecad-rect','freecad-circle','dxf-line','dxf-circle']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing canvas renderer: '+kind);
 assert(app.includes('window.LOVA_ARCH_SUITE.mount'), 'Program-specific architecture workspaces must mount');
 assert(suiteSource.includes("schema:'LOVA-MODEL-EXCHANGE-1.0'") && suiteSource.includes("schema:'LOVA-BIM-JSON-1.0'"), 'BIM and model exchange formats must be present');
 assert(suiteSource.includes('const head=/#(') && suiteSource.includes('IFC[A-Z0-9_]+'), 'IFC inspector must index IFC STEP entities');
 
-assert(catalog[0].tools.includes('رسم الجدران') && catalog[0].tools.includes('إضافة الأبواب والنوافذ'), 'Architecture must expose architectural drawing tools');
+assert(catalog[0].tools.includes('الجدران والأبواب والنوافذ') && catalog[0].tools.includes('الأبعاد والقياسات'), 'Architecture must expose architectural drawing tools');
 assert.equal(catalog.reduce((sum, item) => sum + (item.workModes || item.programs).length, 0), 60, 'LOVA must declare 60 work modes');
 assert.equal(new Set(catalog.map(item => item.id)).size, 24, 'Specialty IDs must be unique');
 assert(catalog.every(item => item.tools.length > 0), 'Every specialty must expose its workbench tool list');
