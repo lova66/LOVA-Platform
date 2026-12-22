@@ -778,3 +778,62 @@ assert(healthBehaviorHistory>=8,'Health suite additions must enter the shared pr
   assert(sw.includes("lova-static-v29"),'Offline cache must advance for the three enhanced suites');
   for(const id of ['science','mechanical','electrical']){const start=catalogSource.indexOf('{id:"'+id+'"'),next=catalogSource.indexOf('\n  {id:"',start+1),end=next<0?catalogSource.length:next;assert(catalogSource.slice(start,end).includes('تصدير SVG / CSV / JSON'),'Catalog must document SVG/CSV/JSON for '+id);}
 }
+
+
+{
+  // Industrial, environment/energy, and product-design suite behavior and exports.
+  const makeSuiteRuntime=(source,key)=>{const blobs=[];const sandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},Option:function(label,value){this.text=label;this.value=value;},Blob:function(parts,options){this.parts=parts;this.type=options?.type||'';blobs.push(this);},URL:{createObjectURL:blob=>'blob:'+blobs.length,revokeObjectURL:()=>{}}};vm.runInNewContext(source,sandbox);return{suite:sandbox.window[key],blobs};};
+  const findSuiteButton=(node,label)=>{if(node.tagName==='button'&&node.textContent===label)return node;for(const child of node.children||[]){const found=findSuiteButton(child,label);if(found)return found;}return null;};
+  const industrialSource=fs.readFileSync('industrial-suite.js','utf8'),industrialRuntime=makeSuiteRuntime(industrialSource,'LOVA_INDUSTRIAL_SUITE');
+  assert.deepEqual(Array.from(industrialRuntime.suite.programs),Array.from(catalog[12].programs),'Industrial suite must preserve exact catalog program names');
+  assert(app.includes("specialty.id === 'industrial' && programName && window.LOVA_INDUSTRIAL_SUITE"),'Industrial suite must mount in shared workbench');
+  assert(html.includes('industrial-suite.js')&&sw.includes('industrial-suite.js'),'Industrial suite must load and cache offline');
+  let industrialItems=[],industrialHistory=0;
+  const mountIndustrial=program=>{const host=new TestElement('div');industrialRuntime.suite.mount({tools:host,programName:program,addItems:batch=>{industrialHistory++;industrialItems.push(...batch)},getItems:()=>industrialItems});return host;};
+  const lineHost=mountIndustrial(catalog[12].programs[0]);
+  for(const label of ['إنشاء خط إنتاج مبدئي','إضافة محطة عمل','إضافة منطقة انتظار / تخزين','إضافة مسار تدفق مواد','تصدير قائمة العناصر CSV','تصدير معاينة SVG','تصدير بيانات المشروع JSON'])assert(findSuiteButton(lineHost,label),'Missing production-line action: '+label);
+  findSuiteButton(lineHost,'إنشاء خط إنتاج مبدئي').click();
+  assert.equal(industrialItems.filter(o=>o.industrial?.label==='محطة عمل').length,4,'Production line template must create four stations');
+  findSuiteButton(lineHost,'إضافة محطة عمل').click();
+  assert.equal(industrialItems.filter(o=>o.industrial?.label==='محطة عمل').length,5,'Production line must accept an additional station');
+  findSuiteButton(lineHost,'تصدير معاينة SVG').click();
+  assert(industrialRuntime.blobs.some(b=>b.type==='image/svg+xml'),'Industrial suite must export actual SVG Blob');
+  const flowHost=mountIndustrial(catalog[12].programs[1]);
+  for(const label of ['إنشاء مخطط سير العمليات','إضافة خطوة عملية','إضافة نقطة قرار','إضافة انتقال بين الخطوات','تصدير قائمة العناصر CSV','تصدير معاينة SVG','تصدير بيانات المشروع JSON'])assert(findSuiteButton(flowHost,label),'Missing process-flow action: '+label);
+  findSuiteButton(flowHost,'إنشاء مخطط سير العمليات').click();
+  assert(industrialItems.some(o=>o.kind==='industrial-decision'&&o.industrial?.program===catalog[12].programs[1]),'Process-flow template must include a decision node');
+  findSuiteButton(flowHost,'إضافة انتقال بين الخطوات').click();
+  assert(industrialItems.at(-1).kind==='industrial-link','Process flow must add a link element');
+  assert(industrialHistory>=4,'Industrial operations must enter project history');
+
+  const envSource=fs.readFileSync('environment-suite.js','utf8'),envRuntime=makeSuiteRuntime(envSource,'LOVA_ENVIRONMENT_SUITE');
+  assert.deepEqual(Array.from(envRuntime.suite.programs),Array.from(catalog[13].programs),'Environment suite must preserve exact catalog names');
+  let envItems=[],envHistory=0;
+  const mountEnv=program=>{const host=new TestElement('div');envRuntime.suite.mount({tools:host,programName:program,addItems:batch=>{envHistory++;envItems.push(...batch)},getItems:()=>envItems});return host;};
+  const impact=mountEnv(catalog[13].programs[0]);
+  findSuiteButton(impact,'إنشاء لوحة تقييم').click();findSuiteButton(impact,'إضافة عنصر أثر بيئي').click();findSuiteButton(impact,'إضافة إجراء تخفيف').click();
+  assert(envItems.some(o=>o.environment?.impact?.severity),'Environmental impact must store selected severity');
+  assert(envItems.some(o=>o.environment?.mitigation?.status==='proposed'),'Mitigation must be stored as a proposed action');
+  findSuiteButton(impact,'تصدير معاينة SVG').click();assert(envRuntime.blobs.some(b=>b.type==='image/svg+xml'),'Environment suite must export actual SVG Blob');
+  const energy=mountEnv(catalog[13].programs[1]);
+  findSuiteButton(energy,'إنشاء لوحة موارد الطاقة').click();findSuiteButton(energy,'إضافة مصدر طاقة').click();findSuiteButton(energy,'إضافة حمل / استهلاك').click();
+  assert(envItems.some(o=>o.environment?.energy?.role==='supply'),'Energy source must be stored');
+  assert(envItems.some(o=>o.environment?.energy?.role==='load'),'Energy load must be stored');
+  assert(envHistory>=5,'Environment operations must enter project history');
+
+  const productSource=fs.readFileSync('product-suite.js','utf8'),productRuntime=makeSuiteRuntime(productSource,'LOVA_PRODUCT_SUITE');
+  assert.deepEqual(Array.from(productRuntime.suite.programs),Array.from(catalog[14].programs),'Product suite must preserve exact catalog names');
+  let productItems2=[],productHistory2=0;
+  const mountProduct=program=>{const host=new TestElement('div');productRuntime.suite.mount({tools:host,programName:program,addItems:batch=>{productHistory2++;productItems2.push(...batch)},getItems:()=>productItems2});return host;};
+  const plan=mountProduct(catalog[14].programs[0]);
+  findSuiteButton(plan,'إنشاء لوحة المنتج').click();findSuiteButton(plan,'إنشاء مجموعة مكونات نموذجية').click();findSuiteButton(plan,'إضافة بطاقة أبعاد').click();
+  assert.equal(productItems2.filter(o=>o.product?.component).length,3,'Product component plan must create three BOM parts');
+  assert(productItems2.some(o=>o.product?.dimensionCard?.unit==='mm'),'Product dimension card must preserve mm units');
+  findSuiteButton(plan,'تصدير معاينة SVG').click();assert(productRuntime.blobs.some(b=>b.type==='image/svg+xml'),'Product suite must export actual SVG Blob');
+  const specs=mountProduct(catalog[14].programs[1]);
+  findSuiteButton(specs,'إنشاء لوحة المواصفات').click();findSuiteButton(specs,'إضافة بطاقة مادة').click();findSuiteButton(specs,'إضافة خاصية / مواصفة').click();
+  assert(productItems2.some(o=>o.product?.material?.name==='ألمنيوم'),'Product material card must persist');
+  assert(productItems2.some(o=>o.product?.property?.verified===false),'Product property must remain explicitly unverified');
+  assert(productHistory2>=6,'Product design operations must enter project history');
+  assert(sw.includes("lova-static-v30"),'Offline cache must advance for new industrial suite and export features');
+}
