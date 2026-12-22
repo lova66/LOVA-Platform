@@ -291,7 +291,7 @@ assert(suiteSource.includes('lova-energy-monthly.csv'), 'OpenStudio estimate mus
 assert(suiteSource.includes("'blender-3d-primitive'"), 'Model exchange must retain Blender primitive records');
 
 class TestElement {
-  constructor(tag){this.tagName=tag;this.children=[];this.attributes={};this.listeners={};this.value='';this.textContent='';this.hidden=false;this.files=[];this.className='';}
+  constructor(tag){this.tagName=tag;this.children=[];this.attributes={};this.listeners={};this.value='';this.textContent='';this.hidden=false;this.files=[];this.className='';this.style={};}
   setAttribute(name,value){this.attributes[name]=String(value);if(name==='value')this.value=String(value);if(name==='class')this.className=String(value);}
   append(...nodes){this.children.push(...nodes);}
   appendChild(node){this.children.push(node);if(this.tagName==='select'&&!this.value&&node&&node.value!==undefined)this.value=node.value;return node;}
@@ -301,15 +301,32 @@ class TestElement {
   click(){if(this.listeners.click)this.listeners.click();}
   remove(){}
   get firstChild(){return this.children[0];}
+  getContext(){return {fillStyle:'',strokeStyle:'',lineWidth:1,lineCap:'',lineJoin:'',fillRect(){},clearRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){}};}
+  toBlob(callback){callback({type:'image/png'});}
 }
 const suiteSandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},Option:function(label,value){this.text=label;this.value=value;}};
 vm.runInNewContext(suiteSource,suiteSandbox);
-const suitePrograms=['Blender','FreeCAD','BlenderBIM / Bonsai','LibreCAD','OpenStudio','That Open Engine','Speckle'];
+const suitePrograms=Array.from(catalog[0].programs).filter(name=>name!=='OpenSCAD');
+assert.equal(suitePrograms.length,8,'Exactly eight ARCHITECT catalog entries must mount in the architecture suite; OpenSCAD mounts through its dedicated compiler.');
 for(const programName of suitePrograms){
   const tools=new TestElement('div');
   suiteSandbox.window.LOVA_ARCH_SUITE.mount({tools,programName,addItems:()=>{},getItems:()=>[],getSelectedItem:()=>null,recordHistory:()=>{},refresh:()=>{}});
   assert(tools.children.length>0,'Architecture module must mount a working panel: '+programName);
+  assert(tools.children.some(node=>node.tagName==='section'),'Architecture program must render a dedicated tool panel: '+programName);
 }
+const architectureActions={
+  'FreeCAD':'إنشاء Sketch','Blender':'إضافة للمشهد','LibreCAD':'تصدير DXF R12',
+  'BlenderBIM / Bonsai':'إسناد بيانات BIM','QGIS':'تصدير GeoJSON',
+  'IfcOpenShell':'تصدير JSON','Inkscape':'تصدير SVG','Krita':'تصدير PNG'
+};
+for(const [programName,label] of Object.entries(architectureActions)){
+  const host=new TestElement('div');
+  suiteSandbox.window.LOVA_ARCH_SUITE.mount({tools:host,programName,addItems:()=>{},getItems:()=>[],getSelectedItem:()=>null,recordHistory:()=>{},refresh:()=>{}});
+  assert(findButton(host,label),'Missing required ARCHITECT action '+label+' for '+programName);
+}
+const scadDefaults=scadSandbox.window.LOVA_SCAD2D.compile(scadSandbox.window.LOVA_SCAD2D.defaultSource);
+assert.equal(scadDefaults.length,3,'OpenSCAD-compatible LOVA subset must compile its documented default model');
+assert.throws(()=>scadSandbox.window.LOVA_SCAD2D.compile('difference() { square([10,10]); }'),/غير معروفة/,'Unsupported OpenSCAD CSG operations must fail explicitly');
 let historyCalls=0,refreshCalls=0;
 const bimTarget={name:'Test Wall'};
 const bimTools=new TestElement('div');
