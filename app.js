@@ -56,22 +56,10 @@
         refresh: () => draw()
       });
     }
-    if (specialty.id === 'interior') {
-      const actions=[
-        ['interior-plan','إنشاء مخطط توزيع داخلي'],
-        ['interior-sofa','إضافة أريكة'],
-        ['interior-bed','إضافة سرير'],
-        ['interior-table','إضافة طاولة طعام'],
-        ['interior-storage','إضافة وحدة تخزين'],
-        ['interior-light','إضافة نقطة إضاءة'],
-        ['interior-material-board','إنشاء لوحة مواد وألوان']
-      ];
-      const note=document.createElement('p');note.className='engine-note';
-      note.textContent='محرك LOVA للتخطيط الداخلي ثنائي الأبعاد: توزيع فراغات وأثاث وعناصر إضاءة ولوحة مواد قابلة للتحرير والتصدير. لا يشغّل 3ds Max أو V-Ray أو SketchUp أو Revit.';
-      tools.appendChild(note);
-      actions.forEach(([action,label])=>{
-        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
-        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+    if (specialty.id === 'interior' && programName && window.LOVA_INTERIOR_SUITE) {
+      window.LOVA_INTERIOR_SUITE.mount({tools,programName,
+        addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر مسار التصميم الداخلي إلى المشروع.';},
+        getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'graphic') {
