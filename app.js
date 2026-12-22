@@ -194,13 +194,10 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
-    if (specialty.id === 'product') {
-      const actions = programName === 'تخطيط المنتج ومكوناته'
-        ? [['product-plan','إنشاء لوحة المنتج'],['product-component','إضافة مكوّن'],['product-dimension','إضافة بطاقة أبعاد']]
-        : [['product-spec-board','إنشاء لوحة المواصفات'],['product-material','إضافة مادة'],['product-property','إضافة خاصية / مواصفة']];
-      actions.forEach(([action,label]) => {
-        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
-        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+    if (specialty.id === 'product' && programName && window.LOVA_PRODUCT_SUITE) {
+      window.LOVA_PRODUCT_SUITE.mount({tools,programName,
+        addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر تصميم المنتج ومواصفاته إلى المشروع.';},
+        getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'environment' && programName && window.LOVA_ENVIRONMENT_SUITE) {
