@@ -21,7 +21,7 @@ assert(mapped.every(g=>catalog.some(s=>s.id===g.lova_specialty_id)),'Mapped exte
 assert(unmapped.every(g=>['landscape','agriculture','game-development','transport-automotive'].includes(g.slug)),'Only known unmatched groups may remain unmapped');
 for(const required of ['./styles.css','./app.js','./manifest.webmanifest','./icons/lova.svg','./architecture-suite.js','./interior-suite.js','./landscape-suite.js'])assert(sw.includes(required),'Missing offline asset '+required);
 for(const file of ['architecture-suite.js','interior-suite.js','landscape-suite.js'])assert(html.includes(file),'Missing script include '+file);
-assert(sw.includes('lova-static-v47'),'Offline cache must be versioned for the three-specialty work');
+assert(sw.includes('lova-static-v48'),'Offline cache must be versioned for the three-specialty work');
 assert(app.includes('localStorage.setItem(projectsKey,JSON.stringify(all))'),'Project save must write the project collection to local device storage');
 assert(app.includes('function openProject(id)')&&app.includes('items=p.items'),'Saved projects must restore project items when opened');
 assert(app.includes("specialty.id === 'landscape' && programName && window.LOVA_LANDSCAPE_SUITE"),'Landscape suite must mount in the shared workbench');
