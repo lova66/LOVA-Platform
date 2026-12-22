@@ -10,6 +10,7 @@ const css = fs.readFileSync('styles.css', 'utf8');
 const catalogSource = fs.readFileSync('specialties.js', 'utf8');
 const externalSource = fs.readFileSync('external-tools.js', 'utf8');
 const scadSource = fs.readFileSync('architecture-openscad.js', 'utf8');
+const suiteSource = fs.readFileSync('architecture-suite.js', 'utf8');
 const scadSandbox = { window: {} };
 vm.runInNewContext(scadSource, scadSandbox);
 const catalogSandbox = { window: {} };
@@ -191,6 +192,14 @@ assert(catalog[2].programInfo.every(p => p.status && p.detail), 'Every civil pro
 assert.equal(catalog[1].programInfo.length, 8, 'Interior design must document all eight listed programs');
 assert(catalog[1].programInfo.every(p => p.status && p.detail), 'Every interior program must disclose integration status and limits');
 assert(catalog[0].programInfo.every(p => p.status && p.detail), 'Every architecture program must disclose integration status and limits');
+
+assert(html.includes('architecture-suite.js') && sw.includes('architecture-suite.js'), 'Architecture suite module must load and be cached');
+for (const name of ['Blender','FreeCAD','BlenderBIM / Bonsai','LibreCAD','OpenStudio','That Open Engine','Speckle']) assert(suiteSource.includes("programName==='"+name+"'"), 'Missing architecture module: '+name);
+for (const kind of ['freecad-rect','freecad-circle','dxf-line','dxf-circle']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing canvas renderer: '+kind);
+assert(app.includes('window.LOVA_ARCH_SUITE.mount'), 'Program-specific architecture workspaces must mount');
+assert(suiteSource.includes("schema:'LOVA-MODEL-EXCHANGE-1.0'") && suiteSource.includes("schema:'LOVA-BIM-JSON-1.0'"), 'BIM and model exchange formats must be present');
+assert(suiteSource.includes('IFCWALL') && suiteSource.includes('IFCSPACE'), 'IFC inspector must parse supported IFC entity types');
+
 assert(catalog[0].tools.includes('رسم الجدران') && catalog[0].tools.includes('إضافة الأبواب والنوافذ'), 'Architecture must expose architectural drawing tools');
 assert.equal(catalog.reduce((sum, item) => sum + (item.workModes || item.programs).length, 0), 60, 'LOVA must declare 60 work modes');
 assert.equal(new Set(catalog.map(item => item.id)).size, 24, 'Specialty IDs must be unique');
