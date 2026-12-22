@@ -53,9 +53,9 @@
           if(radius<=0)throw new Error('نصف قطر الدائرة يجب أن يكون موجباً.');
           const size=radius*2*SCALE;out.push({x:state.x-size/2,y:state.y-size/2,w:size,h:size,name:'SCAD circle',color:state.color,kind:'scad-circle'});
         }else if(fn==='polygon'){
-          const src=raw.replace(/^\\s*points\\s*=\\s*/,'').trim(),matches=[...src.matchAll(/\\[\\s*(-?(?:\\d+\\.?\\d*|\\.\\d+))\\s*,\\s*(-?(?:\\d+\\.?\\d*|\\.\\d+))\\s*\\]/g)];
-          if(!/^points\\s*=/.test(raw.trim())||matches.length<3||matches.length>100)throw new Error('polygon يتطلب points=[ [x,y], ... ] من 3 إلى 100 نقطة.');
-          const residue=src.replace(/\\[\\s*-?(?:\\d+\\.?\\d*|\\.\\d+)\\s*,\\s*-?(?:\\d+\\.?\\d*|\\.\\d+)\\s*\\]/g,'').replace(/[\\[\\],\\s]/g,'');if(residue)throw new Error('نقاط polygon تحتوي صياغة غير مدعومة.');
+          const src=raw.replace(/^\s*points\s*=\s*/,'').trim(),matches=[...src.matchAll(/\[\s*(-?(?:\d+\.?\d*|\.\d+))\s*,\s*(-?(?:\d+\.?\d*|\.\d+))\s*\]/g)];
+          if(!/^points\s*=/.test(raw.trim())||matches.length<3||matches.length>100)throw new Error('polygon يتطلب points=[ [x,y], ... ] من 3 إلى 100 نقطة.');
+          const residue=src.replace(/\[\s*-?(?:\d+\.?\d*|\.\d+)\s*,\s*-?(?:\d+\.?\d*|\.\d+)\s*\]/g,'').replace(/[\[\],\s]/g,'');if(residue)throw new Error('نقاط polygon تحتوي صياغة غير مدعومة.');
           const pts=matches.map(m=>[state.x+number(m[1])*SCALE,state.y+number(m[2])*SCALE]),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),minX=Math.min(...xs),minY=Math.min(...ys),maxX=Math.max(...xs),maxY=Math.max(...ys);
           if(maxX-minX<=0||maxY-minY<=0)throw new Error('مضلع polygon يجب أن يمتد على محورَي X وY.');
           out.push({x:minX,y:minY,w:maxX-minX,h:maxY-minY,points:pts,name:'SCAD polygon',color:state.color,kind:'scad-polygon'});
