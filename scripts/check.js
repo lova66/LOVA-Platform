@@ -642,3 +642,30 @@ for(const label of ['إنشاء لوحة طبقات GIS','إضافة طبقة','
 findSurveyButton(gisHost,'إضافة معلم منطقة').click();assert.equal(surveyItems.at(-1).survey.geometry.type,'Polygon');
 findSurveyButton(gisHost,'إضافة سمة للمعلم').click();assert(Object.hasOwn(surveyItems.at(-1).survey.attributes,'الوصف'),'GIS attributes must be editable on the latest project feature');
 assert(surveyHistory>0,'Survey/GIS edits must enter project history');
+
+
+assert(app.includes("specialty.id === 'agriculture' && programName && window.LOVA_AGRICULTURE_SUITE"),'Agriculture suite must mount in shared workbench');
+assert(html.includes('agriculture-suite.js')&&sw.includes('agriculture-suite.js'),'Agriculture engine must load and be cached offline');
+assert(sw.includes("lova-static-v27"),'PWA cache version must advance for agricultural engine');
+const agricultureSource=fs.readFileSync('agriculture-suite.js','utf8');
+const agricultureSandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},URL:{createObjectURL:()=>'',revokeObjectURL:()=>{}},Blob:function(){}};
+vm.runInNewContext(agricultureSource,agricultureSandbox);
+assert.deepEqual(Array.from(agricultureSandbox.window.LOVA_AGRICULTURE_SUITE.programs),Array.from(catalog[7].programs),'All exact agricultural program names must have native engines');
+let agricultureItems=[],agricultureHistory=0;
+const findAgriButton=(node,label)=>{if(node.tagName==='button'&&node.textContent===label)return node;for(const child of node.children||[]){const found=findAgriButton(child,label);if(found)return found;}return null;};
+const mountAgri=program=>{const host=new TestElement('div');agricultureSandbox.window.LOVA_AGRICULTURE_SUITE.mount({tools:host,programName:program,addItems:batch=>{agricultureHistory++;agricultureItems.push(...batch)},getItems:()=>agricultureItems});return host;};
+const fieldHost=mountAgri('تخطيط الحقول');
+for(const label of ['إنشاء مخطط الحقل','إضافة منطقة / قطعة','إضافة منطقة خدمة','تصدير معاينة SVG','تصدير سجل التخطيط CSV','تصدير بيانات التخطيط JSON'])assert(findAgriButton(fieldHost,label),'Missing field-planning action: '+label);
+findAgriButton(fieldHost,'إنشاء مخطط الحقل').click();
+assert.equal(agricultureItems.at(-1).agriculture.geometry.type,'Polygon');
+assert.equal(agricultureItems.at(-1).agriculture.areaM2,6000);
+const irrigationHost=mountAgri('تصميم شبكة الري');
+for(const label of ['إنشاء مخطط شبكة الري','إضافة خط رئيسي','إضافة خط فرعي','إضافة نقطة توزيع مياه','إضافة قطاع ري','تصدير معاينة SVG','تصدير سجل التخطيط CSV','تصدير بيانات التخطيط JSON'])assert(findAgriButton(irrigationHost,label),'Missing irrigation action: '+label);
+findAgriButton(irrigationHost,'إضافة خط فرعي').click();assert.equal(agricultureItems.at(-1).agriculture.geometry.type,'LineString');
+findAgriButton(irrigationHost,'إضافة نقطة توزيع مياه').click();assert.equal(agricultureItems.at(-1).agriculture.geometry.type,'Point');
+const cropHost=mountAgri('تخطيط المحاصيل وتقدير المساحات');
+for(const label of ['إنشاء تخطيط صفوف المحاصيل','إضافة منطقة زراعة','حساب المساحة دون إضافة عنصر','تصدير معاينة SVG','تصدير سجل التخطيط CSV','تصدير بيانات التخطيط JSON'])assert(findAgriButton(cropHost,label),'Missing crop-planning action: '+label);
+findAgriButton(cropHost,'إنشاء تخطيط صفوف المحاصيل').click();
+assert.equal(agricultureItems.at(-1).agriculture.geometry.type,'MultiLineString');
+assert.equal(agricultureItems.at(-1).agriculture.rowCount,13);
+assert(agricultureHistory>=3,'Agricultural objects must enter the project history pipeline');
