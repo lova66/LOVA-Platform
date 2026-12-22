@@ -40,6 +40,13 @@ assert.deepEqual(Array.from(catalog[7].programs), ['تخطيط الحقول','ت
 assert.deepEqual(Array.from(catalog[8].programs), ['مخطط إجراءات الرعاية','تنظيم مساحة العيادة','مخطط التوعية الصحية']);
 assert.deepEqual(Array.from(catalog[9].programs), ['مخطط التجربة العلمية','تنظيم بيانات التجربة','رسم العلاقات العلمية']);
 assert.deepEqual(Array.from(catalog[10].programs), ['رسم أجزاء ميكانيكية 2D','مخطط التجميع','حسابات هندسية أولية']);
+assert.deepEqual(Array.from(catalog[11].programs), ['مخطط الدوائر','توزيع الأحمال','مخطط التوصيلات']);
+assert.equal(catalog[11].programInfo.length, 3, 'Electrical specialty must document all three native tools');
+assert(catalog[11].programInfo.every(p => p.status && p.detail), 'Electrical tool scope and safety limitations must be disclosed');
+for (const action of ['elec-circuit','elec-component','elec-ground','elec-load-board','elec-load','elec-wiring','elec-terminal']) assert(app.includes("action==='"+action+"'"), 'Missing electrical action: ' + action);
+for (const kind of ['electrical-symbol','electrical-wire','electrical-load-board','electrical-load-row','electrical-wiring']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing electrical canvas renderer: ' + kind);
+assert(app.includes("specialty.id === 'electrical'"), 'Electrical workbench must expose native actions');
+
 assert.equal(catalog[10].programInfo.length, 3, 'Mechanical specialty must document all three native tools');
 assert(catalog[10].programInfo.every(p => p.status && p.detail), 'Mechanical tool scope and limitations must be disclosed');
 for (const action of ['mech-part','mech-hole','mech-assembly','mech-component','mech-calculation','mech-input']) assert(app.includes("action==='"+action+"'"), 'Missing mechanical action: ' + action);
