@@ -610,6 +610,21 @@
       if(it.kind==='health-poster'){
         ctx.save();ctx.fillStyle='#eee7d7';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle=it.color||'#687342';ctx.fillRect(it.x+12,it.y+12,it.w-24,34);ctx.fillStyle='#fff';ctx.font='bold 13px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+29);ctx.fillStyle='#9a9b83';for(let n=0;n<3;n++)ctx.fillRect(it.x+18,it.y+62+n*34,it.w-36,18);ctx.restore();return;
       }
+      if(it.kind==='health-care-step'||it.kind==='health-decision'){
+        ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'44';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.beginPath();if(it.kind==='health-decision'){ctx.moveTo(it.x+it.w/2,it.y);ctx.lineTo(it.x+it.w,it.y+it.h/2);ctx.lineTo(it.x+it.w/2,it.y+it.h);ctx.lineTo(it.x,it.y+it.h/2);ctx.closePath();}else{ctx.roundRect(it.x,it.y,it.w,it.h,12);}ctx.fill();ctx.stroke();ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
+      }
+      if(it.kind==='health-service-zone'){
+        ctx.save();ctx.fillStyle=(it.color||'#d47b3d')+'22';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.setLineDash([7,4]);ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.setLineDash([]);ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
+      }
+      if(it.kind==='health-awareness-board'){
+        ctx.save();ctx.fillStyle='#eee7d7';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#687342';ctx.fillRect(it.x+12,it.y+12,it.w-24,42);ctx.fillStyle='#fff';ctx.font='bold 15px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+39);ctx.fillStyle='#d7dfc5';ctx.fillRect(it.x+18,it.y+68,it.w-36,Math.max(24,it.h-88));ctx.restore();return;
+      }
+      if(it.kind==='health-poster-title'){
+        ctx.save();ctx.fillStyle=it.color||'#687342';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#fff';ctx.font='bold 15px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
+      }
+      if(it.kind==='health-message'){
+        ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'88';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
+      }
       if(it.kind==='ag-field'){
         ctx.save();ctx.fillStyle='#8b9b62'+'22';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.setLineDash([6,4]);ctx.strokeStyle='#9a9b83';ctx.strokeRect(it.x+it.w*.08,it.y+it.h*.08,it.w*.84,it.h*.84);ctx.setLineDash([]);ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
       }
