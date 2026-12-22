@@ -721,3 +721,60 @@ assert(healthBehaviorBlobs.at(-1).type==='image/svg+xml','Health awareness SVG e
 assert(healthBehaviorHistory>=8,'Health suite additions must enter the shared project history callback');
 
 }
+
+
+{
+  // Expanded three-specialty behavior and native SVG export checks.
+  const makeRuntime=(source,globalName)=>{const blobs=[];const sandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},Option:function(label,value){this.text=label;this.value=value;},Blob:function(parts,options){this.parts=parts;this.type=options?.type||'';blobs.push(this);},URL:{createObjectURL:blob=>'blob:'+blobs.length,revokeObjectURL:()=>{}}};vm.runInNewContext(source,sandbox);return{suite:sandbox.window[globalName],blobs};};
+  const button=(node,label)=>{if(node.tagName==='button'&&node.textContent===label)return node;for(const child of node.children||[]){const found=button(child,label);if(found)return found;}return null;};
+  const mount=(runtime,program,items,history)=>{const host=new TestElement('div');runtime.suite.mount({tools:host,programName:program,addItems:batch=>{history.count++;items.push(...batch);},getItems:()=>items,getSelectedItem:()=>items.at(-1)||null,recordHistory:()=>history.count++,refresh:()=>{}});return host;};
+  const scienceRuntime=makeRuntime(fs.readFileSync('science-suite.js','utf8'),'LOVA_SCIENCE_SUITE'),scienceItems=[],scienceHistory={count:0};
+  assert.deepEqual(Array.from(scienceRuntime.suite.programs),Array.from(catalog[9].programs),'Science suite must retain every catalog program');
+  const exp=mount(scienceRuntime,catalog[9].programs[0],scienceItems,scienceHistory);
+  for(const label of ['إنشاء مخطط تجربة','إضافة خطوة تجربة','إضافة متغير / أداة','تصدير خطوات التجربة CSV','تصدير معاينة SVG','تصدير بيانات المشروع JSON'])assert(button(exp,label),'Science experiment action missing: '+label);
+  button(exp,'إنشاء مخطط تجربة').click();button(exp,'إضافة خطوة تجربة').click();button(exp,'إضافة متغير / أداة').click();
+  assert.equal(scienceItems.filter(o=>o.science?.experiment?.step).length,6,'Science experiment must create five template steps plus a user step');
+  assert(scienceItems.some(o=>o.science?.experiment?.variable),'Science variable/tool action must create structured variable metadata');
+  button(exp,'تصدير معاينة SVG').click();assert(scienceRuntime.blobs.some(b=>b.type==='image/svg+xml'),'Science must generate a real SVG export blob');
+  const table=mount(scienceRuntime,catalog[9].programs[1],scienceItems,scienceHistory);
+  button(table,'إنشاء جدول قياسات').click();button(table,'إضافة صف قياس').click();
+  assert(scienceItems.some(o=>o.science?.table?.sample===1&&o.science.table.measurement===0),'Science measurement row must preserve sample and numeric value');
+  const plot=mount(scienceRuntime,catalog[9].programs[2],scienceItems,scienceHistory);
+  button(plot,'إنشاء لوحة رسم ومحاور').click();button(plot,'إضافة نقطة بيانات').click();button(plot,'حساب ملخص خطي وصفي').click();
+  assert(scienceItems.some(o=>o.science?.plot?.point?.x===1),'Science plot must save entered X/Y point data');
+  assert(scienceHistory.count>=6,'Science operations must enter project history');
+
+  const mechanicalRuntime=makeRuntime(fs.readFileSync('mechanical-suite.js','utf8'),'LOVA_MECHANICAL_SUITE'),mechanicalItems=[],mechanicalHistory={count:0};
+  assert.deepEqual(Array.from(mechanicalRuntime.suite.programs),Array.from(catalog[10].programs),'Mechanical suite must retain every catalog program');
+  const part=mount(mechanicalRuntime,catalog[10].programs[0],mechanicalItems,mechanicalHistory);
+  button(part,'إنشاء صفيحة مستطيلة').click();button(part,'إضافة نمط ثقوب').click();
+  assert.equal(mechanicalItems.find(o=>o.mechanical?.part?.profile==='rectangle').mechanical.part.area,6000,'Mechanical plate area must be calculated from entered dimensions');
+  assert.equal(mechanicalItems.filter(o=>o.mechanical?.part?.profile==='hole').length,4,'Mechanical hole-pattern tool must create four default holes');
+  const assembly=mount(mechanicalRuntime,catalog[10].programs[1],mechanicalItems,mechanicalHistory);
+  button(assembly,'إنشاء لوحة تجميع').click();button(assembly,'إضافة مكوّن إلى التجميع').click();
+  assert.equal(mechanicalItems.filter(o=>o.mechanical?.component?.partNumber).length,4,'Mechanical assembly must create three starter components and accept a fourth');
+  const calculations=mount(mechanicalRuntime,catalog[10].programs[2],mechanicalItems,mechanicalHistory);
+  button(calculations,'حساب الإجهاد المحوري الأولي').click();button(calculations,'حساب عزم الدوران من القدرة').click();
+  assert.equal(mechanicalItems.filter(o=>o.mechanical?.calculation?.type==='axial-stress').at(-1).mechanical.calculation.stressMPa,10,'Mechanical axial stress calculation must be numerically correct');
+  assert(Math.abs(mechanicalItems.filter(o=>o.mechanical?.calculation?.type==='torque').at(-1).mechanical.calculation.torqueNm-4.77464829275686)<1e-9,'Mechanical torque calculation must be numerically correct');
+  button(calculations,'تصدير معاينة SVG').click();assert(mechanicalRuntime.blobs.some(b=>b.type==='image/svg+xml'),'Mechanical suite must generate SVG export');
+  assert(mechanicalHistory.count>=8,'Mechanical operations must enter project history');
+
+  const electricalRuntime=makeRuntime(fs.readFileSync('electrical-suite.js','utf8'),'LOVA_ELECTRICAL_SUITE'),electricalItems=[],electricalHistory={count:0};
+  assert.deepEqual(Array.from(electricalRuntime.suite.programs),Array.from(catalog[11].programs),'Electrical suite must retain every catalog program');
+  const circuit=mount(electricalRuntime,catalog[11].programs[0],electricalItems,electricalHistory);
+  button(circuit,'إنشاء لوحة دائرة').click();button(circuit,'إضافة عنصر دائرة').click();button(circuit,'إضافة رمز تأريض').click();button(circuit,'إضافة مسار توصيل').click();
+  assert(electricalItems.some(o=>o.electrical?.circuit?.symbol==='resistor'),'Electrical circuit must store selected component symbols');
+  assert(electricalItems.some(o=>o.electrical?.circuit?.symbol==='ground'),'Electrical circuit must store a ground symbol');
+  const loads=mount(electricalRuntime,catalog[11].programs[1],electricalItems,electricalHistory);
+  button(loads,'إنشاء لوحة أحمال').click();button(loads,'إضافة حمل موثق').click();
+  assert(electricalItems.some(o=>o.electrical?.load?.powerW===500&&o.electrical.load.phase==='L1'),'Electrical load must retain entered watts and phase');
+  button(loads,'حساب مجموع الأحمال وتوزيع الأطوار').click();
+  const wiring=mount(electricalRuntime,catalog[11].programs[2],electricalItems,electricalHistory);
+  button(wiring,'إنشاء لوحة توصيلات').click();button(wiring,'إضافة طرف توصيل').click();button(wiring,'إضافة وصلة بين طرفين').click();
+  assert(electricalItems.some(o=>o.electrical?.wiring?.from==='A1'&&o.electrical.wiring.to==='B1'),'Electrical wiring must retain both connection endpoints');
+  button(wiring,'تصدير معاينة SVG').click();assert(electricalRuntime.blobs.some(b=>b.type==='image/svg+xml'),'Electrical suite must generate SVG export');
+  assert(electricalHistory.count>=8,'Electrical operations must enter project history');
+  assert(sw.includes("lova-static-v29"),'Offline cache must advance for the three enhanced suites');
+  for(const id of ['science','mechanical','electrical']){const start=catalogSource.indexOf('{id:"'+id+'"'),end=catalogSource.indexOf('},',start);assert(catalogSource.slice(start,end).includes('تصدير SVG / CSV / JSON'),'Catalog must document SVG/CSV/JSON for '+id);}
+}
