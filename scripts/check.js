@@ -331,3 +331,15 @@ const energyButton=findButton(energyTools,'حساب الطاقة السنوي');
 assert(energyButton,'Energy calculation action must be present');
 energyButton.click();
 assert(energyTools.children[0].children.some(node=>node.className==='arch-energy-results'),'Energy calculation must render monthly results');
+
+
+const interiorSuiteSource=fs.readFileSync('interior-suite.js','utf8');
+const interiorSandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},Option:function(label,value){this.text=label;this.value=value;}};
+vm.runInNewContext(interiorSuiteSource,interiorSandbox);
+assert.deepEqual(Array.from(interiorSandbox.window.LOVA_INTERIOR_SUITE.programs),Array.from(catalog[1].programs),'All eight exact interior program names must have engines');
+assert(html.includes('interior-suite.js')&&sw.includes('interior-suite.js'),'Interior suite must load and cache offline');
+assert(app.includes('window.LOVA_INTERIOR_SUITE.mount('),'Interior workbench must mount its suite');
+let interiorHistory=0,interiorItems=[];
+const findInteriorButton=(node,label)=>{if(node.tagName==='button'&&node.textContent===label)return node;for(const child of node.children||[]){const hit=findInteriorButton(child,label);if(hit)return hit;}return null;};
+for(const program of catalog[1].programs){const host=new TestElement('div');interiorSandbox.window.LOVA_INTERIOR_SUITE.mount({tools:host,programName:program,addItems:b=>interiorItems.push(...b),getItems:()=>interiorItems,getSelectedItem:()=>interiorItems.at(-1)||null,recordHistory:()=>interiorHistory++,refresh:()=>{}});assert(host.children.length===1&&host.children[0].children.some(n=>n.tagName==='button'),'Dedicated functional panel missing: '+program);}
+const revitHost=new TestElement('div');interiorSandbox.window.LOVA_INTERIOR_SUITE.mount({tools:revitHost,programName:'Revit',addItems:b=>interiorItems.push(...b),getItems:()=>interiorItems,getSelectedItem:()=>interiorItems.at(-1)||null,recordHistory:()=>interiorHistory++,refresh:()=>{}});const revitCreate=findInteriorButton(revitHost,'إنشاء عنصر مع بيانات BIM');assert(revitCreate,'Revit BIM authoring action must exist');revitCreate.click();assert.equal(interiorItems.at(-1).interior.bimType,'IfcSpace');assert(interiorHistory>0,'Interior edits must record undo history');
