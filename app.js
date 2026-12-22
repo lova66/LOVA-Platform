@@ -89,6 +89,15 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
+    if (specialty.id === 'survey') {
+      const actions = programName === 'مخطط المسح الموقعي'
+        ? [['survey-site-board','إنشاء مخطط المسح الموقعي'],['survey-point','إضافة نقطة مسح'],['survey-boundary','إضافة حد / منطقة'],['survey-distance','إضافة قياس مسافة'],['survey-note','إضافة ملاحظة ميدانية']]
+        : [['survey-gis-board','إنشاء لوحة طبقات GIS'],['survey-layer','إضافة طبقة'],['survey-feature','إضافة معلم مكاني'],['survey-attribute','إضافة سمة للمعلم'],['survey-note','إضافة ملاحظة للطبقة']];
+      actions.forEach(([action,label]) => {
+        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
+        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+      });
+    }
     if (specialty.id === 'business') {
       const actions = programName === 'نموذج العمل التجاري'
         ? [['biz-model-board','إنشاء نموذج العمل'],['biz-customer','إضافة شريحة عملاء'],['biz-value','إضافة قيمة مقترحة'],['biz-channel','إضافة قناة'],['biz-cost','إضافة بند تكلفة'],['biz-revenue','إضافة مصدر إيراد']]
@@ -337,6 +346,16 @@
       }
       if(it.kind==='urban-zone'||it.kind==='urban-road'||it.kind==='urban-facility'||it.kind==='urban-green'||it.kind==='urban-block'||it.kind==='urban-service'||it.kind==='urban-note'||it.kind==='urban-access'){
         ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'aa';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
+      }
+      if(it.kind==='survey-site-board'||it.kind==='survey-gis-board'){
+        ctx.save();ctx.fillStyle='#f4efe3';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#687342';ctx.fillRect(it.x,it.y,it.w,34);ctx.fillStyle='#fff';ctx.font='bold 12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+22);
+        ctx.strokeStyle='#c5b98d';ctx.lineWidth=1;ctx.setLineDash([3,4]);for(let gx=1;gx<8;gx++){const x=it.x+it.w*gx/8;ctx.beginPath();ctx.moveTo(x,it.y+40);ctx.lineTo(x,it.y+it.h-8);ctx.stroke();}for(let gy=1;gy<6;gy++){const y=it.y+34+(it.h-34)*gy/6;ctx.beginPath();ctx.moveTo(it.x+8,y);ctx.lineTo(it.x+it.w-8,y);ctx.stroke();}ctx.setLineDash([]);ctx.restore();return;
+      }
+      if(it.kind==='survey-point'||it.kind==='survey-boundary'||it.kind==='survey-distance'||it.kind==='survey-layer'||it.kind==='survey-feature'||it.kind==='survey-attribute'||it.kind==='survey-note'){
+        ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'aa';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;
+        if(it.kind==='survey-point'){ctx.beginPath();ctx.arc(it.x+it.w/2,it.y+it.h/2,Math.min(it.w,it.h)*.28,0,Math.PI*2);ctx.fill();ctx.stroke();}
+        else{ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);}
+        ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
       }
       if(it.kind==='biz-model-board'||it.kind==='biz-campaign-board'){
         ctx.save();ctx.fillStyle='#f4efe3';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#687342';ctx.fillRect(it.x,it.y,it.w,34);ctx.fillStyle='#fff';ctx.font='bold 12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+22);
@@ -694,6 +713,24 @@
       batch=[add(startX,startY,210,72,'ملاحظة وصول / اتصال / خدمة','#eee7d7','urban-access')];
     }else if(action==='urban-note'){
       batch=[add(startX,startY,210,72,'ملاحظة تخطيطية جديدة','#eee7d7','urban-note')];
+    }else if(action==='survey-site-board'){
+      batch=[add(startX,startY,560,340,'مخطط المسح الموقعي · شبكة وإحداثيات محلية','#eee7d7','survey-site-board'),add(startX+42,startY+62,76,58,'نقطة P01','#d7dfc5','survey-point'),add(startX+210,startY+82,76,58,'نقطة P02','#c5b98d','survey-point'),add(startX+365,startY+70,76,58,'نقطة P03','#d7dfc5','survey-point'),add(startX+55,startY+190,350,76,'حد منطقة المسح · وصف وحدود تقريبية','#eee7d7','survey-boundary'),add(startX+170,startY+282,210,38,'قياس مسافة · قيمة ووحدة','#c5b98d','survey-distance')];
+    }else if(action==='survey-point'){
+      batch=[add(startX,startY,130,62,'نقطة مسح جديدة · X / Y محلي','#d7dfc5','survey-point')];
+    }else if(action==='survey-boundary'){
+      batch=[add(startX,startY,230,86,'حد / منطقة جديدة · وصف ونطاق','#eee7d7','survey-boundary')];
+    }else if(action==='survey-distance'){
+      batch=[add(startX,startY,220,54,'قياس مسافة · القيمة والوحدة','#c5b98d','survey-distance')];
+    }else if(action==='survey-gis-board'){
+      batch=[add(startX,startY,560,330,'طبقات GIS المبسطة · لوحة المعالم','#eee7d7','survey-gis-board'),add(startX+14,startY+54,245,70,'طبقة النقاط · نقاط مرجعية','#d7dfc5','survey-layer'),add(startX+278,startY+54,265,70,'طبقة المناطق · حدود استعمال','#c5b98d','survey-layer'),add(startX+14,startY+142,245,70,'معلم مكاني · موقع / خدمة','#eee7d7','survey-feature'),add(startX+278,startY+142,265,70,'سمات المعلم · الاسم والنوع','#d7dfc5','survey-attribute'),add(startX+14,startY+232,529,58,'ملاحظات الطبقات ومصدر البيانات','#eee7d7','survey-note')];
+    }else if(action==='survey-layer'){
+      batch=[add(startX,startY,220,66,'طبقة جديدة · الاسم والنوع','#d7dfc5','survey-layer')];
+    }else if(action==='survey-feature'){
+      batch=[add(startX,startY,190,68,'معلم مكاني جديد · نقطة / خط / منطقة','#eee7d7','survey-feature')];
+    }else if(action==='survey-attribute'){
+      batch=[add(startX,startY,210,58,'سمة جديدة · الحقل والقيمة','#c5b98d','survey-attribute')];
+    }else if(action==='survey-note'){
+      batch=[add(startX,startY,220,60,'ملاحظة مساحية / مصدر بيانات','#eee7d7','survey-note')];
     }else if(action==='biz-model-board'){
       batch=[add(startX,startY,570,330,'نموذج العمل التجاري · لوحة التسع شرائح','#eee7d7','biz-model-board'),add(startX+12,startY+52,170,66,'شرائح العملاء · من نخدم؟','#d7dfc5','biz-customer'),add(startX+198,startY+52,170,66,'القيمة المقترحة · لماذا نحن؟','#eee7d7','biz-value'),add(startX+384,startY+52,170,66,'القنوات · كيف نصل؟','#d7dfc5','biz-channel'),add(startX+12,startY+136,170,66,'علاقات العملاء','#eee7d7','biz-model-card'),add(startX+198,startY+136,170,66,'الموارد والأنشطة','#d7dfc5','biz-model-card'),add(startX+384,startY+136,170,66,'الشركاء الرئيسيون','#eee7d7','biz-model-card'),add(startX+12,startY+220,263,66,'هيكل التكاليف','#c5b98d','biz-cost'),add(startX+290,startY+220,264,66,'مصادر الإيرادات','#d7dfc5','biz-revenue')];
     }else if(action==='biz-customer'){
