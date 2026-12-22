@@ -49,6 +49,24 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
+    if (specialty.id === 'graphic') {
+      const actions=[
+        ['graphic-poster','إنشاء لوحة تصميم'],
+        ['graphic-title','إضافة عنوان'],
+        ['graphic-text','إضافة كتلة نصية'],
+        ['graphic-shape','إضافة شكل هندسي'],
+        ['graphic-circle','إضافة دائرة'],
+        ['graphic-line','إضافة خط'],
+        ['graphic-palette','إنشاء لوحة ألوان']
+      ];
+      const note=document.createElement('p');note.className='engine-note';
+      note.textContent='استوديو LOVA للتصميم المتجهي 2D: تكوين لوحات وأشكال ونصوص وألوان قابلة للتعديل والتصدير. لا يفتح PSD/AI/INDD ولا يشغّل Photoshop أو Illustrator.';
+      tools.appendChild(note);
+      actions.forEach(([action,label])=>{
+        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
+        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+      });
+    }
     if (specialty.id === 'civil') {
       const actions=[
         ['civil-plan','إنشاء شبكة محاور إنشائية'],
@@ -382,6 +400,24 @@
         if(i===selected){ctx.fillStyle='#d47b3d';ctx.fillRect(it.x+it.w-4,it.y+it.h-4,8,8);}
         ctx.restore();return;
       }
+      if(it.kind==='graphic-board'||it.kind==='graphic-background'||it.kind==='graphic-title'||it.kind==='graphic-text'||it.kind==='graphic-shape'||it.kind==='graphic-circle'||it.kind==='graphic-line'||it.kind==='graphic-palette'||it.kind==='graphic-swatch'){
+        ctx.save();const edge=i===selected?'#d47b3d':'#59663c';
+        if(it.kind==='graphic-circle'){
+          ctx.fillStyle=it.color||'#c5b98d';ctx.strokeStyle=edge;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(it.x+it.w/2,it.y+it.h/2,it.w/2,it.h/2,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+        }else if(it.kind==='graphic-line'){
+          ctx.strokeStyle=it.color||'#687342';ctx.lineWidth=Math.max(2,it.h);ctx.beginPath();ctx.moveTo(it.x,it.y+it.h/2);ctx.lineTo(it.x+it.w,it.y+it.h/2);ctx.stroke();
+        }else if(it.kind==='graphic-swatch'){
+          ctx.fillStyle=it.color||'#687342';ctx.strokeStyle=edge;ctx.lineWidth=1.5;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);
+          ctx.fillStyle=(it.color==='#eee7d7'||it.color==='#d7c7a5')?'#303728':'#fffdf8';ctx.font='10px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h+12);
+        }else{
+          ctx.fillStyle=it.color||'#eee7d7';ctx.strokeStyle=edge;ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);
+          if(it.kind==='graphic-title'||it.kind==='graphic-text'||it.kind==='graphic-board'||it.kind==='graphic-palette'||it.kind==='graphic-shape'){
+            ctx.fillStyle=(it.color==='#263b2d'||it.color==='#d47b3d')?'#fffdf8':'#303728';ctx.font=it.kind==='graphic-title'?'bold 16px IBM Plex Sans Arabic, sans-serif':'12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2,it.w-10);
+          }
+        }
+        if(i===selected){ctx.fillStyle='#d47b3d';ctx.fillRect(it.x+it.w-4,it.y+it.h-4,8,8);}
+        ctx.restore();return;
+      }
       if(it.kind==='civil-grid'||it.kind==='civil-axis'||it.kind==='civil-column'||it.kind==='civil-beam'||it.kind==='civil-slab'||it.kind==='civil-footing'||it.kind==='civil-dimension'||it.kind==='civil-schedule'||it.kind==='civil-schedule-row'||it.kind==='civil-note'){
         ctx.save();const edge=i===selected?'#d47b3d':'#59663c';
         if(it.kind==='civil-grid'){
@@ -645,6 +681,34 @@
         add(startX+160,startY+48,58,92,'قماش زيتي','#687342','interior-material'),
         add(startX+232,startY+48,58,92,'معدن دافئ','#d47b3d','interior-material'),
         add(startX+304,startY+48,40,92,'زجاج','#b8d4d7','interior-material')
+      ];
+    }else if(action==='graphic-poster'){
+      batch=[
+        add(startX,startY,420,300,'لوحة تصميم تحريرية · LOVA','#eee7d7','graphic-board'),
+        add(startX+28,startY+28,364,244,'خلفية اللوحة','#f7f2e7','graphic-background'),
+        add(startX+54,startY+52,300,64,'عنوان رئيسي · اكتب عنوانك','#263b2d','graphic-title'),
+        add(startX+56,startY+132,185,72,'نص تمهيدي قابل للتحرير','#d7dfc5','graphic-text'),
+        add(startX+278,startY+132,80,80,'عنصر بصري','#d47b3d','graphic-shape'),
+        add(startX+56,startY+226,300,3,'فاصل سفلي','#687342','graphic-line')
+      ];
+    }else if(action==='graphic-title'){
+      batch=[add(startX,startY,300,64,'عنوان جديد · اكتب النص','#263b2d','graphic-title')];
+    }else if(action==='graphic-text'){
+      batch=[add(startX,startY,220,90,'كتلة نصية · اكتب المحتوى','#d7dfc5','graphic-text')];
+    }else if(action==='graphic-shape'){
+      batch=[add(startX,startY,130,100,'شكل هندسي','#d47b3d','graphic-shape')];
+    }else if(action==='graphic-circle'){
+      batch=[add(startX,startY,110,110,'دائرة','#c5b98d','graphic-circle')];
+    }else if(action==='graphic-line'){
+      batch=[add(startX,startY,220,4,'خط تصميمي','#687342','graphic-line')];
+    }else if(action==='graphic-palette'){
+      batch=[
+        add(startX,startY,330,150,'لوحة ألوان','#eee7d7','graphic-palette'),
+        add(startX+16,startY+48,52,72,'زيتوني','#687342','graphic-swatch'),
+        add(startX+78,startY+48,52,72,'بيج','#d7c7a5','graphic-swatch'),
+        add(startX+140,startY+48,52,72,'برتقالي','#d47b3d','graphic-swatch'),
+        add(startX+202,startY+48,52,72,'عاجي','#eee7d7','graphic-swatch'),
+        add(startX+264,startY+48,52,72,'أخضر داكن','#263b2d','graphic-swatch')
       ];
     }else if(action==='civil-plan'){
       batch=[
@@ -1181,6 +1245,9 @@
     const width=Math.max(1,maxX-minX+pad*2),height=Math.max(1,maxY-minY+pad*2);
     const shapes=items.map(it=>{
       const x=it.x-minX+pad,y=it.y-minY+pad;
+      if(it.kind==='graphic-circle')return '<ellipse cx="'+(x+it.w/2)+'" cy="'+(y+it.h/2)+'" rx="'+(it.w/2)+'" ry="'+(it.h/2)+'" fill="'+xmlEscape(it.color||'#c5b98d')+'" stroke="#59663c" stroke-width="2"/>';
+      if(it.kind==='graphic-line')return '<path d="M '+x+' '+(y+it.h/2)+' H '+(x+it.w)+'" stroke="'+xmlEscape(it.color||'#687342')+'" stroke-width="'+Math.max(2,it.h)+'"/>';
+      if(it.kind==='graphic-title'||it.kind==='graphic-text'||it.kind==='graphic-board'||it.kind==='graphic-background'||it.kind==='graphic-shape'||it.kind==='graphic-palette'||it.kind==='graphic-swatch')return '<rect x="'+x+'" y="'+y+'" width="'+it.w+'" height="'+it.h+'" fill="'+xmlEscape(it.color||'#eee7d7')+'" stroke="#59663c" stroke-width="1.5"/><text x="'+(x+it.w/2)+'" y="'+(y+it.h/2)+'" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="'+(it.kind==='graphic-title'?16:11)+'">'+xmlEscape(it.name)+'</text>';
       if(it.kind==='civil-axis')return '<path d="M '+x+' '+y+' L '+(x+it.w)+' '+(y+it.h)+'" fill="none" stroke="#9a9b83" stroke-dasharray="5 4"/>';
       if(it.kind==='civil-column')return '<rect x="'+x+'" y="'+y+'" width="'+it.w+'" height="'+it.h+'" fill="'+xmlEscape(it.color||'#687342')+'" stroke="#303728" stroke-width="2"/><path d="M '+(x+it.w/2)+' '+y+' V '+(y+it.h)+' M '+x+' '+(y+it.h/2)+' H '+(x+it.w)+'" stroke="#fffdf8"/>';
       if(it.kind==='civil-beam')return '<rect x="'+x+'" y="'+y+'" width="'+it.w+'" height="'+it.h+'" fill="'+xmlEscape(it.color||'#9a9b83')+'" stroke="#303728" stroke-width="2"/>';
