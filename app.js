@@ -80,22 +80,10 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
-    if (specialty.id === 'civil') {
-      const actions=[
-        ['civil-plan','إنشاء شبكة محاور إنشائية'],
-        ['civil-column','إضافة عمود'],
-        ['civil-beam','إضافة كمرة'],
-        ['civil-slab','إضافة بلاطة'],
-        ['civil-footing','إضافة قاعدة منفردة'],
-        ['civil-dimension','إضافة قياس إنشائي'],
-        ['civil-schedule','إنشاء جدول العناصر']
-      ];
-      const note=document.createElement('p');note.className='engine-note';
-      note.textContent='محرك LOVA المدني والإنشائي 2D: تخطيط محاور وعناصر خرسانية وجدول عناصر أولي. لا ينفذ تحليل أحمال أو FEA أو تصميم كود إنشائي، ولا يشغّل ETABS / SAP2000 / Civil 3D / Tekla / SAFE.';
-      tools.appendChild(note);
-      actions.forEach(([action,label])=>{
-        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
-        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+    if (specialty.id === 'civil' && programName && window.LOVA_CIVIL_SUITE) {
+      window.LOVA_CIVIL_SUITE.mount({tools,programName,
+        addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر الهندسة المدنية والإنشائية إلى المشروع.';},
+        getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'architecture') {
