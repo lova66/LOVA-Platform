@@ -1,5 +1,5 @@
-const CACHE_NAME = 'lova-static-v21';
-const APP_FILES = ['./', './index.html', './styles.css', './app.js', './specialties.js', './architecture-openscad.js', './architecture-suite.js', './interior-suite.js', './civil-suite.js', './graphic-suite.js', './branding-suite.js', './programming-suite.js', './webapp-suite.js', './health-suite.js', './science-suite.js', './mechanical-suite.js', './electrical-suite.js', './environment-suite.js', './product-suite.js', './furniture-suite.js', './fashion-suite.js', './photo-suite.js', './film-suite.js', './external-tools.js', './manifest.webmanifest', './icons/lova.svg'];
+const CACHE_NAME = 'lova-static-v22';
+const APP_FILES = ['./', './index.html', './styles.css', './app.js', './specialties.js', './architecture-openscad.js', './architecture-suite.js', './interior-suite.js', './civil-suite.js', './graphic-suite.js', './branding-suite.js', './programming-suite.js', './webapp-suite.js', './health-suite.js', './science-suite.js', './mechanical-suite.js', './electrical-suite.js', './environment-suite.js', './product-suite.js', './furniture-suite.js', './fashion-suite.js', './photo-suite.js', './film-suite.js', './education-suite.js', './external-tools.js', './manifest.webmanifest', './icons/lova.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
   self.skipWaiting();
