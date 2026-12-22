@@ -246,12 +246,8 @@ assert(app.includes("specialty.id === 'interior' && programName && window.LOVA_I
 assert(html.includes('interior-suite.js')&&sw.includes('interior-suite.js'),'Interior suite must load and cache offline');
 assert(app.includes("specialty.id === 'civil' && programName && window.LOVA_CIVIL_SUITE"), 'Civil specialty must mount its dedicated LOVA suite');
 assert(html.includes('civil-suite.js')&&sw.includes('civil-suite.js'),'Civil suite must load and cache offline');
-assert(app.includes("if (specialty.id === 'graphic')"), 'Graphic design specialty must expose its native LOVA engine');
-for (const action of ['graphic-poster','graphic-title','graphic-text','graphic-shape','graphic-circle','graphic-line','graphic-palette']) assert(app.includes("action==='"+action+"'"), 'Missing graphic design engine action: '+action);
-for (const kind of ['graphic-board','graphic-background','graphic-title','graphic-text','graphic-shape','graphic-circle','graphic-line','graphic-palette','graphic-swatch']) assert(app.includes("it.kind==='"+kind+"'"), 'Missing graphic design canvas renderer: '+kind);
-assert(app.includes("if(it.kind==='graphic-circle')return"), 'Graphic circle geometry must be preserved in SVG export');
-assert(app.includes('لا يفتح PSD/AI/INDD'), 'Graphic engine must disclose unsupported commercial file formats');
-
+assert(app.includes("specialty.id === 'graphic' && programName && window.LOVA_GRAPHIC_SUITE"), 'Graphic specialty must mount its dedicated LOVA suite');
+assert(html.includes('graphic-suite.js')&&sw.includes('graphic-suite.js'),'Graphic suite must load and cache offline');
 assert(app.includes("if(it.kind==='arch-room')return"), 'Architectural room geometry must be preserved in SVG export');
 assert(app.includes("if(it.kind==='arch-grid'){"), 'Architectural axis grid must preserve its grid lines in SVG export');
 assert(app.includes("if(it.kind==='arch-dimension')return"), 'Architectural dimension lines and labels must be preserved in SVG export');
@@ -347,3 +343,14 @@ const findCivilButton=(node,label)=>{if(node.tagName==='button'&&node.textConten
 for(const program of catalog[2].programs){const host=new TestElement('div');civilSandbox.window.LOVA_CIVIL_SUITE.mount({tools:host,programName:program,addItems:batch=>civilItems.push(...batch),getItems:()=>civilItems,getSelectedItem:()=>civilItems.at(-1)||null,recordHistory:()=>civilHistory++,refresh:()=>civilRefresh++});assert(host.children.length===1&&host.children[0].children.some(node=>node.tagName==='button'),'Dedicated civil engine panel missing: '+program);}
 const teklaHost=new TestElement('div');civilSandbox.window.LOVA_CIVIL_SUITE.mount({tools:teklaHost,programName:'Tekla Structures',addItems:batch=>civilItems.push(...batch),getItems:()=>civilItems,getSelectedItem:()=>civilItems.at(-1)||null,recordHistory:()=>civilHistory++,refresh:()=>civilRefresh++});const teklaButton=findCivilButton(teklaHost,'إضافة كمرة فولاذية');assert(teklaButton,'Tekla steel member action must exist');teklaButton.click();assert.equal(civilItems.at(-1).civil.tekla.material,'S275');assert(civilItems.at(-1).civil.tekla.profile);
 const revitCivilHost=new TestElement('div');civilSandbox.window.LOVA_CIVIL_SUITE.mount({tools:revitCivilHost,programName:'Revit',addItems:batch=>civilItems.push(...batch),getItems:()=>civilItems,getSelectedItem:()=>civilItems.at(-1)||null,recordHistory:()=>civilHistory++,refresh:()=>civilRefresh++});const bimCivilButton=findCivilButton(revitCivilHost,'إنشاء عنصر BIM');assert(bimCivilButton);bimCivilButton.click();assert.equal(civilItems.at(-1).civil.bim.ifcType,'IfcColumn');
+
+
+const graphicSuiteSource=fs.readFileSync('graphic-suite.js','utf8');
+const graphicSandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},Option:function(label,value){this.text=label;this.value=value;}};
+vm.runInNewContext(graphicSuiteSource,graphicSandbox);
+assert.deepEqual(Array.from(graphicSandbox.window.LOVA_GRAPHIC_SUITE.programs),Array.from(catalog[3].programs),'All seven exact graphic program names must have engines');
+let graphicItems=[],graphicHistory=0;
+const findGraphicButton=(node,label)=>{if(node.tagName==='button'&&node.textContent===label)return node;for(const child of node.children||[]){const found=findGraphicButton(child,label);if(found)return found;}return null;};
+for(const program of catalog[3].programs){const host=new TestElement('div');graphicSandbox.window.LOVA_GRAPHIC_SUITE.mount({tools:host,programName:program,addItems:batch=>graphicItems.push(...batch),getItems:()=>graphicItems,getSelectedItem:()=>graphicItems.at(-1)||null,recordHistory:()=>graphicHistory++,refresh:()=>{}});assert(host.children.length===1&&host.children[0].children.some(node=>node.tagName==='button'),'Dedicated graphic engine panel missing: '+program);}
+const figmaHost=new TestElement('div');graphicSandbox.window.LOVA_GRAPHIC_SUITE.mount({tools:figmaHost,programName:'Figma',addItems:batch=>graphicItems.push(...batch),getItems:()=>graphicItems,getSelectedItem:()=>graphicItems.at(-1)||null,recordHistory:()=>graphicHistory++,refresh:()=>{}});const componentButton=findGraphicButton(figmaHost,'إنشاء Component');assert(componentButton,'Figma component creation action must exist');componentButton.click();assert.equal(graphicItems.at(-1).graphic.figma.nodeType,'COMPONENT');
+const canvaHost=new TestElement('div');graphicSandbox.window.LOVA_GRAPHIC_SUITE.mount({tools:canvaHost,programName:'Canva',addItems:batch=>graphicItems.push(...batch),getItems:()=>graphicItems,getSelectedItem:()=>graphicItems.at(-1)||null,recordHistory:()=>graphicHistory++,refresh:()=>{}});const paletteButton=findGraphicButton(canvaHost,'إنشاء لوحة ألوان للعلامة');assert(paletteButton);paletteButton.click();assert.equal(graphicItems.filter(o=>o.graphic?.canva?.role==='brand-color').length,5,'Canva brand palette must add five editable colors');assert(graphicHistory>0,'Graphic authoring must participate in project history');
