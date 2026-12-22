@@ -155,13 +155,10 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
-    if (specialty.id === 'education') {
-      const actions = programName === 'تصميم خطة تعليمية'
-        ? [['edu-plan-board','إنشاء خطة تعليمية'],['edu-goal','إضافة هدف تعلم'],['edu-unit','إضافة وحدة تعليمية'],['edu-resource','إضافة مورد']]
-        : [['edu-lesson-board','إنشاء مخطط الدرس'],['edu-lesson-step','إضافة مرحلة درس'],['edu-activity','إضافة نشاط'],['edu-assessment','إضافة سؤال تقويم']];
-      actions.forEach(([action,label]) => {
-        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
-        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+    if (specialty.id === 'education' && programName && window.LOVA_EDUCATION_SUITE) {
+      window.LOVA_EDUCATION_SUITE.mount({tools,programName,
+        addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر الخطة التعليمية إلى المشروع.';},
+        getItems:()=>items
       });
     }
     if (specialty.id === 'film' && programName && window.LOVA_FILM_SUITE) {
