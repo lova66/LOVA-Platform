@@ -776,5 +776,5 @@ assert(healthBehaviorHistory>=8,'Health suite additions must enter the shared pr
   button(wiring,'تصدير معاينة SVG').click();assert(electricalRuntime.blobs.some(b=>b.type==='image/svg+xml'),'Electrical suite must generate SVG export');
   assert(electricalHistory.count>=8,'Electrical operations must enter project history');
   assert(sw.includes("lova-static-v29"),'Offline cache must advance for the three enhanced suites');
-  for(const id of ['science','mechanical','electrical']){const start=catalogSource.indexOf('{id:"'+id+'"'),end=catalogSource.indexOf('},',start);assert(catalogSource.slice(start,end).includes('تصدير SVG / CSV / JSON'),'Catalog must document SVG/CSV/JSON for '+id);}
+  for(const id of ['science','mechanical','electrical']){const start=catalogSource.indexOf('{id:"'+id+'"'),next=catalogSource.indexOf('\\n  {id:"',start+1),end=next<0?catalogSource.length:next;assert(catalogSource.slice(start,end).includes('تصدير SVG / CSV / JSON'),'Catalog must document SVG/CSV/JSON for '+id);}
 }
