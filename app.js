@@ -53,6 +53,17 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
+    if (specialty.id === 'health') {
+      const actions = programName === 'مخطط إجراءات الرعاية'
+        ? [['health-care-flow','إنشاء مسار إجراءات الرعاية'],['health-care-step','إضافة خطوة رعاية'],['health-decision','إضافة نقطة قرار']]
+        : programName === 'تنظيم مساحة العيادة'
+          ? [['health-clinic-plan','إنشاء مخطط العيادة'],['health-room','إضافة غرفة / قسم'],['health-service-zone','إضافة منطقة خدمات']]
+          : [['health-awareness-board','إنشاء لوحة توعوية'],['health-poster-title','إضافة عنوان توعوي'],['health-message','إضافة مساحة رسالة']];
+      actions.forEach(([action,label]) => {
+        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
+        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+      });
+    }
     if (specialty.id === 'agriculture') {
       const actions = programName === 'تخطيط الحقول'
         ? [['ag-field-plan','إنشاء مخطط وتقسيم الحقل'],['ag-area-grid','إضافة منطقة قياس']]
@@ -158,6 +169,15 @@
     if(showAxes){ctx.save();ctx.strokeStyle='#9da38b';ctx.lineWidth=1;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#687342';ctx.font='10px sans-serif';ctx.fillText('X',w-14,h/2-7);ctx.fillText('Y',w/2+8,12);ctx.restore();}
     syncItemProperties();
     items.forEach((it,i)=>{
+      if(it.kind==='health-room'){
+        ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'66';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.strokeStyle='#d47b3d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(it.x+it.w/2-7,it.y+it.h/2);ctx.lineTo(it.x+it.w/2+7,it.y+it.h/2);ctx.moveTo(it.x+it.w/2,it.y+it.h/2-7);ctx.lineTo(it.x+it.w/2,it.y+it.h/2+7);ctx.stroke();ctx.restore();return;
+      }
+      if(it.kind==='health-flow'){
+        ctx.save();ctx.strokeStyle=it.color||'#687342';ctx.lineWidth=2;ctx.fillStyle=(it.color||'#687342')+'22';ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.beginPath();ctx.moveTo(it.x+it.w/2,it.y+it.h);ctx.lineTo(it.x+it.w/2,it.y+it.h+24);ctx.stroke();ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
+      }
+      if(it.kind==='health-poster'){
+        ctx.save();ctx.fillStyle='#eee7d7';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle=it.color||'#687342';ctx.fillRect(it.x+12,it.y+12,it.w-24,34);ctx.fillStyle='#fff';ctx.font='bold 13px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+29);ctx.fillStyle='#9a9b83';for(let n=0;n<3;n++)ctx.fillRect(it.x+18,it.y+62+n*34,it.w-36,18);ctx.restore();return;
+      }
       if(it.kind==='ag-field'){
         ctx.save();ctx.fillStyle='#8b9b62'+'22';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.setLineDash([6,4]);ctx.strokeStyle='#9a9b83';ctx.strokeRect(it.x+it.w*.08,it.y+it.h*.08,it.w*.84,it.h*.84);ctx.setLineDash([]);ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
       }
@@ -249,7 +269,6 @@
       batch=[add(startX,startY,280,62,'مصدر البيانات · Data Store','#9a9b83','app-layer')];
     }else if(action==='brand-cover'){
       batch=[add(startX,startY,320,210,'دليل الهوية البصرية','#eee7d7'),add(startX+22,startY+50,120,120,'رمز العلامة','#687342'),add(startX+160,startY+70,140,24,'اسم العلامة','#d47b3d'),add(startX+160,startY+108,120,16,'إصدار الدليل 01','#263b2d')];
-    }
     }else if(action==='ag-field-plan'){
       batch=[add(startX,startY,360,250,'حدود الحقل الزراعي','#8b9b62','ag-field'),add(startX+28,startY+30,145,82,'منطقة زراعة A','#a7b875','ag-field'),add(startX+190,startY+30,140,82,'منطقة زراعة B','#a7b875','ag-field'),add(startX+28,startY+132,302,82,'منطقة خدمات / دوران','#c5b98d','ag-field')];
     }else if(action==='ag-irrigation-plan'){
@@ -260,6 +279,25 @@
       batch=[add(startX,startY,300,180,'منطقة قياس المساحة','#8b9b62','ag-field'),add(startX+24,startY+24,252,132,'منطقة صافية قابلة للقياس','#c5b98d','ag-field')];
     }else if(action==='ag-water-zones'){
       batch=[add(startX,startY,340,220,'قطاعات توزيع المياه','#3d8290','ag-irrigation'),add(startX+18,startY+18,304,184,'خطوط فرعية ونقاط توزيع','#3d8290','ag-irrigation')];
+    }
+    }else if(action==='health-care-flow'){
+      batch=[add(startX,startY,240,54,'استقبال الحالة وتسجيلها','#d7dfc5','health-flow'),add(startX,startY+92,240,54,'تقييم أولي بواسطة المختص','#eee7d7','health-flow'),add(startX,startY+184,240,54,'تنفيذ الإجراء المعتمد','#d7dfc5','health-flow'),add(startX,startY+276,240,54,'توثيق ومتابعة الحالة','#eee7d7','health-flow')];
+    }else if(action==='health-care-step'){
+      batch=[add(startX,startY,240,60,'خطوة رعاية جديدة · وصف الإجراء','#d7dfc5','health-flow')];
+    }else if(action==='health-decision'){
+      batch=[add(startX,startY,190,72,'نقطة قرار · وفق البروتوكول','#c5b98d','health-flow')];
+    }else if(action==='health-clinic-plan'){
+      batch=[add(startX,startY,390,270,'مخطط مساحة العيادة','#eee7d7','health-room'),add(startX+18,startY+38,105,82,'استقبال','#d7dfc5','health-room'),add(startX+140,startY+38,105,82,'غرفة فحص 1','#d7dfc5','health-room'),add(startX+262,startY+38,105,82,'غرفة فحص 2','#d7dfc5','health-room'),add(startX+18,startY+142,165,95,'انتظار','#c5b98d','health-room'),add(startX+200,startY+142,167,95,'خدمات / تخزين','#c5b98d','health-room')];
+    }else if(action==='health-room'){
+      batch=[add(startX,startY,150,110,'غرفة / قسم جديد','#d7dfc5','health-room')];
+    }else if(action==='health-service-zone'){
+      batch=[add(startX,startY,220,120,'منطقة خدمات العيادة','#c5b98d','health-room')];
+    }else if(action==='health-awareness-board'){
+      batch=[add(startX,startY,320,240,'رسالة توعوية صحية · عنوان ومحتوى','#eee7d7','health-poster')];
+    }else if(action==='health-poster-title'){
+      batch=[add(startX,startY,300,60,'عنوان توعوي قابل للتحرير','#687342','health-poster')];
+    }else if(action==='health-message'){
+      batch=[add(startX,startY,300,90,'مساحة رسالة ومعلومة موثوقة','#d7dfc5','health-poster')];
     }
     if(!batch.length)return;
     recordHistory();items.push(...batch);selected=items.length-1;draw();
