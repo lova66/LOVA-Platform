@@ -164,13 +164,10 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
-    if (specialty.id === 'film') {
-      const actions = programName === 'لوحة المشاهد'
-        ? [['film-scene-board','إنشاء لوحة المشاهد'],['film-scene','إضافة مشهد'],['film-shot','إضافة لقطة'],['film-location','إضافة موقع تصوير']]
-        : [['film-schedule-board','إنشاء جدول التصوير'],['film-schedule-row','إضافة بند للجدول'],['film-production-note','إضافة ملاحظة إنتاج']];
-      actions.forEach(([action,label]) => {
-        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
-        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+    if (specialty.id === 'film' && programName && window.LOVA_FILM_SUITE) {
+      window.LOVA_FILM_SUITE.mount({tools,programName,
+        addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت بيانات المشاهد والإنتاج إلى المشروع.';},
+        getItems:()=>items
       });
     }
     if (specialty.id === 'photo' && programName && window.LOVA_PHOTO_SUITE) {
