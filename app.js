@@ -62,6 +62,15 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
+    if (specialty.id === 'fashion') {
+      const actions = programName === 'لوحة تصميم الأزياء'
+        ? [['fashion-design-board','إنشاء لوحة تصميم قطعة'],['fashion-garment','إضافة شكل قطعة ملابس'],['fashion-detail','إضافة تفصيل / جزء'],['fashion-swatch','إضافة خامة / لون']]
+        : [['fashion-collection','إنشاء لوحة مجموعة أزياء'],['fashion-look','إضافة إطلالة للمجموعة'],['fashion-swatch','إضافة خامة / لون'],['fashion-note','إضافة ملاحظة تصميم']];
+      actions.forEach(([action,label]) => {
+        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
+        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+      });
+    }
     if (specialty.id === 'furniture') {
       const actions = programName === 'مخطط قطعة الأثاث'
         ? [['furniture-plan','إنشاء مسقط قطعة أثاث'],['furniture-panel','إضافة لوح / جزء'],['furniture-dimension','إضافة بطاقة أبعاد']]
@@ -250,6 +259,16 @@
       if(it.kind==='industrial-link'){
         ctx.save();ctx.strokeStyle=it.color||'#3d8290';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(it.x,it.y+Math.max(2,it.h/2));ctx.lineTo(it.x+it.w,it.y+Math.max(2,it.h/2));ctx.stroke();ctx.fillStyle=it.color||'#3d8290';ctx.beginPath();ctx.arc(it.x,it.y+Math.max(2,it.h/2),4,0,Math.PI*2);ctx.arc(it.x+it.w,it.y+Math.max(2,it.h/2),4,0,Math.PI*2);ctx.fill();ctx.restore();return;
       }
+      if(it.kind==='fashion-piece'||it.kind==='fashion-swatch'||it.kind==='fashion-look'||it.kind==='fashion-note'){
+        ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'bb';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);
+        ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
+      }
+      if(it.kind==='fashion-garment'){
+        ctx.save();ctx.fillStyle=(it.color||'#c5b98d')+'99';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(it.x+it.w*.30,it.y+it.h*.08);ctx.lineTo(it.x+it.w*.12,it.y+it.h*.20);ctx.lineTo(it.x+it.w*.22,it.y+it.h*.42);ctx.lineTo(it.x+it.w*.30,it.y+it.h*.34);ctx.lineTo(it.x+it.w*.28,it.y+it.h*.92);ctx.lineTo(it.x+it.w*.72,it.y+it.h*.92);ctx.lineTo(it.x+it.w*.70,it.y+it.h*.34);ctx.lineTo(it.x+it.w*.78,it.y+it.h*.42);ctx.lineTo(it.x+it.w*.88,it.y+it.h*.20);ctx.lineTo(it.x+it.w*.70,it.y+it.h*.08);ctx.quadraticCurveTo(it.x+it.w*.5,it.y+it.h*.20,it.x+it.w*.30,it.y+it.h*.08);ctx.closePath();ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(it.x+it.w*.30,it.y+it.h*.34);ctx.lineTo(it.x+it.w*.70,it.y+it.h*.34);ctx.stroke();ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h+16);ctx.restore();return;
+      }
+      if(it.kind==='fashion-board'||it.kind==='fashion-collection'){
+        ctx.save();ctx.fillStyle='#f4efe3';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#687342';ctx.fillRect(it.x,it.y,it.w,34);ctx.fillStyle='#fff';ctx.font='bold 12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+22);ctx.strokeStyle='#c5b98d';ctx.lineWidth=1;for(let col=1;col<=3;col++){const x=it.x+it.w*col/4;ctx.beginPath();ctx.moveTo(x,it.y+44);ctx.lineTo(x,it.y+it.h-10);ctx.stroke();}ctx.restore();return;
+      }
       if(it.kind==='furniture-panel'||it.kind==='furniture-dimension'||it.kind==='furniture-cut-part'||it.kind==='furniture-assembly-note'){
         ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'aa';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);
         ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
@@ -431,6 +450,20 @@
       batch=[add(startX,startY,130,82,'نقطة قرار / فحص','#d7dfc5','industrial-decision')];
     }else if(action==='ind-link'){
       batch=[add(startX,startY,120,12,'انتقال بين الخطوات','#3d8290','industrial-link')];
+    }else if(action==='fashion-design-board'){
+      batch=[add(startX,startY,430,300,'لوحة تصميم قطعة الأزياء','#eee7d7','fashion-board'),add(startX+38,startY+68,140,190,'قميص · تصميم أمامي','#c5b98d','fashion-garment'),add(startX+205,startY+68,180,62,'تفصيل الياقة والأكمام','#d7dfc5','fashion-piece'),add(startX+205,startY+148,180,62,'تفاصيل الخياطة والزخرفة','#eee7d7','fashion-piece'),add(startX+205,startY+228,180,42,'الخامة واللون','#d7dfc5','fashion-swatch')];
+    }else if(action==='fashion-garment'){
+      batch=[add(startX,startY,150,200,'قطعة ملابس جديدة','#c5b98d','fashion-garment')];
+    }else if(action==='fashion-detail'){
+      batch=[add(startX,startY,190,70,'تفصيل جديد · ياقة / كم / جيب','#d7dfc5','fashion-piece')];
+    }else if(action==='fashion-swatch'){
+      batch=[add(startX,startY,150,72,'عينة خامة / لون','#c5b98d','fashion-swatch')];
+    }else if(action==='fashion-collection'){
+      batch=[add(startX,startY,450,280,'لوحة مجموعة الأزياء · الموسم / الفكرة','#eee7d7','fashion-collection'),add(startX+18,startY+58,92,170,'إطلالة 01','#c5b98d','fashion-look'),add(startX+128,startY+58,92,170,'إطلالة 02','#d7dfc5','fashion-look'),add(startX+238,startY+58,92,170,'إطلالة 03','#eee7d7','fashion-look'),add(startX+348,startY+58,84,170,'لوحة الخامات','#c5b98d','fashion-swatch')];
+    }else if(action==='fashion-look'){
+      batch=[add(startX,startY,140,180,'إطلالة جديدة · القطع والتنسيق','#d7dfc5','fashion-look')];
+    }else if(action==='fashion-note'){
+      batch=[add(startX,startY,240,76,'ملاحظة تصميم / فكرة المجموعة','#eee7d7','fashion-note')];
     }else if(action==='furniture-plan'){
       batch=[add(startX,startY,390,270,'مسقط قطعة الأثاث · واجهة وأبعاد','#eee7d7','furniture-board'),add(startX+34,startY+76,150,150,'الواجهة الأمامية','#d7dfc5','furniture-panel'),add(startX+210,startY+76,140,150,'المسقط الجانبي','#c5b98d','furniture-panel'),add(startX+70,startY+242,220,22,'العرض / الارتفاع / العمق','#d7dfc5','furniture-dimension')];
     }else if(action==='furniture-panel'){
