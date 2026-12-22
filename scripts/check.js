@@ -8,7 +8,10 @@ const sw = fs.readFileSync('sw.js', 'utf8');
 const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
 const css = fs.readFileSync('styles.css', 'utf8');
 const catalogSource = fs.readFileSync('specialties.js', 'utf8');
-const externalSource = fs.readFileSync('external-tools.js', 'utf8');\nconst scadSource = fs.readFileSync('architecture-openscad.js', 'utf8');\nconst scadSandbox = { window: {} };\nvm.runInNewContext(scadSource, scadSandbox);
+const externalSource = fs.readFileSync('external-tools.js', 'utf8');
+const scadSource = fs.readFileSync('architecture-openscad.js', 'utf8');
+const scadSandbox = { window: {} };
+vm.runInNewContext(scadSource, scadSandbox);
 const catalogSandbox = { window: {} };
 vm.runInNewContext(catalogSource, catalogSandbox);
 const catalog = catalogSandbox.window.LOVA_CATALOG;
@@ -253,7 +256,8 @@ assert(app.includes("if(it.kind==='arch-note')return"), 'Architectural notes mus
 
 for (const kind of ['interior-room','interior-wall','interior-sofa','interior-bed','interior-table','interior-storage','interior-light','interior-material-board','interior-material']) assert(app.includes("if(it.kind==='"+kind+"'"), 'Interior element must preserve its distinct geometry in SVG export: '+kind);
 
-\nconst scad = scadSandbox.window.LOVA_SCAD2D;
+
+const scad = scadSandbox.window.LOVA_SCAD2D;
 assert(scad && typeof scad.compile === 'function', 'LOVA SCAD-2D compiler must be available');
 const scadModel = scad.compile('square([100,80]); translate([50,40]) { color([1,0,0]) { circle(r=10); } }');
 assert.equal(scadModel.length, 2, 'SCAD-2D must compile square and translated circle');
