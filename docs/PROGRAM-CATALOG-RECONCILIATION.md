@@ -1,130 +1,308 @@
-# تدقيق واستعادة سجل برامج وأدوات LOVA
+# مطابقة واستعادة دليل أدوات وبرامج LOVA
 
-تاريخ الفحص: 2026-12-22  
-المستودع: `lova66/Lova2`  
-الفرع: `lova-development`
+تاريخ التحقق: 2026-12-22  
+المستودع: `lova66/Lova2` — الفرع: `lova-development`
 
-## النتيجة المثبتة من قاعدة البيانات
+## الأعداد التي تم التحقق منها
 
-- جدول `public.lova_specialty_tools`: **179 سجلاً**.
-- السجلات المرتبطة بتخصصات نشطة: **173 سجلاً** ضمن **24 تخصصاً نشطاً**.
-- السجلات المرتبطة بتخصصات غير نشطة: **6 سجلات** ضمن 3 تخصصات غير نشطة.
-- السجلات اليتيمة (بلا تخصص مطابق): **0**.
-- جدول `public.lova_specializations` يحتوي 27 تخصصاً إجمالاً؛ 24 نشطاً و3 غير نشطة.
-- ملف `specialties.js` الحالي يحتوي **79 اسماً** في مصفوفات `programs` و24 تخصصاً. هذه الأسماء ليست نفس مجموعة سجلات `lova_specialty_tools`.
+| البند | العدد | التفسير |
+|---|---:|---|
+| إدراجات الأدوات ضمن التخصصات النشطة في Supabase | **173** | سجلات ارتباط أداة بتخصص |
+| أسماء الأدوات المختلفة بعد إزالة التكرار النصي | **131** | لأن الأداة الواحدة قد تظهر في أكثر من تخصص |
+| مجموعات التخصصات النشطة في قاعدة البيانات | **24** | كل مجموعة تحتفظ باسمها الأصلي |
+| إدراجات مرتبطة بتخصصات غير نشطة | **6** | محفوظة منفصلة ولا تظهر في الدليل النشط |
+| أسماء برامج LOVA الأصلية في `specialties.js` | **79** | كتالوج محركات ومسارات LOVA، وليس نفس قائمة الأدوات الخارجية |
+| مسارات العمل المعلنة سابقاً | **60** | مسارات داخل مساحة العمل، وليست برامج مستقلة |
+| الرقم 181 | غير مثبت | ذُكر سابقاً، لكن لم يُعثر على مصدره الأصلي أو سجل مطابق له |
 
-**تنبيه مهم:** سجلات `lova_specialty_tools` هي عناصر دليل أدوات/برامج مرتبطة بتخصصات، وغالبها روابط إلى برامج خارجية؛ لا تعني أن محركات هذه البرامج مدمجة داخل LOVA. لا تُسجّل كبرامج LOVA مكتملة ولا تُخلط مع مسارات العمل الأصلية.
+**تصحيح مهم:** الرقم 173 يعني 173 إدراجاً عبر 24 تخصصاً، وليس 173 منتجاً فريداً. العدد الفريد بحسب الاسم الإنجليزي بعد إزالة التكرار النصي هو 131. كما أن هذه السجلات لا تثبت دمج البرامج الخارجية أو تشغيل محركاتها داخل LOVA.
 
-## العناصر الـ173 المرتبطة بالتخصصات النشطة
+## التوزيع الفعلي حسب تخصصات قاعدة البيانات
 
-المجموع المحسوب من التوزيع التالي: **173**.
+### العمارة والتصميم المعماري — Architecture (8)
+- Blender
+- FreeCAD
+- BlenderBIM / Bonsai
+- LibreCAD
+- OpenSCAD
+- OpenStudio
+- That Open Engine
+- Speckle
 
-### 1. الهندسة المعمارية — 8 عناصر
-Blender، FreeCAD، BlenderBIM / Bonsai، LibreCAD، OpenSCAD، OpenStudio، That Open Engine، Speckle
+### التصميم الداخلي والديكور — Interior Design (6)
+- Sweet Home 3D
+- Blender
+- Material Maker
+- Inkscape
+- pCon.planner
+- OpenRoom
 
-### 2. التصميم الداخلي — 6 عناصر
-Sweet Home 3D، Blender، Material Maker، Inkscape، pCon.planner، OpenRoom
+### الهندسة المدنية والإنشائية — Civil & Structural Engineering (7)
+- FreeCAD
+- LibreCAD
+- OpenSees
+- CalculiX
+- EPA SWMM
+- HEC-RAS
+- Gmsh
 
-### 3. الهندسة المدنية والإنشائية — 7 عناصر
-FreeCAD، LibreCAD، OpenSees، CalculiX، EPA SWMM، HEC-RAS، Gmsh
+### تنسيق الحدائق والمناظر الطبيعية — Landscape Design (7)
+- QGIS
+- Blender
+- QField
+- OpenStreetMap
+- GRASS GIS
+- OpenTopography
+- BlenderGIS
 
-### 4. تنسيق الحدائق والمناظر الطبيعية — 7 عناصر
-QGIS، Blender، QField، OpenStreetMap، GRASS GIS، OpenTopography، BlenderGIS
+### التصميم الجرافيكي — Graphic Design (7)
+- GIMP
+- Inkscape
+- Scribus
+- Krita
+- Penpot
+- FontForge
+- Pinta
 
-### 5. التصميم الجرافيكي — 7 عناصر
-GIMP، Inkscape، Scribus، Krita، Penpot، FontForge، Pinta
+### الشعارات والهوية البصرية — Logo & Brand Identity (7)
+- Inkscape
+- GIMP
+- Scribus
+- Penpot
+- Krita
+- FontForge
+- Google Fonts
 
-### 6. الشعارات والهوية البصرية — 7 عناصر
-Inkscape، GIMP، Scribus، Penpot، Krita، FontForge، Google Fonts
+### البرمجة وتطوير البرمجيات — Software Development (8)
+- VSCodium
+- GitHub
+- Git
+- Node.js
+- Deno
+- Docker
+- PostgreSQL
+- Playwright
 
-### 7. البرمجة وتطوير البرمجيات — 8 عناصر
-VSCodium، GitHub، Git، Node.js، Deno، Docker، PostgreSQL، Playwright
+### الزراعة والعلوم الزراعية — Agriculture (8)
+- QGIS
+- farmOS
+- OpenDroneMap
+- QField
+- LibreOffice Calc
+- OpenFarm
+- AgOpenGPS
+- Open Food Facts
 
-### 8. الزراعة والعلوم الزراعية — 8 عناصر
-QGIS، farmOS، OpenDroneMap، QField، LibreOffice Calc، OpenFarm، AgOpenGPS، Open Food Facts
+### العلوم الصحية والطبية — Health & Medical Sciences (8)
+- 3D Slicer
+- OpenMRS
+- GNU Health
+- Orthanc
+- OHIF Viewer
+- ITK-SNAP
+- MITK
+- BioImage Archive
 
-### 9. العلوم الصحية والطبية — 8 عناصر
-3D Slicer، OpenMRS، GNU Health، Orthanc، OHIF Viewer، ITK-SNAP، MITK، BioImage Archive
+### العلوم الطبيعية والمخبرية — Natural Sciences (8)
+- Project Jupyter
+- Posit RStudio
+- GNU Octave
+- SciPy
+- Fiji
+- Avogadro
+- R
+- Open Babel
 
-### 10. العلوم الطبيعية والمخبرية — 8 عناصر
-Project Jupyter، Posit RStudio، GNU Octave، SciPy، Fiji، Avogadro، R، Open Babel
+### الهندسة الميكانيكية — Mechanical Engineering (7)
+- FreeCAD
+- OpenSCAD
+- SALOME
+- CalculiX
+- OpenFOAM
+- Elmer FEM
+- Gmsh
 
-### 11. الهندسة الميكانيكية — 7 عناصر
-FreeCAD، OpenSCAD، SALOME، CalculiX، OpenFOAM، Elmer FEM، Gmsh
+### الهندسة الكهربائية والإلكترونية — Electrical & Electronics Engineering (8)
+- KiCad
+- Qucs-S
+- ngspice
+- OpenEMS
+- Fritzing
+- Icarus Verilog
+- Verilator
+- PulseView
 
-### 12. الهندسة الكهربائية والإلكترونية — 8 عناصر
-KiCad، Qucs-S، ngspice، OpenEMS، Fritzing، Icarus Verilog، Verilator، PulseView
+### الهندسة الصناعية — Industrial Engineering (7)
+- OpenModelica
+- Python
+- Scilab
+- OR-Tools
+- SimPy
+- JaamSim
+- OSRM
 
-### 13. الهندسة الصناعية — 7 عناصر
-OpenModelica، Python، Scilab، OR-Tools، SimPy، JaamSim، OSRM
+### البيئة والطاقة المتجددة — Environmental & Energy Engineering (7)
+- QGIS
+- OpenModelica
+- EnergyPlus
+- openLCA
+- OpenFOAM
+- EPA SWMM
+- OpenRefine
 
-### 14. البيئة والطاقة المتجددة — 7 عناصر
-QGIS، OpenModelica، EnergyPlus، openLCA، OpenFOAM، EPA SWMM، OpenRefine
+### التصميم الصناعي وتصميم المنتجات — Industrial & Product Design (6)
+- FreeCAD
+- Blender
+- OpenSCAD
+- KiCad
+- MeshLab
+- PrusaSlicer
 
-### 15. التصميم الصناعي وتصميم المنتجات — 6 عناصر
-FreeCAD، Blender، OpenSCAD، KiCad، MeshLab، PrusaSlicer
+### الأزياء وتصميم الملابس — Fashion & Apparel Design (6)
+- Valentina
+- Seamly2D
+- Inkscape
+- Blender
+- MakeHuman
+- Ink/Stitch
 
-### 16. الأزياء وتصميم الملابس — 6 عناصر
-Valentina، Seamly2D، Inkscape، Blender، MakeHuman، Ink/Stitch
+### التصوير الفوتوغرافي — Photography (6)
+- darktable
+- RawTherapee
+- Hugin
+- GIMP
+- digiKam
+- ExifTool
 
-### 17. التصوير الفوتوغرافي — 6 عناصر
-darktable، RawTherapee، Hugin، GIMP، digiKam، ExifTool
+### الفنون والرسم — Arts & Drawing (7)
+- Krita
+- MyPaint
+- Inkscape
+- GIMP
+- Blender
+- Pencil2D
+- LibreSprite
 
-### 18. الفنون والرسم — 7 عناصر
-Krita، MyPaint، Inkscape، GIMP، Blender، Pencil2D، LibreSprite
+### السينما والإنتاج المرئي — Film & Visual Production (8)
+- Kdenlive
+- Shotcut
+- OBS Studio
+- Blender
+- Olive Video Editor
+- Natron
+- HandBrake
+- Audacity
 
-### 19. السينما والإنتاج المرئي — 8 عناصر
-Kdenlive، Shotcut، OBS Studio، Blender، Olive Video Editor، Natron، HandBrake، Audacity
+### التعليم والتصميم التعليمي — Education & Instructional Design (7)
+- Moodle
+- H5P
+- OpenBoard
+- Kolibri
+- Xournal++
+- OBS Studio
+- LibreOffice
 
-### 20. التعليم والتصميم التعليمي — 7 عناصر
-Moodle، H5P، OpenBoard، Kolibri، Xournal++، OBS Studio، LibreOffice
+### تطوير الألعاب — Game Development (8)
+- Godot Engine
+- GDevelop
+- Tiled
+- Blender
+- LibreSprite
+- Ren’Py
+- Phaser
+- Bevy
 
-### 21. تطوير الألعاب — 8 عناصر
-Godot Engine، GDevelop، Tiled، Blender، LibreSprite، Ren’Py، Phaser، Bevy
+### إدارة الأعمال والتسويق — Business & Marketing (7)
+- ERPNext
+- Matomo
+- Metabase
+- Odoo Community
+- Mautic
+- SuiteCRM
+- Dolibarr
 
-### 22. إدارة الأعمال والتسويق — 7 عناصر
-ERPNext، Matomo، Metabase، Odoo Community، Mautic، SuiteCRM، Dolibarr
+### النقل والسيارات — Transport & Automotive (8)
+- FreeCAD
+- Eclipse SUMO
+- OpenStreetMap
+- SUMO
+- QGIS
+- MATSim
+- OpenTripPlanner
+- Valhalla
 
-### 23. النقل والسيارات — 8 عناصر
-FreeCAD، Eclipse SUMO، OpenStreetMap، SUMO، QGIS، MATSim، OpenTripPlanner، Valhalla
+### الجغرافيا والتخطيط الحضري — Geography & Urban Planning (7)
+- QGIS
+- OpenStreetMap
+- PostGIS
+- JOSM
+- GRASS GIS
+- GeoServer
+- MapLibre
 
-### 24. الجغرافيا والتخطيط الحضري — 7 عناصر
-QGIS، OpenStreetMap، PostGIS، JOSM، GRASS GIS، GeoServer، MapLibre
+## مواءمة تخصصات قاعدة البيانات مع تخصصات واجهة LOVA الحالية
 
-## العناصر الستة ضمن تخصصات غير نشطة
+| slug قاعدة البيانات | اسم تخصص قاعدة البيانات | id واجهة LOVA | النتيجة |
+|---|---|---|---|
+| `architecture` | الهندسة المعمارية | `architecture` | مطابق |
+| `interior-design` | التصميم الداخلي والديكور | `interior` | مطابق |
+| `civil-structural` | الهندسة المدنية والإنشائية | `civil` | مطابق |
+| `landscape` | تنسيق الحدائق والمناظر الطبيعية | `—` | لا يوجد تخصص مقابل |
+| `graphic-design` | التصميم الجرافيكي | `graphic` | مطابق |
+| `brand-identity` | الشعارات والهوية البصرية | `branding` | مطابق |
+| `software-development` | البرمجة وتطوير البرمجيات | `programming` | مطابق جزئياً بالاسم |
+| `agriculture` | الزراعة والعلوم الزراعية | `agriculture` | مطابق |
+| `health-sciences` | العلوم الصحية والطبية | `health` | مطابق |
+| `natural-sciences` | العلوم الطبيعية والمخبرية | `science` | مطابق |
+| `mechanical-engineering` | الهندسة الميكانيكية | `mechanical` | مطابق |
+| `electrical-electronics` | الهندسة الكهربائية والإلكترونية | `electrical` | مطابق |
+| `industrial-engineering` | الهندسة الصناعية | `industrial` | مطابق |
+| `environment-energy` | البيئة والطاقة المتجددة | `environment` | مطابق |
+| `product-design` | التصميم الصناعي وتصميم المنتجات | `product` | مطابق |
+| `fashion-design` | الأزياء وتصميم الملابس | `fashion` | مطابق |
+| `photography` | التصوير الفوتوغرافي | `photo` | مطابق |
+| `arts-drawing` | الفنون والرسم | `arts` | مطابق |
+| `film-production` | السينما والإنتاج المرئي | `film` | مطابق |
+| `education` | التعليم والتصميم التعليمي | `education` | مطابق |
+| `game-development` | تطوير الألعاب | `—` | لا يوجد تخصص مقابل |
+| `business-marketing` | إدارة الأعمال والتسويق | `business` | مطابق |
+| `transport-automotive` | النقل والسيارات | `—` | لا يوجد تخصص مقابل |
+| `geography-urban-planning` | الجغرافيا والتخطيط الحضري | `urban` | مطابق |
 
-| التخصص غير النشط | العناصر |
+التخصصات الثلاثة الموجودة في قاعدة البيانات ولا يوجد لها تخصص مقابل في واجهة LOVA الحالية:
+- تنسيق الحدائق والمناظر الطبيعية (`landscape`)
+- تطوير الألعاب (`game-development`)
+- النقل والسيارات (`transport-automotive`)
+
+والتخصصات الثلاثة الموجودة في الواجهة دون مجموعة مطابقة في سجلات قاعدة البيانات النشطة:
+- تطوير الويب والتطبيقات (`webapp`)
+- تصميم الأثاث (`furniture`)
+- المساحة ونظم المعلومات الجغرافية (`survey`)
+
+لم أنقل أدوات المجموعات الثلاث غير المطابقة إلى تخصصات أخرى؛ فهذا قد يضع أدوات في سياق غير صحيح.
+
+## الإدراجات الستة غير النشطة
+
+| التخصص غير النشط | الأداة |
 |---|---|
-| تصميم واجهات وتجربة المستخدم | Penpot، Excalidraw |
-| إنشاء المواقع وتطبيقات الويب | CodePen، StackBlitz |
-| تطوير تطبيقات الهواتف | Godot، Flutter |
+| تصميم واجهات وتجربة المستخدم | Penpot |
+| تصميم واجهات وتجربة المستخدم | Excalidraw |
+| إنشاء المواقع وتطبيقات الويب | CodePen |
+| إنشاء المواقع وتطبيقات الويب | StackBlitz |
+| تطوير تطبيقات الهواتف | Godot |
+| تطوير تطبيقات الهواتف | Flutter |
 
-لا تُنقل هذه العناصر تلقائياً إلى تخصص آخر قبل اعتماد خريطة التخصصات.
+## ما تم تنفيذه في المستودع
 
-## اختلاف بنية التخصصات عن كتالوج الواجهة
+- إضافة `external-tools.js` كمصدر بيانات ثابت مستخرج من سجلات قاعدة البيانات النشطة، مع الاحتفاظ بالأسماء العربية والإنجليزية وروابط المصدر ونوع الوصول.
+- إضافة دليل خارجي قابل للبحث والتصفية داخل صفحة LOVA.
+- إظهار أسماء الأدوات تحت تخصصاتها الأصلية المسجلة في قاعدة البيانات، دون اختلاق روابط تشغيل داخل المنصة.
+- وسم كل عنصر بوضوح: **برنامج خارجي — غير مدمج** أو **تطبيق ويب خارجي — غير مدمج**.
+- فصل الإدراجات الستة للتخصصات غير النشطة عن الدليل النشط.
+- تحديث Service Worker لتخزين ملف الدليل وإصدار الكاش.
+- توسيع فحوص المشروع للتحقق من 24 مجموعة و173 إدراجاً و131 اسماً مختلفاً و6 إدراجات غير نشطة.
 
-توجد فروقات بين تخصصات قاعدة البيانات النشطة وبين الـ24 تخصصاً في `specialties.js`:
+## حدود التنفيذ
 
-- قاعدة البيانات تتضمن تخصصات: تنسيق الحدائق والمناظر الطبيعية، تطوير الألعاب، النقل والسيارات.
-- كتالوج الواجهة الحالي يتضمن بدلاً من ذلك: تطوير الويب والتطبيقات، تصميم الأثاث، المساحة ونظم المعلومات الجغرافية.
-- لذلك لا يصح نسخ كل عناصر قاعدة البيانات إلى `specialties.js` اعتماداً على ترتيب المصفوفات أو تشابه الأسماء. يلزم اعتماد ربط تخصصي واضح أولاً.
-- التخصصات المتقاربة مثل الجغرافيا والتخطيط الحضري والمساحة وGIS لا تُدمج تلقائياً؛ لكل منها نطاقه.
-
-## تفسير الأرقام المتداولة
-
-| الرقم | ما الذي يمثله | الحالة |
-|---:|---|---|
-| 79 | أسماء `programs` الموجودة حالياً في `specialties.js` | تم عدّها من الملف الحالي |
-| 173 | سجلات أدوات مرتبطة بتخصصات نشطة في Supabase | تم التحقق باستعلام مباشر |
-| 179 | جميع سجلات `lova_specialty_tools`، بما فيها 6 سجلات لتخصصات غير نشطة | تم التحقق باستعلام مباشر |
-| 181 | رقم تقرير سابق ذُكر في المحادثة | لم يُعثر على ملف التقرير أو قائمة أسمائه ضمن ملفات المستودع المفحوصة؛ لا يُعامل كقائمة مستعادة حتى يظهر مصدره |
-
-## قواعد الاستعادة
-
-1. الحفاظ على أسماء التخصصات الـ24 الحالية وعدم استبدالها ضمنياً.
-2. عدم حذف أو إعادة تسمية أي من أسماء البرامج الـ79 الحالية.
-3. استعادة العناصر الـ173 من مصدر قاعدة البيانات مع بيان التخصص الصحيح لكل عنصر.
-4. إبقاء العناصر الستة غير النشطة منفصلة إلى أن يُعتمد مصير تخصصاتها.
-5. عدم وصف البرامج الخارجية بأنها مدمجة أو قابلة للتشغيل داخل LOVA ما لم يوجد تكامل حقيقي واختبار موثق.
-6. لا يُعلن اكتمال الاستعادة إلا بعد مطابقة الأسماء والتخصصات وعدّها آلياً والتحقق من واجهة العرض.
+هذا التغيير يستعيد ويعرض دليل البرامج الخارجية فقط. لا ينشئ محركات لهذه البرامج، ولا يدمج تطبيقاتها التجارية، ولا يفتح مواقع خارجية عند اختيارها. محركات LOVA الأصلية تبقى في كتالوجها ومساحة عملها المنفصلة. يلزم لاحقاً اتخاذ قرار صريح بشأن المجموعات الثلاث غير المطابقة قبل ربطها بتخصصات الواجهة.
 
