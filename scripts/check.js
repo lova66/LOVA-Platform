@@ -44,7 +44,7 @@ function findFileInput(root,acceptPart){if(root.tagName==='input'&&String(root.a
  findInteriorAction(roomPanel.host,'إضافة جدار داخلي').click();assert.equal(roomItems[1].kind,'interior-wall');assert.equal(roomItems[1].interior.wall.thicknessCm,12);
  findInteriorAction(roomPanel.host,'إضافة قطعة أثاث').click();assert.equal(roomItems[2].kind,'interior-furniture');assert.equal(roomItems[2].interior.furniture.heightCm,280);
  findInteriorAction(roomPanel.host,'تصدير جدول الغرف والأثاث CSV').click();
- assert(roomRuntime.blobs.some(b=>b.type==='text/csv'&&String(b.parts[0]).includes('غرفة')),'Sweet Home 3D must export its created room/furniture schedule');
+ assert(roomRuntime.blobs.some(b=>b.type==='text/csv'&&String(b.parts[0]).includes('interior-room')),'Sweet Home 3D must export its created room/furniture schedule');
  const gimpRuntime=makeRuntime('interior-suite.js','LOVA_INTERIOR_SUITE'),gimpItems=[],gimpHistory={count:0},gimpPanel=mount(gimpRuntime,'GIMP',gimpItems,gimpHistory);
  findInteriorAction(gimpPanel.host,'إنشاء طبقة خلفية').click();
  findInteriorAction(gimpPanel.host,'تغيير شفافية الطبقة المحددة').click();
