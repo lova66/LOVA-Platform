@@ -137,15 +137,6 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
-    if (specialty.id === 'survey') {
-      const actions = programName === 'مخطط المسح الموقعي'
-        ? [['survey-site-board','إنشاء مخطط المسح الموقعي'],['survey-point','إضافة نقطة مسح'],['survey-boundary','إضافة حد / منطقة'],['survey-distance','إضافة قياس مسافة'],['survey-note','إضافة ملاحظة ميدانية']]
-        : [['survey-gis-board','إنشاء لوحة طبقات GIS'],['survey-layer','إضافة طبقة'],['survey-feature','إضافة معلم مكاني'],['survey-attribute','إضافة سمة للمعلم'],['survey-note','إضافة ملاحظة للطبقة']];
-      actions.forEach(([action,label]) => {
-        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
-        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
-      });
-    }
     if (specialty.id === 'urban' && programName && window.LOVA_URBAN_SUITE) {
       window.LOVA_URBAN_SUITE.mount({tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر التخطيط العمراني إلى المشروع.';},
@@ -155,6 +146,12 @@
     if (specialty.id === 'arts' && programName && window.LOVA_ARTS_SUITE) {
       window.LOVA_ARTS_SUITE.mount({tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر الرسم والتكوين إلى المشروع.';},
+        getItems:()=>items
+      });
+    }
+    if (specialty.id === 'survey' && programName && window.LOVA_SURVEY_SUITE) {
+      window.LOVA_SURVEY_SUITE.mount({tools,programName,
+        addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر المسح وGIS إلى المشروع.';},
         getItems:()=>items
       });
     }
