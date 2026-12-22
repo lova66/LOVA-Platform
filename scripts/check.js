@@ -46,11 +46,11 @@ function findFileInput(root,acceptPart){if(root.tagName==='input'&&String(root.a
  assert(qgisRuntime.blobs.some(b=>b.type==='application/geo+json'),'QGIS must export the imported GeoJSON feature');
  const dxfRuntime=makeRuntime('architecture-suite.js','LOVA_ARCH_SUITE'),dxfItems=[],dxfHistory={count:0},dxfPanel=mount(dxfRuntime,'LibreCAD',dxfItems,dxfHistory);
  const dxfInput=findFileInput(dxfPanel.host,'.dxf');assert(dxfInput,'LibreCAD must expose a DXF import input');
- const dxfText=['0','SECTION','2','ENTITIES','0','LINE','10','1','20','2','11','5','21','8','0','CIRCLE','10','10','20','12','40','2','0','ENDSEC','0','EOF'].join('\n');
+ const dxfText=['0','SECTION','2','ENTITIES','0','LINE','10','1','20','2','11','5','21','8','0','LINE','10','8','20','9','11','3','21','4','0','LINE','10','NaN','20','0','11','1','21','1','0','CIRCLE','10','10','20','12','40','2','0','ENDSEC','0','EOF'].join('\n');
  dxfInput.files=[{text:async()=>dxfText}];await dxfInput.listeners.change[0]();
- assert.equal(dxfItems.length,2,'LibreCAD must import LINE and CIRCLE entities from DXF ASCII');
+ assert.equal(dxfItems.length,3,'LibreCAD must import valid LINE and CIRCLE entities while skipping invalid coordinates');
  assert.equal(dxfItems[0].kind,'dxf-line');assert.equal(dxfItems[0].x,10);assert.equal(dxfItems[0].y,20);assert.equal(dxfItems[0].w,40);assert.equal(dxfItems[0].h,60);
- assert.equal(dxfItems[1].kind,'dxf-circle');assert.equal(dxfItems[1].w,40,'DXF circle radius must be converted to a diameter');
+ assert.equal(dxfItems[1].kind,'dxf-line');assert.equal(dxfItems[1].x,30);assert.equal(dxfItems[1].y,40);assert.equal(dxfItems[1].w,50);assert.equal(dxfItems[1].h,50);assert.deepEqual(Array.from(dxfItems[1].dxf.start),[8,9]);\n assert.equal(dxfItems[2].kind,'dxf-circle');assert.equal(dxfItems[2].w,40,'DXF circle radius must be converted to a diameter');
  const ifcRuntime=makeRuntime('architecture-suite.js','LOVA_ARCH_SUITE'),ifcItems=[],ifcHistory={count:0},ifcPanel=mount(ifcRuntime,'IfcOpenShell',ifcItems,ifcHistory);
  const ifcInput=findFileInput(ifcPanel.host,'.ifc');assert(ifcInput,'IfcOpenShell mode must expose IFC STEP import');
  const ifcText="ISO-10303-21;\nDATA;\n#1=IFCWALL('2aBcGlobalId','External Wall',$,$,$,$,$,$,$);\n#2=IFCDOOR('door-guid','Entry Door',$,$,$,$,$,$,$);\nENDSEC;\nEND-ISO-10303-21;";
