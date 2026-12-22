@@ -305,6 +305,7 @@ class TestElement {
   get firstChild(){return this.children[0];}
   getContext(){return {fillStyle:'',strokeStyle:'',lineWidth:1,lineCap:'',lineJoin:'',fillRect(){},clearRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){}};}
   toBlob(callback){callback({type:'image/png'});}
+  toDataURL(){return 'data:image/png;base64,TE9WQQ==';}
 }
 const suiteSandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},Option:function(label,value){this.text=label;this.value=value;}};
 vm.runInNewContext(suiteSource,suiteSandbox);
@@ -341,6 +342,19 @@ bimButton.click();
 assert.equal(bimTarget.bim.ifcType,'IfcWall','BIM assignment must write the selected IFC type');
 assert.equal(historyCalls,1,'BIM assignment must create an undo-history snapshot');
 assert.equal(refreshCalls,1,'BIM assignment must refresh the canvas');
+const vectorItems=[],vectorHistory={count:0};
+const vectorTools=new TestElement('div');
+suiteSandbox.window.LOVA_ARCH_SUITE.mount({tools:vectorTools,programName:'Inkscape',addItems:batch=>vectorItems.push(...batch),getItems:()=>vectorItems,getSelectedItem:()=>vectorItems.at(-1)||null,recordHistory:()=>vectorHistory.count++,refresh:()=>{}});
+findButton(vectorTools,'إضافة شكل').click();
+assert.equal(vectorItems.length,1,'Inkscape vector authoring must save a shape in the shared project');
+assert.equal(vectorItems[0].kind,'inkscape-vector');
+const rasterTools=new TestElement('div'),rasterItems=[];
+suiteSandbox.window.LOVA_ARCH_SUITE.mount({tools:rasterTools,programName:'Krita',addItems:batch=>rasterItems.push(...batch),getItems:()=>rasterItems,getSelectedItem:()=>null,recordHistory:()=>vectorHistory.count++,refresh:()=>{}});
+findButton(rasterTools,'حفظ الرسم داخل المشروع').click();
+assert.equal(rasterItems[0].kind,'krita-raster','Krita raster snapshot must be stored as a project item');
+assert(rasterItems[0].raster.startsWith('data:image/png;'),'Krita project item must contain PNG image data');
+assert(vectorHistory.count>=2,'Vector and raster edits must enter shared project history');
+
 const energyTools=new TestElement('div');
 suiteSandbox.window.LOVA_ARCH_SUITE.mount({tools:energyTools,programName:'OpenStudio',addItems:()=>{},getItems:()=>[],getSelectedItem:()=>null});
 const energyButton=findButton(energyTools,'حساب الطاقة السنوي');
