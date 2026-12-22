@@ -52,6 +52,9 @@ function findFileInput(root,acceptPart){if(root.tagName==='input'&&String(root.a
  assert.equal(dxfItems[0].kind,'dxf-line');assert.equal(dxfItems[0].x,10);assert.equal(dxfItems[0].y,20);assert.equal(dxfItems[0].w,40);assert.equal(dxfItems[0].h,60);
  assert.equal(dxfItems[1].kind,'dxf-line');assert.equal(dxfItems[1].x,30);assert.equal(dxfItems[1].y,40);assert.equal(dxfItems[1].w,50);assert.equal(dxfItems[1].h,50);assert.deepEqual(Array.from(dxfItems[1].dxf.start),[8,9]);
  assert.equal(dxfItems[2].kind,'dxf-circle');assert.equal(dxfItems[2].w,40,'DXF circle radius must be converted to a diameter');
+ findInteriorAction(dxfPanel.host,'تصدير DXF R12').click();
+ const dxfExport=dxfRuntime.blobs.find(b=>b.type==='application/dxf');assert(dxfExport,'LibreCAD must export DXF R12');
+ assert(String(dxfExport.parts[0]).includes('10\n8\n20\n9\n30\n0\n11\n3\n21\n4'),'DXF export must preserve the original reversed LINE endpoints');
  const ifcRuntime=makeRuntime('architecture-suite.js','LOVA_ARCH_SUITE'),ifcItems=[],ifcHistory={count:0},ifcPanel=mount(ifcRuntime,'IfcOpenShell',ifcItems,ifcHistory);
  const ifcInput=findFileInput(ifcPanel.host,'.ifc');assert(ifcInput,'IfcOpenShell mode must expose IFC STEP import');
  const ifcText="ISO-10303-21;\nDATA;\n#1=IFCWALL('2aBcGlobalId','External Wall',$,$,$,$,$,$,$);\n#2=IFCDOOR('door-guid','Entry Door',$,$,$,$,$,$,$);\nENDSEC;\nEND-ISO-10303-21;";
