@@ -53,6 +53,17 @@
         button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
       });
     }
+    if (specialty.id === 'electrical') {
+      const actions = programName === 'مخطط الدوائر'
+        ? [['elec-circuit','إنشاء دائرة أساسية'],['elec-component','إضافة عنصر دائرة'],['elec-ground','إضافة رمز تأريض']]
+        : programName === 'توزيع الأحمال'
+          ? [['elec-load-board','إنشاء لوحة توزيع أحمال'],['elec-load','إضافة حمل']]
+          : [['elec-wiring','إنشاء مخطط توصيلات'],['elec-terminal','إضافة نقطة توصيل']];
+      actions.forEach(([action,label]) => {
+        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
+        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+      });
+    }
     if (specialty.id === 'mechanical') {
       const actions = programName === 'رسم أجزاء ميكانيكية 2D'
         ? [['mech-part','إنشاء جزء ميكانيكي 2D'],['mech-hole','إضافة فتحة / محور']]
@@ -191,6 +202,21 @@
     if(showAxes){ctx.save();ctx.strokeStyle='#9da38b';ctx.lineWidth=1;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#687342';ctx.font='10px sans-serif';ctx.fillText('X',w-14,h/2-7);ctx.fillText('Y',w/2+8,12);ctx.restore();}
     syncItemProperties();
     items.forEach((it,i)=>{
+      if(it.kind==='electrical-symbol'){
+        ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'99';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
+      }
+      if(it.kind==='electrical-wire'){
+        ctx.save();ctx.strokeStyle=it.color||'#3d8290';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(it.x,it.y+it.h/2);ctx.lineTo(it.x+it.w,it.y+it.h/2);ctx.stroke();ctx.fillStyle=it.color||'#3d8290';ctx.beginPath();ctx.arc(it.x,it.y+it.h/2,5,0,Math.PI*2);ctx.arc(it.x+it.w,it.y+it.h/2,5,0,Math.PI*2);ctx.fill();ctx.restore();return;
+      }
+      if(it.kind==='electrical-load-board'){
+        ctx.save();ctx.fillStyle='#f4efe3';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#687342';ctx.fillRect(it.x,it.y,it.w,34);ctx.fillStyle='#fff';ctx.font='bold 12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+22);ctx.fillStyle='#59663c';ctx.font='11px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='right';ctx.fillText('الدائرة',it.x+it.w-12,it.y+58);ctx.fillText('الحمل',it.x+it.w-12,it.y+84);ctx.fillText('القيمة / الوحدة',it.x+it.w-12,it.y+110);ctx.restore();return;
+      }
+      if(it.kind==='electrical-load-row'){
+        ctx.save();ctx.fillStyle=(it.color||'#d7dfc5')+'99';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h/2);ctx.restore();return;
+      }
+      if(it.kind==='electrical-wiring'){
+        ctx.save();ctx.fillStyle='#eee7d7';ctx.strokeStyle=i===selected?'#d47b3d':'#687342';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.fillStyle='#59663c';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+24);ctx.restore();return;
+      }
       if(it.kind==='mechanical-part'){
         ctx.save();ctx.fillStyle=(it.color||'#c5b98d')+'55';ctx.strokeStyle=i===selected?'#d47b3d':'#59663c';ctx.lineWidth=2;ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.strokeStyle='#59663c';ctx.beginPath();ctx.moveTo(it.x+it.w*.18,it.y+it.h*.5);ctx.lineTo(it.x+it.w*.82,it.y+it.h*.5);ctx.stroke();ctx.beginPath();ctx.arc(it.x+it.w*.5,it.y+it.h*.5,Math.min(it.w,it.h)*.22,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#303728';ctx.font='12px IBM Plex Sans Arabic, sans-serif';ctx.textAlign='center';ctx.fillText(it.name,it.x+it.w/2,it.y+it.h+16);ctx.restore();return;
       }
@@ -319,6 +345,20 @@
       batch=[add(startX,startY,300,180,'منطقة قياس المساحة','#8b9b62','ag-field'),add(startX+24,startY+24,252,132,'منطقة صافية قابلة للقياس','#c5b98d','ag-field')];
     }else if(action==='ag-water-zones'){
       batch=[add(startX,startY,340,220,'قطاعات توزيع المياه','#3d8290','ag-irrigation'),add(startX+18,startY+18,304,184,'خطوط فرعية ونقاط توزيع','#3d8290','ag-irrigation')];
+    }else if(action==='elec-circuit'){
+      batch=[add(startX,startY,390,230,'مخطط دائرة أساسية','#eee7d7','electrical-circuit'),add(startX+42,startY+76,62,62,'مصدر','#d7dfc5','electrical-symbol'),add(startX+164,startY+76,62,62,'حمل','#c5b98d','electrical-symbol'),add(startX+286,startY+76,62,62,'مفتاح','#d7dfc5','electrical-symbol'),add(startX+104,startY+174,210,28,'مسار التوصيل','#3d8290','electrical-wire')];
+    }else if(action==='elec-component'){
+      batch=[add(startX,startY,72,72,'عنصر دائرة','#c5b98d','electrical-symbol')];
+    }else if(action==='elec-ground'){
+      batch=[add(startX,startY,90,72,'تأريض','#d7dfc5','electrical-symbol')];
+    }else if(action==='elec-load-board'){
+      batch=[add(startX,startY,390,245,'لوحة توزيع الأحمال · جدول توثيق','#eee7d7','electrical-load-board'),add(startX+18,startY+48,354,46,'دائرة 1 · حمل موثق يدوياً','#d7dfc5','electrical-load-row'),add(startX+18,startY+102,354,46,'دائرة 2 · حمل موثق يدوياً','#c5b98d','electrical-load-row'),add(startX+18,startY+156,354,46,'دائرة 3 · حمل موثق يدوياً','#d7dfc5','electrical-load-row')];
+    }else if(action==='elec-load'){
+      batch=[add(startX,startY,300,48,'حمل جديد · الاسم والقيمة والوحدة','#d7dfc5','electrical-load-row')];
+    }else if(action==='elec-wiring'){
+      batch=[add(startX,startY,390,230,'مخطط توصيلات مبدئي','#eee7d7','electrical-wiring'),add(startX+35,startY+70,74,74,'نقطة A','#d7dfc5','electrical-symbol'),add(startX+280,startY+70,74,74,'نقطة B','#c5b98d','electrical-symbol'),add(startX+110,startY+103,170,12,'مسار الربط','#3d8290','electrical-wire')];
+    }else if(action==='elec-terminal'){
+      batch=[add(startX,startY,76,76,'نقطة توصيل','#d7dfc5','electrical-symbol')];
     }else if(action==='mech-part'){
       batch=[add(startX,startY,260,160,'جزء ميكانيكي · مسقط 2D','#c5b98d','mechanical-part')];
     }else if(action==='mech-hole'){
