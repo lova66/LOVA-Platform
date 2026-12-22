@@ -522,3 +522,22 @@ const storyToolLabels=['إنشاء لوحة Storyboard','إضافة إطار م�
 const photoStoryHost=new TestElement('div');
 photoSandbox.window.LOVA_PHOTO_SUITE.mount({tools:photoStoryHost,programName:'لوحة القصة البصرية',addItems:batch=>photoItems.push(...batch),getItems:()=>photoItems,getSelectedItem:()=>photoItems.at(-1)||null,recordHistory:()=>photoHistory++,refresh:()=>{}});
 for(const label of storyToolLabels)assert(findPhotoButton(photoStoryHost,label),'Missing visual storyboard tool: '+label);
+
+
+assert(app.includes("specialty.id === 'film' && programName && window.LOVA_FILM_SUITE"),'Film suite must mount in shared workbench');
+assert(html.includes('film-suite.js')&&sw.includes('film-suite.js'),'Film suite must load and cache offline');
+const filmSource=fs.readFileSync('film-suite.js','utf8');
+const filmSandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},Option:function(label,value){this.text=label;this.value=value;}};
+vm.runInNewContext(filmSource,filmSandbox);
+assert.deepEqual(Array.from(filmSandbox.window.LOVA_FILM_SUITE.programs),Array.from(catalog[18].programs),'Both exact film program names must have engines');
+let filmItems=[],filmHistory=0;
+const findFilmButton=(node,label)=>{if(node.tagName==='button'&&node.textContent===label)return node;for(const child of node.children||[]){const found=findFilmButton(child,label);if(found)return found;}return null;};
+for(const program of catalog[18].programs){const host=new TestElement('div');filmSandbox.window.LOVA_FILM_SUITE.mount({tools:host,programName:program,addItems:batch=>{filmHistory++;filmItems.push(...batch)},getItems:()=>filmItems});assert(host.children.length===1&&host.children[0].children.some(n=>n.tagName==='button'),'Film engine panel missing: '+program);}
+const filmBoardHost=new TestElement('div');
+filmSandbox.window.LOVA_FILM_SUITE.mount({tools:filmBoardHost,programName:'لوحة المشاهد',addItems:batch=>{filmHistory++;filmItems.push(...batch)},getItems:()=>filmItems});
+for(const label of ['إنشاء لوحة المشاهد','إضافة مشهد','إضافة لقطة للمشهد','إضافة موقع تصوير','إضافة خطوة لتسلسل المشاهد','تصدير فهرس المشاهد CSV'])assert(findFilmButton(filmBoardHost,label),'Missing storyboard tool: '+label);
+findFilmButton(filmBoardHost,'إضافة مشهد').click();assert(filmItems.at(-1).film.scene.number===1,'Film scene creation must number the scene');
+const filmScheduleHost=new TestElement('div');
+filmSandbox.window.LOVA_FILM_SUITE.mount({tools:filmScheduleHost,programName:'جدول التصوير',addItems:batch=>{filmHistory++;filmItems.push(...batch)},getItems:()=>filmItems});
+for(const label of ['إنشاء جدول الإنتاج','إضافة يوم تصوير','إضافة مشهد إلى الجدول','إضافة موقع إلى الجدول','إضافة ملاحظة إنتاج','تصدير جدول الإنتاج CSV'])assert(findFilmButton(filmScheduleHost,label),'Missing production schedule tool: '+label);
+findFilmButton(filmScheduleHost,'إضافة يوم تصوير').click();assert(filmItems.at(-1).film.shootDay.number===1,'Film shoot-day creation must be numbered');assert(filmHistory>0,'Film planning edits must enter project history');
