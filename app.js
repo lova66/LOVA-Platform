@@ -62,22 +62,10 @@
         getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
-    if (specialty.id === 'graphic') {
-      const actions=[
-        ['graphic-poster','إنشاء لوحة تصميم'],
-        ['graphic-title','إضافة عنوان'],
-        ['graphic-text','إضافة كتلة نصية'],
-        ['graphic-shape','إضافة شكل هندسي'],
-        ['graphic-circle','إضافة دائرة'],
-        ['graphic-line','إضافة خط'],
-        ['graphic-palette','إنشاء لوحة ألوان']
-      ];
-      const note=document.createElement('p');note.className='engine-note';
-      note.textContent='استوديو LOVA للتصميم المتجهي 2D: تكوين لوحات وأشكال ونصوص وألوان قابلة للتعديل والتصدير. لا يفتح PSD/AI/INDD ولا يشغّل Photoshop أو Illustrator.';
-      tools.appendChild(note);
-      actions.forEach(([action,label])=>{
-        const button=document.createElement('button');button.type='button';button.className='engine-action';button.textContent=label;
-        button.addEventListener('click',()=>executeNativeEngine(action));tools.appendChild(button);
+    if (specialty.id === 'graphic' && programName && window.LOVA_GRAPHIC_SUITE) {
+      window.LOVA_GRAPHIC_SUITE.mount({tools,programName,
+        addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر التصميم الغرافيكي إلى المشروع.';},
+        getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'civil' && programName && window.LOVA_CIVIL_SUITE) {
