@@ -561,3 +561,23 @@ educationSandbox.window.LOVA_EDUCATION_SUITE.mount({tools:educationLessonHost,pr
 for(const label of ['إنشاء مخطط الدرس','إضافة مرحلة درس','إضافة نشاط تعليمي','إضافة مادة / وسيلة تعليمية','إضافة سؤال تحقق من الفهم','إضافة واجب أو مهمة','تصدير عناصر البرنامج CSV','تصدير بيانات البرنامج JSON'])assert(findEducationButton(educationLessonHost,label),'Missing lesson planning tool: '+label);
 findEducationButton(educationLessonHost,'إضافة مرحلة درس').click();assert.equal(educationItems.at(-1).education.type,'stage','Lesson stage action must create a stage record');
 assert(educationHistory>0,'Education changes must enter project history');
+
+
+assert(app.includes("specialty.id === 'business' && programName && window.LOVA_BUSINESS_SUITE"),'Business suite must mount in shared workbench');
+assert(html.includes('business-suite.js')&&sw.includes('business-suite.js'),'Business suite must load and cache offline');
+const businessSource=fs.readFileSync('business-suite.js','utf8');
+const businessSandbox={window:{},document:{createElement:tag=>new TestElement(tag),body:new TestElement('body')},Option:function(label,value){this.text=label;this.value=value;}};
+vm.runInNewContext(businessSource,businessSandbox);
+assert.deepEqual(Array.from(businessSandbox.window.LOVA_BUSINESS_SUITE.programs),Array.from(catalog[20].programs),'Both exact business program names must have engines');
+let businessItems=[],businessHistory=0;
+const findBusinessButton=(node,label)=>{if(node.tagName==='button'&&node.textContent===label)return node;for(const child of node.children||[]){const found=findBusinessButton(child,label);if(found)return found;}return null;};
+for(const program of catalog[20].programs){const host=new TestElement('div');businessSandbox.window.LOVA_BUSINESS_SUITE.mount({tools:host,programName:program,addItems:batch=>{businessHistory++;businessItems.push(...batch)},getItems:()=>businessItems});assert(host.children.length===1&&host.children[0].children.some(n=>n.tagName==='button'),'Business engine panel missing: '+program);}
+const modelHost=new TestElement('div');
+businessSandbox.window.LOVA_BUSINESS_SUITE.mount({tools:modelHost,programName:'نموذج العمل التجاري',addItems:batch=>{businessHistory++;businessItems.push(...batch)},getItems:()=>businessItems});
+for(const label of ['إنشاء نموذج العمل','إضافة شريحة عملاء','إضافة قيمة مقترحة','إضافة قناة توزيع / وصول','إضافة علاقة مع العملاء','إضافة مورد رئيسي','إضافة نشاط رئيسي','إضافة شريك رئيسي','إضافة بند تكلفة','إضافة مصدر إيراد','تصدير تقرير CSV','تصدير بيانات JSON'])assert(findBusinessButton(modelHost,label),'Missing business model tool: '+label);
+findBusinessButton(modelHost,'إضافة شريحة عملاء').click();assert.equal(businessItems.at(-1).business.type,'customerSegment','Customer segment action must create a structured record');
+const campaignHost=new TestElement('div');
+businessSandbox.window.LOVA_BUSINESS_SUITE.mount({tools:campaignHost,programName:'خطة الحملة التسويقية',addItems:batch=>{businessHistory++;businessItems.push(...batch)},getItems:()=>businessItems});
+for(const label of ['إنشاء خطة الحملة','إضافة جمهور مستهدف','إضافة رسالة تسويقية','إضافة قناة تسويقية','إضافة قطعة محتوى','إضافة مرحلة زمنية','إضافة مؤشر أداء KPI','إضافة إجراء / مهمة','تصدير تقرير CSV','تصدير بيانات JSON'])assert(findBusinessButton(campaignHost,label),'Missing marketing campaign tool: '+label);
+findBusinessButton(campaignHost,'إضافة مؤشر أداء KPI').click();assert.equal(businessItems.at(-1).business.type,'metric','Campaign KPI action must create a metric record');
+assert(businessHistory>0,'Business edits must enter project history');
