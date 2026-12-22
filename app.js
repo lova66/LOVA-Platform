@@ -54,14 +54,6 @@
         getSelectedItem: () => items[selected] || null
       });
     }
-    if (specialty.id === 'architecture' && programName && programName !== 'OpenSCAD' && window.LOVA_ARCH_SUITE) {
-      window.LOVA_ARCH_SUITE.mount({
-        tools, programName,
-        addItems: batch => { if (!Array.isArray(batch) || !batch.length) return; recordHistory(); items.push(...batch); selected=items.length-1; draw(); $('canvasMessage').textContent='تمت إضافة '+batch.length+' عنصر/عناصر إلى مشروع العمارة.'; },
-        getItems: () => items,
-        getSelectedItem: () => items[selected] || null
-      });
-    }
     if (specialty.id === 'interior') {
       const actions=[
         ['interior-plan','إنشاء مخطط توزيع داخلي'],
@@ -482,6 +474,12 @@
         if(it.kind==='scad-circle'){ctx.beginPath();ctx.ellipse(it.x+it.w/2,it.y+it.h/2,it.w/2,it.h/2,0,0,Math.PI*2);ctx.fill();ctx.stroke();}
         else{ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);}
         if(i===selected){ctx.fillStyle='#d47b3d';ctx.fillRect(it.x+it.w-4,it.y+it.h-4,8,8);}ctx.restore();return;
+      }
+      if(it.kind==='blender-3d-primitive'){
+        ctx.save();ctx.strokeStyle=i===selected?'#d47b3d':(it.color||'#687342');ctx.fillStyle=(it.color||'#687342')+'33';ctx.lineWidth=2;
+        if(it.sceneKind==='cylinder'){ctx.beginPath();ctx.ellipse(it.x+it.w/2,it.y+it.h*.18,it.w/2,it.h*.18,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(it.x,it.y+it.h*.18);ctx.lineTo(it.x,it.y+it.h*.82);ctx.moveTo(it.x+it.w,it.y+it.h*.18);ctx.lineTo(it.x+it.w,it.y+it.h*.82);ctx.stroke();ctx.beginPath();ctx.ellipse(it.x+it.w/2,it.y+it.h*.82,it.w/2,it.h*.18,0,0,Math.PI);ctx.stroke();}
+        else{ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.beginPath();ctx.moveTo(it.x,it.y);ctx.lineTo(it.x+it.w*.25,it.y-it.h*.2);ctx.lineTo(it.x+it.w*1.25,it.y-it.h*.2);ctx.lineTo(it.x+it.w,it.y);ctx.moveTo(it.x+it.w,it.y);ctx.lineTo(it.x+it.w*1.25,it.y-it.h*.2);ctx.lineTo(it.x+it.w*1.25,it.y+it.h*.8);ctx.lineTo(it.x+it.w,it.y+it.h);ctx.stroke();}
+        ctx.restore();return;
       }
       if(it.kind==='freecad-rect'||it.kind==='freecad-circle'||it.kind==='dxf-circle'||it.kind==='dxf-line'){
         ctx.save();ctx.strokeStyle=i===selected?'#d47b3d':(it.color||'#687342');ctx.fillStyle=(it.color||'#687342')+'22';ctx.lineWidth=2;
@@ -1306,6 +1304,7 @@
       if(it.kind==='scad-circle')return '<ellipse cx="'+(x+it.w/2)+'" cy="'+(y+it.h/2)+'" rx="'+(it.w/2)+'" ry="'+(it.h/2)+'" fill="'+xmlEscape(it.color||'#687342')+'" fill-opacity=".2" stroke="'+xmlEscape(it.color||'#687342')+'" stroke-width="2"/>';
       if(it.kind==='scad-square')return '<rect x="'+x+'" y="'+y+'" width="'+it.w+'" height="'+it.h+'" fill="'+xmlEscape(it.color||'#687342')+'" fill-opacity=".2" stroke="'+xmlEscape(it.color||'#687342')+'" stroke-width="2"/>';
       if(it.kind==='freecad-circle'||it.kind==='dxf-circle')return '<ellipse cx="'+(x+it.w/2)+'" cy="'+(y+it.h/2)+'" rx="'+Math.abs(it.w/2)+'" ry="'+Math.abs(it.h/2)+'" fill="none" stroke="'+xmlEscape(it.color||'#687342')+'" stroke-width="2"/>';
+      if(it.kind==='blender-3d-primitive')return it.sceneKind==='cylinder'?'<ellipse cx="'+(x+it.w/2)+'" cy="'+(y+it.h*.18)+'" rx="'+(it.w/2)+'" ry="'+(it.h*.18)+'" fill="none" stroke="'+xmlEscape(it.color||'#687342')+'" stroke-width="2"/><path d="M '+x+' '+(y+it.h*.18)+' V '+(y+it.h*.82)+' M '+(x+it.w)+' '+(y+it.h*.18)+' V '+(y+it.h*.82)+'" stroke="'+xmlEscape(it.color||'#687342')+'" stroke-width="2"/><ellipse cx="'+(x+it.w/2)+'" cy="'+(y+it.h*.82)+'" rx="'+(it.w/2)+'" ry="'+(it.h*.18)+'" fill="none" stroke="'+xmlEscape(it.color||'#687342')+'" stroke-width="2"/>':'<path d="M '+x+' '+y+' L '+(x+it.w*.25)+' '+(y-it.h*.2)+' L '+(x+it.w*1.25)+' '+(y-it.h*.2)+' L '+(x+it.w)+' '+y+' Z M '+x+' '+y+' V '+(y+it.h)+' H '+(x+it.w)+' V '+y+' M '+(x+it.w)+' '+y+' L '+(x+it.w*1.25)+' '+(y-it.h*.2)+' V '+(y+it.h*.8)+' L '+(x+it.w)+' '+(y+it.h)+'" fill="none" stroke="'+xmlEscape(it.color||'#687342')+'" stroke-width="2"/>';
       if(it.kind==='freecad-rect')return '<rect x="'+x+'" y="'+y+'" width="'+it.w+'" height="'+it.h+'" fill="none" stroke="'+xmlEscape(it.color||'#687342')+'" stroke-width="2"/>';
       if(it.kind==='dxf-line')return '<line x1="'+x+'" y1="'+y+'" x2="'+(x+it.w)+'" y2="'+(y+it.h)+'" stroke="'+xmlEscape(it.color||'#687342')+'" stroke-width="2"/>';
       if(it.kind==='freecad-circle'||it.kind==='dxf-circle')return '<ellipse cx="'+(x+it.w/2)+'" cy="'+(y+it.h/2)+'" rx="'+Math.abs(it.w/2)+'" ry="'+Math.abs(it.h/2)+'" fill="none" stroke="'+xmlEscape(it.color||'#687342')+'" stroke-width="2"/>';
