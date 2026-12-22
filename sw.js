@@ -1,5 +1,5 @@
-const CACHE_NAME = 'lova-static-v13';
-const APP_FILES = ['./', './index.html', './styles.css', './app.js', './specialties.js', './architecture-openscad.js', './architecture-suite.js', './interior-suite.js', './civil-suite.js', './graphic-suite.js', './branding-suite.js', './programming-suite.js', './webapp-suite.js', './health-suite.js', './science-suite.js', './external-tools.js', './manifest.webmanifest', './icons/lova.svg'];
+const CACHE_NAME = 'lova-static-v14';
+const APP_FILES = ['./', './index.html', './styles.css', './app.js', './specialties.js', './architecture-openscad.js', './architecture-suite.js', './interior-suite.js', './civil-suite.js', './graphic-suite.js', './branding-suite.js', './programming-suite.js', './webapp-suite.js', './health-suite.js', './science-suite.js', './mechanical-suite.js', './external-tools.js', './manifest.webmanifest', './icons/lova.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
   self.skipWaiting();
