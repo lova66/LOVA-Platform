@@ -37,7 +37,7 @@
         if(fn==='translate'||fn==='color'||fn==='union'){
           if(!hasBlock)throw new Error(fn+' يجب أن تتبعها كتلة { ... }.');
           i++;let next={...state};
-          if(fn==='translate'){const v=vector(argsOf(raw)[0]||'');next.x+=v[0];next.y+=v[1];}
+          if(fn==='translate'){const v=vector(argsOf(raw)[0]||'');next.x+=v[0]*SCALE;next.y+=v[1]*SCALE;}
           if(fn==='color'){const v=vector(argsOf(raw)[0]||'');next.color='#'+v.slice(0,3).map(x=>Math.round(Math.max(0,Math.min(1,x))*255).toString(16).padStart(2,'0')).join('');}
           const children=parse(next,true);out.push(...children);continue;
         }
