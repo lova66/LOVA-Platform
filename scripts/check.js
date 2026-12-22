@@ -8,22 +8,35 @@ const sw = fs.readFileSync('sw.js', 'utf8');
 const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
 const css = fs.readFileSync('styles.css', 'utf8');
 const catalogSource = fs.readFileSync('specialties.js', 'utf8');
+const externalSource = fs.readFileSync('external-tools.js', 'utf8');
 const catalogSandbox = { window: {} };
 vm.runInNewContext(catalogSource, catalogSandbox);
 const catalog = catalogSandbox.window.LOVA_CATALOG;
+const externalSandbox = { window: {} };
+vm.runInNewContext(externalSource, externalSandbox);
+const externalCatalog = externalSandbox.window.LOVA_EXTERNAL_TOOLS;
+const inactiveExternalCatalog = externalSandbox.window.LOVA_INACTIVE_EXTERNAL_TOOLS;
 
 const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
 const references = [...app.matchAll(/\$\('([^']+)'\)/g)].map(match => match[1]);
 const missing = [...new Set(references.filter(id => !ids.has(id)))];
 assert.deepEqual(missing, [], 'Every app.js element reference must exist in index.html');
 
-for (const required of ['planCanvas', 'projectsDrawer', 'exportSVG', 'exportDXF', 'exportCSV', 'exportJSON', 'importJSON', 'specialtyName', 'programName', 'itemX', 'itemY', 'itemW', 'itemH', 'itemName', 'itemColor', 'applyItemColor', 'applyItemProperties', 'workbenchProgramStatus', 'entryCinema', 'skipIntro', 'specialtyWorkbench', 'workbenchTitle', 'workbenchDescription', 'workbenchTools']) {
+for (const required of ['planCanvas', 'projectsDrawer', 'exportSVG', 'exportDXF', 'exportCSV', 'exportJSON', 'importJSON', 'specialtyName', 'programName', 'itemX', 'itemY', 'itemW', 'itemH', 'itemName', 'itemColor', 'applyItemColor', 'applyItemProperties', 'workbenchProgramStatus', 'externalToolSearch', 'externalToolSpecialty', 'externalToolCount', 'externalToolsList', 'externalCatalog', 'entryCinema', 'skipIntro', 'specialtyWorkbench', 'workbenchTitle', 'workbenchDescription', 'workbenchTools']) {
   assert(ids.has(required), 'Missing required interface element: ' + required);
 }
 for (const required of ['./styles.css', './app.js', './manifest.webmanifest', './icons/lova.svg']) {
   assert(sw.includes(required), 'Service worker asset missing: ' + required);
 }
 assert(html.includes('<script src="specialties.js"></script>'), 'Specialty catalog must load before app.js');
+assert(html.includes('<script src="external-tools.js"></script>'), 'External tools catalog must load before app.js');
+assert(sw.includes('./external-tools.js'), 'Service worker must cache external tools catalog');
+assert.equal(externalCatalog.length, 24, 'External tools directory must preserve all 24 active specialty groups');
+assert.equal(externalCatalog.reduce((sum, group) => sum + group.tools.length, 0), 173, 'External tools directory must preserve all 173 active specialty assignments');
+assert.equal(new Set(externalCatalog.flatMap(group => group.tools.map(tool => tool.name_en.trim().toLowerCase()))).size, 131, 'External tools directory must report 131 distinct names');
+assert.equal(inactiveExternalCatalog.length, 6, 'Inactive specialty records must remain separate from active directory');
+assert(app.includes('function initExternalToolsDirectory()'), 'External tools directory must render in the app');
+assert(app.includes("tool.type==='web_app'?'تطبيق ويب خارجي · غير مدمج':'برنامج خارجي · غير مدمج'"), 'External tools must be clearly labelled as not embedded');
 assert.equal(catalog.length, 24, 'LOVA must declare 24 specialties');
 assert.deepEqual(Array.from(catalog[0].programs), ['Blender','FreeCAD','BlenderBIM / Bonsai','LibreCAD','OpenSCAD','OpenStudio','That Open Engine','Speckle']);
 assert.equal(catalog[0].programInfo.length, 8, 'Architecture must document all eight listed programs');
