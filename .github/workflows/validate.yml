@@ -15,6 +15,8 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check app.js
+          node --check architecture-suite.js
+          node --check architecture-openscad.js
           node --check sw.js
       - name: Check project structure and required functions
         run: node scripts/check.js
