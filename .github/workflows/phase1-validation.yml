@@ -64,5 +64,8 @@ jobs:
       - name: Test repaired storage route dispatcher
         run: node scripts/test-storage-route-repair.js
 
+      - name: Validate proposed ACL migration scope
+        run: node scripts/test-acl-proposal.js
+
       - name: Check patch whitespace
         run: git diff --check
