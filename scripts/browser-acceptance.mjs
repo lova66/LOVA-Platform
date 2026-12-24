@@ -36,10 +36,6 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
-  await page.addInitScript(() => {
-    localStorage.clear();
-    sessionStorage.clear();
-  });
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
   await page.locator('#skipIntro').click();
   await page.locator('#specialtyName').selectOption({ label: 'الهندسة المعمارية' });
@@ -92,7 +88,7 @@ try {
       if (dark > 10) return true;
     }
     return false;
-  }, { timeout: 10000 });
+  }, {}, { timeout: 10000 });
   assert.deepEqual(pageErrors, [], 'Browser page must not emit uncaught JavaScript errors');
   console.log('PASS: Chromium Krita brush input -> PNG project item -> local save -> reload -> restored workspace raster render');
 } finally {
