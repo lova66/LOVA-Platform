@@ -1,7 +1,7 @@
 name: LOVA validation
 on:
   push:
-    branches: [lova-development]
+    branches: [lova-development, 'programs/**']
   pull_request:
     branches: [main, lova-development]
 jobs:
