@@ -1,0 +1,64 @@
+# Deployed LOVA Edge API v49 — source recovery and route-order audit
+
+**Source recovered:** Supabase Edge Function `lova-api`, version 49  
+**Source SHA-256 reported by Supabase:** `a2c33563417d40e104fd2ad3dadf469b823c192f42560da3e09287f33588fce3`  
+**Snapshot:** `docs/snapshots/lova-api-v49.index.ts`  
+**Status:** source snapshot only; no deployment or production change.
+
+## Recovery result
+
+The exact deployed `index.ts` was retrieved from the active Supabase function and committed as a historical snapshot. It is 67,633 bytes / 1,214 lines. The snapshot contains environment variable names but no detected literal credential/token patterns. Secrets remain in Supabase environment configuration and are not copied into the repository.
+
+## Confirmed route-order defect
+
+At lines 786–792, the function executes this prefix guard before any specific storage route:
+
+```ts
+if (route.startsWith("/api/v1/storage/") || route.startsWith("/api/v1/media/")) {
+  const user = await getUser(req);
+  if (!user) return respond({ error: "unauthorized" }, 401, origin);
+  return respond({ error: "device_local_storage_only" }, 410, origin);
+}
+```
+
+The specific handlers appear after this guard, so they are unreachable for matching paths. This is confirmed by source order, not inferred from a status-only test.
+
+### Affected storage routes in the same deployed source
+
+- `GET /api/v1/storage/status` (handler starts at line 793)
+- `POST /api/v1/storage/providers/{imagekit|tigris|yeap}/smoke-test` (line 813)
+- `GET /api/v1/storage/{box|dropbox}/files` (line 827)
+- `GET /api/v1/storage/{box|dropbox}/files/{id}/content` (line 828)
+- `GET /api/v1/storage/{box|dropbox}/connect` and `/callback` (line 897)
+
+All these route handlers are pre-empted by the prefix guard. For a request with a valid user bearer token, the guard returns HTTP 410 `device_local_storage_only`. Without a valid token, it returns 401.
+
+### OAuth callback consequence
+
+The Box/Dropbox callback is a browser redirect from the external OAuth provider. The current prefix guard requires a Supabase user bearer token before the callback handler can execute. A normal OAuth redirect does not carry the user's bearer token in the Authorization header. Therefore the callback route is also blocked by the earlier guard; it is not merely the status endpoint.
+
+Do not remove authentication from the whole storage prefix. A future fix must explicitly separate:
+- authenticated user routes (status, file listing, download, connect initiation);
+- OAuth callback routes validated by one-time state, provider response, and server-side token exchange;
+- media routes with their own authenticated and ownership checks.
+
+## Other route observations
+
+- The function is deployed with `verify_jwt=false`; it performs custom bearer validation via Supabase Auth `/auth/v1/user`. This requires route-by-route security tests.
+- CORS allow-listing does not replace authorization.
+- The API has account overview, subscriptions, owner/admin, retention, app catalog, and runtime session routes later in the file.
+- The `/api/v1/sessions` route explicitly returns 503 `desktop_pool_unavailable`; no desktop session is provisioned.
+- The source contains a provider status report that labels several providers untested; configuration presence is not proof of working upload/download.
+
+## Required next steps before a fix
+
+1. Preserve this v49 snapshot as immutable evidence.
+2. Recover the exact source-controlled history for the Edge Function and compare with v49; the current frontend repository did not contain the deployed function source.
+3. Build route tests for unauthenticated, authenticated, expired-token, cross-user, OAuth state replay, invalid callback, and allowed-origin cases.
+4. Refactor the route dispatcher so the OAuth callback is handled only after strict one-time state validation and no general user bearer bypass is introduced.
+5. Verify file list/download ownership and provider credential isolation.
+6. Test the repaired handler in a separate non-production Supabase project/function before an owner-approved deployment.
+
+## Production safety
+
+No function was redeployed. No environment variable or secret was read out or changed. No storage provider connection or OAuth flow was initiated. This report does not claim that any provider is working.
