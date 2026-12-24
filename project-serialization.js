@@ -154,6 +154,59 @@
     };
   }
 
+  // Build only the caller-writable columns. Identity, ownership and timestamps
+  // are always assigned by the authenticated server/database, never by this adapter.
+  function toRemoteProjectPayload(project, localProjectId, options) {
+    if (!options || typeof options !== 'object' || Array.isArray(options) ||
+        !['automatic', 'professional'].includes(options.creationMode) ||
+        !['active', 'archived', 'deleted'].includes(options.status) ||
+        !Object.prototype.hasOwnProperty.call(options, 'specializationSlug')) {
+      throw new Error('invalid remote project metadata');
+    }
+    const snapshot = cloneJson(project, 'workspace project is not JSON-safe');
+    const name = typeof snapshot.name === 'string' ? snapshot.name.trim() : '';
+    const description = snapshot.description === undefined ? '' : snapshot.description;
+    const slug = options.specializationSlug;
+    if (!name || name.length > 120 || typeof description !== 'string' ||
+        !(slug === null || (typeof slug === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && slug.length <= 128))) {
+      throw new Error('invalid remote project fields');
+    }
+    return {
+      name,
+      description,
+      creation_mode: options.creationMode,
+      status: options.status,
+      specialization_slug: slug,
+      workspace_state: toWorkspaceState(snapshot, localProjectId, options.wrapperExtensions)
+    };
+  }
+
+  function fromRemoteProjectRow(row) {
+    if (!row || typeof row !== 'object' || Array.isArray(row) ||
+        typeof row.id !== 'string' || !row.id ||
+        typeof row.updated_at !== 'string' || !row.updated_at ||
+        typeof row.name !== 'string' || !row.name ||
+        typeof row.description !== 'string' ||
+        !['automatic', 'professional'].includes(row.creation_mode) ||
+        !['active', 'archived', 'deleted'].includes(row.status) ||
+        !(row.specialization_slug === null || typeof row.specialization_slug === 'string')) {
+      throw new Error('invalid remote project row');
+    }
+    const decoded = fromWorkspaceState(row.workspace_state);
+    return {
+      remoteId: row.id,
+      updatedAt: row.updated_at,
+      name: row.name,
+      description: row.description,
+      creationMode: row.creation_mode,
+      status: row.status,
+      specializationSlug: row.specialization_slug,
+      localProjectId: decoded.localProjectId,
+      project: decoded.project,
+      wrapperExtensions: decoded.wrapperExtensions
+    };
+  }
+
   function fromWorkspaceState(state) {
     if (!state || typeof state !== 'object' || Array.isArray(state) ||
         ![2, 3].includes(state.version) ||
@@ -220,6 +273,8 @@
     toTransportEnvelope,
     fromTransportEnvelope,
     toWorkspaceState,
-    fromWorkspaceState
+    fromWorkspaceState,
+    toRemoteProjectPayload,
+    fromRemoteProjectRow
   });
 })(window);
