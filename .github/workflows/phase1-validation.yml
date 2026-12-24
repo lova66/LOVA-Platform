@@ -118,5 +118,8 @@ jobs:
       - name: Execute and verify proposed ACL SQL against disposable PostgreSQL
         run: node scripts/test-acl-proposal-postgres.js
 
+      - name: Test per-user local project ID index proposal
+        run: node scripts/test-project-local-id-index-postgres.js
+
       - name: Check patch whitespace
         run: git diff --check
