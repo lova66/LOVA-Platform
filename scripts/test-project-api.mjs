@@ -143,6 +143,12 @@ assert.equal(row.user_id, users["token-a"].id, "server derives owner from verifi
 assert.equal(row.workspace_state.local_project_id, "local-project-a");
 assert.equal(created.data.idempotent_replay, false);
 
+// PostgreSQL JSONB may return object keys in a different order than the original request.
+row.workspace_state = {
+  project: { name: "Architecture draft", specialty: "architecture" },
+  version: 3,
+  local_project_id: "local-project-a"
+};
 const replay = await call("/api/v1/projects", { method: "POST", body: project });
 assert.equal(replay.status, 200, "retry of the same local project must not create another row");
 assert.equal(replay.data.item.id, row.id);
