@@ -38,6 +38,40 @@ assert.deepEqual(JSON.parse(JSON.stringify(deleteLast.projects)),{},'Deleting th
 assert.equal(deleteLast.latestProject,null,'Deleting the last project must clear the legacy fallback');
 assert.throws(()=>serialization.removeProjectFromCollection([], 'x'),'Invalid collection input must be rejected');
 assert.throws(()=>serialization.removeProjectFromCollection({}, ''),'Invalid project IDs must be rejected');
+const legacyWorkspaceState={
+  version:2,
+  local_project_id:'local-project-42',
+  project:{
+    id:'local-project-42',
+    name:'Legacy full workspace',
+    specialty:'INTERIOR',
+    drawing:'legacy-drawing-string:do-not-parse',
+    decor3d:{objects:[{id:'chair-1',material:{roughness:0.4}}]},
+    tasks:[{id:'task-1',done:false,custom:{priority:2}}],
+    notes:'keep these notes',
+    cloudAssetCache:{assetA:{status:'cached'}},
+    remoteId:'opaque-remote-id',
+    remoteSyncedAt:'2026-12-20T10:00:00.000Z',
+    remoteSyncedLocalUpdatedAt:'2026-12-20T09:59:00.000Z'
+  },
+  legacyWrapperFlag:{source:'v2',retain:true}
+};
+const readLegacyWorkspace=serialization.fromWorkspaceState(JSON.parse(JSON.stringify(legacyWorkspaceState)));
+assert.equal(readLegacyWorkspace.sourceVersion,2,'Existing workspace wrapper version 2 must remain readable');
+assert.equal(readLegacyWorkspace.project.drawing,legacyWorkspaceState.project.drawing,'Legacy drawing strings must not be parsed or rewritten');
+assert.equal(readLegacyWorkspace.project.remoteId,legacyWorkspaceState.project.remoteId,'Legacy remote metadata must be preserved as opaque project data');
+assert.equal(readLegacyWorkspace.project.decor3d.objects[0].material.roughness,0.4,'Nested 3D metadata must survive workspace decoding');
+assert.equal(readLegacyWorkspace.project.tasks[0].custom.priority,2,'Task extensions must survive workspace decoding');
+assert.equal(readLegacyWorkspace.wrapperExtensions.legacyWrapperFlag.retain,true,'Unknown wrapper extensions must survive workspace decoding');
+const upgradedWorkspace=serialization.toWorkspaceState(readLegacyWorkspace.project,readLegacyWorkspace.localProjectId,readLegacyWorkspace.wrapperExtensions);
+assert.equal(upgradedWorkspace.version,3,'New full workspace writes must use wrapper version 3');
+assert.equal(upgradedWorkspace.project.drawing,legacyWorkspaceState.project.drawing,'Workspace v3 must preserve the legacy drawing string exactly');
+const restoredWorkspace=serialization.fromWorkspaceState(JSON.parse(JSON.stringify(upgradedWorkspace)));
+assert.deepEqual(JSON.parse(JSON.stringify(restoredWorkspace.project)),legacyWorkspaceState.project,'Workspace v2-to-v3 adapter must preserve the entire project object');
+assert.deepEqual(JSON.parse(JSON.stringify(restoredWorkspace.wrapperExtensions)),legacyWorkspaceState.legacyWrapperFlag?{legacyWrapperFlag:legacyWorkspaceState.legacyWrapperFlag}:{},'Workspace wrapper extensions must round-trip');
+assert.throws(()=>serialization.fromWorkspaceState({...legacyWorkspaceState,version:99}),'Unknown workspace wrapper versions must be rejected');
+assert.throws(()=>serialization.toWorkspaceState({...legacyWorkspaceState.project,id:'different-id'},'local-project-42'),'Mismatched local project IDs must be rejected');
+assert.throws(()=>serialization.toWorkspaceState({id:'local-project-42',fn(){return true;}},'local-project-42'),'Non-JSON workspace project data must be rejected');
 const transportSource={...richProject,savedAt:'2026-12-24T12:34:56.000Z',customTopLevel:{source:'legacy',revision:3},extensions:{vendor:{flag:true}}};
 const transport=serialization.toTransportEnvelope(transportSource);
 assert.equal(transport.schemaVersion,1,'Transport envelope must declare schema version 1');
