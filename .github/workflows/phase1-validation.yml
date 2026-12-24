@@ -7,6 +7,7 @@ name: LOVA Phase 1 baseline validation
 # Test that the current local collection key remains separate from the workspace project object.
 # Validate the pure remote row adapter and ensure server-owned fields are omitted.
 # Run isolated auth, ownership, idempotency, and optimistic concurrency tests for project routes.
+# Validate the gated project API module and its security lifecycle regression suite.
 
 on:
   push:
