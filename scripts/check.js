@@ -21,6 +21,22 @@ assert.equal(restored.zoom,1.35,'Project zoom must survive import');
 assert.equal(restored.specialty,'ARCHITECT');assert.equal(restored.program,'FreeCAD');
 assert.throws(()=>serialization.importProject({items:[{x:0,y:0,w:0,h:1,name:'bad'}]},'bad','#000000'),'Invalid geometry must be rejected');
 assert.throws(()=>serialization.importProject({items:[{x:0,y:0,w:1,h:1,name:'x'.repeat(121)}]},'bad','#000000'),'Overlong item names must be rejected');
+
+const transportSource={...richProject,savedAt:'2026-12-24T12:34:56.000Z',customTopLevel:{source:'legacy',revision:3},extensions:{vendor:{flag:true}}};
+const transport=serialization.toTransportEnvelope(transportSource);
+assert.equal(transport.schemaVersion,1,'Transport envelope must declare schema version 1');
+assert.equal(transport.savedAt,transportSource.savedAt,'Transport envelope must preserve the original savedAt string');
+assert.equal(transport.extensions.customTopLevel.revision,3,'Unknown top-level project fields must move into extensions');
+assert.equal(transport.extensions.vendor.flag,true,'Existing extension fields must survive envelope creation');
+const restoredTransport=serialization.fromTransportEnvelope(JSON.parse(JSON.stringify(transport)));
+assert.equal(JSON.stringify(restoredTransport),JSON.stringify(transportSource),'Versioned envelope must round-trip all project fields without loss');
+const emptyTransport=serialization.toTransportEnvelope({name:'Empty',specialty:'ARCHITECT',program:'FreeCAD',items:[],zoom:1,savedAt:'legacy-time'});
+assert.equal(emptyTransport.items.length,0,'Empty projects must be transportable');
+assert.throws(()=>serialization.fromTransportEnvelope({...transport,schemaVersion:2}),'Unknown transport schema versions must be rejected');
+assert.throws(()=>serialization.toTransportEnvelope({...richProject,zoom:Infinity}),'Non-finite zoom must be rejected from transport');
+assert.throws(()=>serialization.fromTransportEnvelope({...transport,extensions:{name:'shadow'}}),'Extensions must not shadow reserved envelope fields');
+assert.throws(()=>serialization.toTransportEnvelope({...richProject,items:[{...richProject.items[0],unsupported:()=>{}}]}),'Non-JSON item payloads must be rejected');
+
 console.log('PASS: lossless LOVA JSON import preserves CAD/GIS/raster and unknown nested metadata while validating geometry.');
 
 const catalogSandbox={window:{}};vm.runInNewContext(fs.readFileSync('specialties.js','utf8'),catalogSandbox);const catalog=catalogSandbox.window.LOVA_CATALOG;
