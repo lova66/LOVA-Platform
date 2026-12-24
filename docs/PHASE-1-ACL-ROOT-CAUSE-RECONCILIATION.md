@@ -197,3 +197,8 @@ Assertions passed:
 - A table created after the default-privilege change does not inherit any of the four targeted privileges for `anon` or `authenticated`.
 
 This is a successful execution test of the proposal's PostgreSQL 17 syntax and intended ACL behavior in a disposable fixture. It is not a replay of the full Supabase schema or migration history; it does not test RLS CRUD policies, project/version triggers, Storage RPCs, Supabase platform-owned `supabase_admin` defaults, or application dependencies. Production remains unchanged. The proposal is still draft-only and must not be applied until full-schema isolated testing and owner approval.
+
+
+### Follow-up CI confirmation — 2026-12-24
+
+After recording the PostgreSQL 17 execution results, the documentation follow-up commit `a612a702c41a698730f2b122c9bdfe82fd5fa921` was validated by GitHub Actions run `51476079926`. Both jobs completed successfully: the existing LOVA baseline suite and the disposable PostgreSQL 17 ACL integration job. This confirms the documentation follow-up did not break the executable checks. The integration result remains fixture-scoped and does not authorize production application.
