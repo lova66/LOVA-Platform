@@ -28,7 +28,7 @@ The architecture specialty is now delivered as a coordinated batch of eight prog
 
 ## Important integration distinction
 
-The eight catalog programs are not installed copies of Blender, FreeCAD, Bonsai, LibreCAD, OpenSCAD, OpenStudio, That Open Engine or Speckle. The delivered features are LOVA-native modules/adapters with explicit limits. Full compatibility with those applications would require their actual engines, compatible runtime builds, and in some cases external services or licensing.
+The nine catalog programs are not installed copies of FreeCAD, Blender, LibreCAD, OpenSCAD, QGIS, IfcOpenShell, BlenderBIM / Bonsai, Inkscape or Krita. The delivered features are LOVA-native modules/adapters with explicit limits. Full compatibility with those applications would require their actual engines, compatible runtime builds, and in some cases external services or licensing.
 
 
 ## Saved Krita artwork acceptance fix — 2026-12-24
@@ -51,3 +51,21 @@ The browser journey passed on head `b71f869cd1746ee2bb43fc203da14e8a08bd671f`:
 - The browser assertion observes the actual renderer's drawImage call for the restored data URL; it does not assert pixel-perfect output or image fidelity.
 
 **Current acceptance boundary:** Krita's save/reload/render journey is now browser-verified. This does not certify the full Architecture specialty, every tool path, engineering correctness, or parity with the named commercial applications. The other Architecture module checks remain a mix of custom VM/DOM-harness tests and feature-specific assertions. ARCHITECT remains open for broader program-by-program acceptance and owner review.
+
+## Catalog-to-workspace route reconciliation — 2026-12-25
+
+The current user-facing Architecture selector in `specialties.js` exposes exactly these nine program names, in this order:
+
+1. FreeCAD
+2. Blender
+3. LibreCAD
+4. OpenSCAD
+5. QGIS
+6. IfcOpenShell
+7. BlenderBIM / Bonsai
+8. Inkscape
+9. Krita
+
+The suite source `architecture-suite.js` also contains three additional branches named OpenStudio, That Open Engine and Speckle. They are not members of the current Architecture `programs` selector array and therefore are not selectable through the normal Architecture program picker. They are not included in the nine-route browser acceptance plan. Their presence in source or in lower-level harness tests must not be presented as a selectable public program until the catalog mapping is explicitly reconciled and accepted.
+
+A Chromium acceptance expansion has been authored to mount and exercise each of the nine currently selectable routes, including real actions for Blender, FreeCAD, BlenderBIM/Bonsai, LibreCAD DXF parsing, QGIS GeoJSON import, IfcOpenShell STEP indexing, Inkscape vector creation, OpenSCAD SCAD-2D execution and Krita brush/save. It also checks that project items survive switching between program routes and saving the project. This expanded journey is pending an Actions run; the earlier Krita-only browser run remains the last browser-verified result.
