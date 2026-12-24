@@ -19,7 +19,7 @@
 - `auth-config.js` still has `enabled: false`; public account registration/login remains disabled.
 - The deployed Edge Function still does not contain these project routes. Its feature gate is not enabled in production.
 - No Supabase Auth settings, production rows, database schema, Storage objects, secrets, or live users were changed.
-- The module is loaded by the current workspace but is not instantiated unless a caller explicitly supplies enabled configuration.
+- The workspace loads the Auth configuration/factory and sync adapter in dependency order. `auth-config.js` remains `enabled: false`; loading the factory does not create a session or make a network request. The sync client is not instantiated unless a caller explicitly supplies enabled configuration.
 
 ## Tests
 

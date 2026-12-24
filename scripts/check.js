@@ -156,9 +156,10 @@ assert(mapped.every(g=>catalog.some(s=>s.id===g.lova_specialty_id)),'Mapped exte
 assert(unmapped.every(g=>['landscape','agriculture','game-development','transport-automotive'].includes(g.slug)),'Only known unmatched groups may remain unmapped');
 for(const required of ['./styles.css','./app.js','./manifest.webmanifest','./icons/lova.svg','./architecture-suite.js','./interior-suite.js','./landscape-suite.js'])assert(sw.includes(required),'Missing offline asset '+required);
 for(const file of ['architecture-suite.js','interior-suite.js','landscape-suite.js'])assert(html.includes(file),'Missing script include '+file);
-assert(sw.includes('lova-static-v67'),'Offline cache must be versioned for the account/auth and gated sync assets');
+assert(sw.includes('lova-static-v68'),'Offline cache must be versioned for the account/auth and gated sync assets');
 assert(sw.includes("'./project-sync.js'"),'Offline cache must include the gated project sync adapter');
 assert(html.includes('<script src="project-sync.js"></script>'),'Workspace must load the isolated project sync adapter after serialization');
+assert(html.includes('<script src="auth-config.js"></script>')&&html.includes('<script src="auth-client.js"></script>'),'Workspace must load the gated Auth factory without creating a session');
 assert(sw.includes("'./project-serialization.js'"),'Offline cache must include the lossless project import helper');
 assert(app.includes('localStorage.setItem(projectsKey,JSON.stringify(all))'),'Project save must write the project collection to local device storage');
 assert(app.includes('removeProjectFromCollection(p,id)')&&app.includes("else localStorage.removeItem('lova-project-v1')"),'Deleting the last saved project must clear the legacy single-project fallback');
