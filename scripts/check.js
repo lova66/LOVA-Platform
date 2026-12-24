@@ -22,6 +22,22 @@ assert.equal(restored.specialty,'ARCHITECT');assert.equal(restored.program,'Free
 assert.throws(()=>serialization.importProject({items:[{x:0,y:0,w:0,h:1,name:'bad'}]},'bad','#000000'),'Invalid geometry must be rejected');
 assert.throws(()=>serialization.importProject({items:[{x:0,y:0,w:1,h:1,name:'x'.repeat(121)}]},'bad','#000000'),'Overlong item names must be rejected');
 
+const deletionCollection={
+  older:{name:'Older project',savedAt:'2026-12-20T10:00:00.000Z',items:[{name:'old'}]},
+  newer:{name:'Newer project',savedAt:'2026-12-24T10:00:00.000Z',items:[{name:'new'}]}
+};
+const deleteOlder=serialization.removeProjectFromCollection(deletionCollection,'older');
+assert.deepEqual(JSON.parse(JSON.stringify(deleteOlder.projects)),{newer:deletionCollection.newer},'Deleting one project must preserve other saved projects');
+assert.equal(deleteOlder.latestProject.name,'Newer project','Legacy fallback must point to the newest remaining project');
+assert.equal(Object.keys(deletionCollection).length,2,'Project deletion helper must not mutate the source collection');
+const deleteNewest=serialization.removeProjectFromCollection(deletionCollection,'newer');
+assert.deepEqual(JSON.parse(JSON.stringify(deleteNewest.projects)),{older:deletionCollection.older},'Deleting newest project must retain the older project');
+assert.equal(deleteNewest.latestProject.name,'Older project','Legacy fallback must move to the newest remaining project');
+const deleteLast=serialization.removeProjectFromCollection({only:{name:'Only project',savedAt:'2026-12-24T12:00:00.000Z'}},'only');
+assert.deepEqual(JSON.parse(JSON.stringify(deleteLast.projects)),{},'Deleting the last project must leave an empty collection');
+assert.equal(deleteLast.latestProject,null,'Deleting the last project must clear the legacy fallback');
+assert.throws(()=>serialization.removeProjectFromCollection([], 'x'),'Invalid collection input must be rejected');
+assert.throws(()=>serialization.removeProjectFromCollection({}, ''),'Invalid project IDs must be rejected');
 const transportSource={...richProject,savedAt:'2026-12-24T12:34:56.000Z',customTopLevel:{source:'legacy',revision:3},extensions:{vendor:{flag:true}}};
 const transport=serialization.toTransportEnvelope(transportSource);
 assert.equal(transport.schemaVersion,1,'Transport envelope must declare schema version 1');
@@ -60,6 +76,7 @@ for(const file of ['architecture-suite.js','interior-suite.js','landscape-suite.
 assert(sw.includes('lova-static-v62'),'Offline cache must be versioned for the three-specialty work');
 assert(sw.includes("'./project-serialization.js'"),'Offline cache must include the lossless project import helper');
 assert(app.includes('localStorage.setItem(projectsKey,JSON.stringify(all))'),'Project save must write the project collection to local device storage');
+assert(app.includes('removeProjectFromCollection(p,id)')&&app.includes("else localStorage.removeItem('lova-project-v1')"),'Deleting the last saved project must clear the legacy single-project fallback');
 assert(app.includes('function openProject(id)')&&app.includes('items=p.items'),'Saved projects must restore project items when opened');
 assert(app.includes("specialty.id === 'landscape' && programName && window.LOVA_LANDSCAPE_SUITE"),'Landscape suite must mount in the shared workbench');
 function makeRuntime(file,key){const blobs=[];const sandbox={window:{},document:{createElement:t=>new TestElement(t),body:new TestElement('body')},Option:function(text,value){this.text=text;this.value=value;},Blob:function(parts,options){this.parts=parts;this.type=options?.type||'';blobs.push(this);},URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},alert(){},setTimeout(){}};vm.runInNewContext(fs.readFileSync(file,'utf8'),sandbox);return{suite:sandbox.window[key],blobs};}
