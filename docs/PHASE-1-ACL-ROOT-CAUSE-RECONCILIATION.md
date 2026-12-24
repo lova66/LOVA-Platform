@@ -89,3 +89,31 @@ A second read-only query enumerated each dangerous privilege separately across c
 This is a fresh confirmation of the outstanding ACL issue, not evidence of its historical cause. The result is more precise than counting TRUNCATE alone: the 18-table count includes any one of TRUNCATE, TRIGGER, REFERENCES, or MAINTAIN, and should not be described as 18 tables with TRUNCATE.
 
 A static regression guard, `scripts/test-acl-proposal.js`, has been added to CI. It checks that the proposed SQL remains transactional and fail-closed, scopes existing-table and postgres default revokes to the four dangerous privileges and the two API roles, does not revoke CRUD/ALL, and preserves the explicit `supabase_admin` limitation. This is a source-review guard only; it does not execute SQL or replace isolated database testing.
+
+
+## Exact migration source recovered (read-only, 2026-12-24)
+
+The Supabase `supabase_migrations.schema_migrations` table stores applied SQL in its `statements` array. The exact body for migration `20261216011002` has now been recovered and preserved at `docs/recovered-migrations/20261216011002_revoke_unsafe_authenticated_table_privileges.sql`.
+
+It contains exactly one statement:
+
+```sql
+REVOKE TRUNCATE, TRIGGER, REFERENCES
+ON TABLE public.lova_specialty_tools
+FROM authenticated;
+```
+
+This establishes that the migration:
+- targets only `public.lova_specialty_tools`, not all public tables;
+- omits `MAINTAIN`;
+- does not alter default privileges for `postgres` or `supabase_admin`;
+- does not revoke these privileges from `anon`;
+- does not change the ACLs of the other affected tables.
+
+The migration ledger was also scanned by splitting stored SQL bodies into semicolon-delimited statements and selecting statements beginning with `GRANT`, `REVOKE`, or `ALTER DEFAULT PRIVILEGES`. The recorded migrations include an initial `REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon`, later catalog grants/revokes for `anon`, the one-table authenticated revoke above, and explicit revokes on sensitive internal tables. No later broad `GRANT ALL ON ALL TABLES IN SCHEMA public TO authenticated` appears in the recorded migration bodies.
+
+**Root-cause status: partially established, not fully attributed.** The cleanup migration's narrow scope is now proven. The origin of the broad default ACLs and every current explicit table grant is not proven; manual SQL, platform-managed defaults, or earlier baseline behavior remain possible. The ledger does not record every manual dashboard action.
+
+A regression test `scripts/test-recovered-acl-migration.js` pins the recovered historical statement exactly and guards against accidentally describing it as schema-wide or as changing defaults.
+
+Safety remains unchanged: do not replay/edit historical migrations, do not apply the proposed cleanup to production, and do not alter `supabase_admin` defaults without an authorized role and isolated verification.
