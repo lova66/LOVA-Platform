@@ -120,3 +120,12 @@ Do not enable cloud save for real users until all of these are true:
 ## 8. Explicitly not done
 
 No Supabase client was added to the production frontend. No Auth or Storage setting was changed. No RPC was called to create accounts or upload objects. No production project data was migrated. No deployment was triggered.
+
+
+## 9. Storage folder hierarchy integrity — proposed, not deployed
+
+The live `storage_folders` parent foreign key currently references only `parent_id -> id`; it does not prove that parent and child have the same `account_id`. The current live dataset had 15 folders and zero cross-account references, self-parent rows, or detected cycles in the read-only check on 2026-12-25.
+
+A fail-closed composite-FK proposal is stored at `supabase/proposals/20261225_storage_folder_same_account_parent.sql`. Its PostgreSQL 17 fixture test verifies that legacy cross-account rows block the migration, same-account nesting remains valid, cross-account nesting is rejected, self-parenting is rejected, and parent deletion cascades within the same account.
+
+Do not apply the proposal to production until it is reviewed and explicitly approved. This change does not address the separate unverified checksum field in `complete_upload`.

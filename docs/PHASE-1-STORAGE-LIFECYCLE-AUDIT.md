@@ -56,3 +56,27 @@ Storage account, capacity, quota, and audit policies call `is_lova_owner_aal2()`
 3. Test upload expiry, cancellation, duplicate completion, smaller-than-reserved upload, larger-than-reserved upload, and concurrent reservation accounting using isolated test fixtures.
 4. Decide whether checksum verification belongs in the Edge Function or another trusted upload processor.
 5. Validate owner MFA enrollment/recovery before changing any AAL2 authorization logic.
+
+
+## Follow-up read-only verification — 25 December 2026
+
+A fresh read-only query of the live schema confirmed:
+
+- `storage_folders` has 15 rows.
+- The current parent FK is `FOREIGN KEY (parent_id) REFERENCES storage_folders(id) ON DELETE CASCADE`; there is no composite `(account_id,parent_id)` ownership constraint.
+- Current data has zero cross-account parent references, zero self-parent rows, and zero detected parent cycles.
+- The `lova-cloud` bucket has an INSERT policy requiring a matching pending `storage_objects` row joined to the caller's own `storage_accounts`; SELECT requires a pending/active object belonging to the caller.
+- The legacy `lova-user-files` bucket still has direct authenticated INSERT/UPDATE policies based on the first storage path segment matching `auth.uid()`; the `lova-university-projects` bucket has an authenticated INSERT policy with the same path-segment rule. The current checked-in frontend does not reference these buckets, so no reachable frontend quota bypass is established by this audit.
+
+### Proposed folder-parent hardening (not applied)
+
+Added `supabase/proposals/20261225_storage_folder_same_account_parent.sql`. It:
+
+1. Fails closed if any existing cross-account parent or self-parent row is present.
+2. Adds a unique `(account_id,id)` key required for a composite reference.
+3. Replaces the ID-only parent FK with a composite `(account_id,parent_id)` FK, preserving `ON DELETE CASCADE`.
+4. Rejects direct self-parent assignments.
+
+The proposal is tested in a disposable PostgreSQL 17 database, including a deliberately seeded cross-account reference that must cause the migration preflight to fail without changing the old constraint, followed by a clean apply and positive/negative constraint checks. It is not in `supabase/migrations` and has not been applied to the live project.
+
+The checksum issue remains separate: `complete_upload` stores the caller-supplied checksum without independently hashing the uploaded bytes. This proposal does not claim to fix that integrity gap.

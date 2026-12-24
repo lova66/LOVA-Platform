@@ -19,6 +19,7 @@ name: LOVA Phase 1 baseline validation
 # Assert the Edge Function dispatcher is wired to the feature-gated RLS-only project module.
 # Regression: JSONB object-key order must not turn a safe create retry into a false conflict.
 # Regression: concurrent creates with one local ID must converge on one project row.
+# Test same-account folder parent integrity against disposable PostgreSQL.
 
 on:
   push:
@@ -153,6 +154,9 @@ jobs:
 
       - name: Test project RLS ownership, version trigger, and quota lifecycle
         run: node scripts/test-project-rls-postgres.js
+
+      - name: Test storage folder parent tenant-isolation proposal
+        run: node scripts/test-storage-folder-tenant-fk-postgres.js
 
       - name: Check patch whitespace
         run: git diff --check
