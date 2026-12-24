@@ -59,7 +59,7 @@ async function main() {
   assert(signupVerifier && signupVerifier.length >= 43, 'Signup must persist its PKCE verifier until the email callback');
   assert.equal(storage.getItem('lova-auth-v1-pkce-verifier-type'), 'signup');
   const signupDigest = await webcrypto.subtle.digest('SHA-256', new TextEncoder().encode(signupVerifier));
-  const signupChallenge = btoa(String.fromCharCode(...new Uint8Array(signupDigest))).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+  const signupChallenge = btoa(String.fromCharCode(...new Uint8Array(signupDigest))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
   assert.equal(signupBody.code_challenge, signupChallenge, 'Signup challenge must be derived from its stored verifier');
   const signedIn = await auth.signInWithPassword({ email: 'user@example.com', password: 'password-123' });
   assert.equal(signedIn.session.access_token, 'access-1');
