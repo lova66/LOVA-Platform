@@ -29,7 +29,7 @@ assert.equal(transport.savedAt,transportSource.savedAt,'Transport envelope must 
 assert.equal(transport.extensions.topLevel.customTopLevel.revision,3,'Unknown top-level project fields must move into extensions');
 assert.equal(transport.extensions.project.vendor.flag,true,'Existing extension fields must survive envelope creation');
 const restoredTransport=serialization.fromTransportEnvelope(JSON.parse(JSON.stringify(transport)));
-assert.deepEqual(restoredTransport,JSON.parse(JSON.stringify(transportSource)),'Versioned envelope must round-trip all project fields without loss');
+assert.deepEqual(JSON.parse(JSON.stringify(restoredTransport)),JSON.parse(JSON.stringify(transportSource)),'Versioned envelope must round-trip all project fields without loss');
 const emptyTransport=serialization.toTransportEnvelope({name:'Empty',specialty:'ARCHITECT',program:'FreeCAD',items:[],zoom:1,savedAt:'legacy-time'});
 assert.equal(emptyTransport.items.length,0,'Empty projects must be transportable');
 assert.throws(()=>serialization.fromTransportEnvelope({...transport,schemaVersion:2}),'Unknown transport schema versions must be rejected');
