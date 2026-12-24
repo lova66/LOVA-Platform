@@ -35,3 +35,11 @@ Status: implementation committed to `phase-1/engineering-baseline`; CI verificat
 5. Test signup, confirmation, sign-in, refresh, recovery, password update, and logout using a disposable test account. Do not use the owner's account for initial tests.
 6. Only after Auth is verified should a separate, explicitly approved step connect authenticated sessions to the RLS-first remote project API.
 
+## Account page integration (gated)
+- Added `account.html`, `account.css`, and `account.js`; the main navigation links to the standalone responsive account page.
+- The page includes password sign-in, sign-up with matching-password validation, email recovery, password reset after a recovery callback, session display, and sign-out.
+- Signup and recovery redirects point back to the account page. The Auth adapter accepts an explicit signup `emailRedirectTo`.
+- Added `auth-config.js` with the existing project's public publishable key and `enabled: false`. The key is designed for browser exposure; it is not a service-role secret. The disabled gate is deliberate until Supabase dashboard Site URL, redirect allow-list, email confirmation, and recovery templates are verified.
+- Added the account page assets to the PWA static cache and incremented the cache version to `lova-static-v66`.
+- Added `scripts/test-account-page.js` and wired it into CI to assert the navigation, asset caching, disabled-by-default gate, callback/recovery wiring, password confirmation, mobile layout, and absence of service-role credentials in browser assets.
+- No live signup, sign-in, recovery, or session is possible while `enabled: false`; the page displays the setup status instead.
