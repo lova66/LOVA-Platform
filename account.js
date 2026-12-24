@@ -43,7 +43,7 @@
     const data = values(event.currentTarget);
     try {
       checkPasswords(data);
-      const result = await auth.signUp(data);
+      const result = await auth.signUp({ ...data, emailRedirectTo: window.location.origin + window.location.pathname });
       if (result.needsEmailConfirmation) message('تم استلام طلب إنشاء الحساب. افحص بريدك الإلكتروني لتأكيده قبل تسجيل الدخول.');
       else { message('تم إنشاء الحساب وتسجيل الدخول.'); await renderSession(); }
     } catch (error) { message(error.message, true); }
