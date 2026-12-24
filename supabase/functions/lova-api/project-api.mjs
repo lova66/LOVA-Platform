@@ -213,6 +213,7 @@ export function createProjectApi({ fetchImpl = fetch, getUser, respond, env }) {
           id: "eq." + id,
           user_id: "eq." + user.id,
           updated_at: "eq." + expected,
+          status: "neq.deleted",
           select: PROJECT_SELECT
         });
         const patch = {
@@ -228,7 +229,7 @@ export function createProjectApi({ fetchImpl = fetch, getUser, respond, env }) {
         }
         if (result.ok && Array.isArray(result.data) && result.data.length === 0) {
           const current = await ownedRow(req, user, id);
-          return current
+          return current && current.status !== "deleted"
             ? send({ error: "project_version_conflict", current }, 409, origin)
             : send({ error: "not_found" }, 404, origin);
         }
@@ -243,10 +244,21 @@ export function createProjectApi({ fetchImpl = fetch, getUser, respond, env }) {
             !parsed.value.expected_updated_at || parsed.value.expected_updated_at.length > 100) {
           return send({ error: "expected_updated_at_required" }, 428, origin);
         }
+        const current = await ownedRow(req, user, id);
+        if (!current) return send({ error: "not_found" }, 404, origin);
+        if (current.status === "deleted") {
+          return action === "delete"
+            ? send({ item: current, already_deleted: true }, 200, origin)
+            : send({ error: "not_found" }, 404, origin);
+        }
+        if (current.updated_at !== parsed.value.expected_updated_at) {
+          return send({ error: "project_version_conflict", current }, 409, origin);
+        }
         const query = new URLSearchParams({
           id: "eq." + id,
           user_id: "eq." + user.id,
           updated_at: "eq." + parsed.value.expected_updated_at,
+          status: "neq.deleted",
           select: PROJECT_SELECT
         });
         const result = await rest(req, user, "lova_projects?" + query.toString(), "PATCH", {
@@ -257,9 +269,11 @@ export function createProjectApi({ fetchImpl = fetch, getUser, respond, env }) {
         }
         if (result.ok && Array.isArray(result.data) && result.data.length === 0) {
           const current = await ownedRow(req, user, id);
-          return current
+          return current && current.status !== "deleted"
             ? send({ error: "project_version_conflict", current }, 409, origin)
-            : send({ error: "not_found" }, 404, origin);
+            : (action === "delete" && current
+              ? send({ item: current, already_deleted: true }, 200, origin)
+              : send({ error: "not_found" }, 404, origin));
         }
         return send({ error: "project_status_update_failed" }, result.status >= 400 && result.status < 500 ? result.status : 503, origin);
       }
