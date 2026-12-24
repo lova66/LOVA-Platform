@@ -34,15 +34,13 @@ export function createProjectApi({ fetchImpl = fetch, getUser, respond, env }) {
   }
 
   function validateWritable(body, { creating = false } = {}) {
-    const allowed = creating
-      ? ["name", "description", "creation_mode", "status", "specialization_slug", "workspace_state"]
-      : ["name", "description", "creation_mode", "specialization_slug", "workspace_state"];
+    const allowed = ["name", "description", "creation_mode", "status", "specialization_slug", "workspace_state"];
     if (Object.keys(body).some(key => !allowed.includes(key))) return "unexpected_field";
     const name = typeof body.name === "string" ? body.name.trim() : "";
     if (!name || name.length > 120) return "invalid_name";
     if (typeof body.description !== "string" || body.description.length > 20000) return "invalid_description";
     if (!["automatic", "professional"].includes(body.creation_mode)) return "invalid_creation_mode";
-    if (creating && body.status !== "active") return "invalid_status";
+    if (body.status !== "active") return "invalid_status";
     if (!(body.specialization_slug === null ||
       (typeof body.specialization_slug === "string" && body.specialization_slug.length <= 128 && SLUG.test(body.specialization_slug)))) {
       return "invalid_specialization_slug";
