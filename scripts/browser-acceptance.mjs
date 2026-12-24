@@ -63,6 +63,19 @@ try {
   await page.mouse.up();
 
   await page.getByRole('button', { name: 'حفظ الرسم داخل المشروع', exact: true }).click();
+  // Verify the shared native Architecture plan engine, not just its program-specific panels.
+  const coreArchitectureActions = [
+    'إنشاء مخطط منزل نموذجي',
+    'إضافة مساحة / غرفة',
+    'إضافة جدار',
+    'إضافة باب',
+    'إضافة نافذة',
+    'إضافة قياس',
+    'إضافة شبكة محاور'
+  ];
+  for (const action of coreArchitectureActions) {
+    await page.getByRole('button', { name: action, exact: true }).click();
+  }
   await page.getByRole('button', { name: 'حفظ المشروع', exact: true }).click();
   await page.getByText('تم حفظ المشروع على هذا الجهاز', { exact: true }).waitFor();
   const saved = await page.evaluate(() => {
@@ -159,7 +172,18 @@ try {
     && architectureAcceptance.items >= 8,
     'Architecture browser acceptance must preserve native items created across program switches: '
       + JSON.stringify(architectureAcceptance));
-  console.log('PASS: Chromium mounted and exercised all 9 catalogued Architecture program routes; native items persisted across switches');
+  const coreKinds = await page.evaluate(() => {
+    const project = JSON.parse(localStorage.getItem('lova-project-v1') || 'null');
+    return project ? [...new Set(project.items.map(item => item.kind))] : [];
+  });
+  for (const kind of ['arch-room', 'arch-wall', 'arch-door', 'arch-window', 'arch-dimension', 'arch-grid']) {
+    assert(coreKinds.includes(kind), 'Core Architecture engine must save ' + kind + ' items');
+  }
+  await page.reload({ waitUntil: 'networkidle' });
+  assert.equal(await page.locator('#specialtyName').inputValue(), 'الهندسة المعمارية');
+  assert.equal(await page.locator('#programName').inputValue(), 'Krita');
+  await page.locator('#planCanvas').waitFor({ state: 'visible' });
+  console.log('PASS: Chromium exercised all 9 catalogued program routes plus 7 core Architecture actions; project items persisted across switches and reload');
 
   assert.deepEqual(pageErrors, [], 'Browser page must not emit uncaught JavaScript errors');
   console.log('PASS: Chromium Krita brush input -> PNG project item -> local save -> reload -> restored workspace raster render');
