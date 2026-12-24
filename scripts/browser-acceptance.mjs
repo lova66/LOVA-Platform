@@ -226,14 +226,14 @@ try {
   const planGeometry = await page.evaluate(() => {
     const project = JSON.parse(localStorage.getItem('lova-project-v1') || 'null');
     return project ? project.items.filter(item => item.kind === 'arch-room')
-      .map(({ name, w, h }) => ({ name, w, h })) : [];
+      .map(({ name, x, y, w, h }) => ({ name, x, y, w, h })) : [];
   });
   const expectedRooms = [
-    ['حدود المخطط · 14 × 10 م', 560, 390],
+    ['حدود المخطط · 14 × 10 م', 560, 400],
     ['معيشة · 4.75 × 2.75 م', 190, 110],
     ['غرفة نوم · 5.5 × 2.75 م', 220, 110],
     ['مطبخ · 4.75 × 3.25 م', 190, 130],
-    ['حمام · 2.4 × 3.25 م', 95, 130],
+    ['حمام · 2.4 × 3.25 م', 96, 130],
     ['غرفة · 2.75 × 3.25 م', 110, 130]
   ];
   for (const [name, width, height] of expectedRooms) {
@@ -241,6 +241,23 @@ try {
     assert(room, 'Sample Architecture plan must include ' + name);
     assert.equal(room.w, width, 'Unexpected plan width for ' + name);
     assert.equal(room.h, height, 'Unexpected plan height for ' + name);
+  }
+  const boundary = planGeometry.find(item => item.name === 'حدود المخطط · 14 × 10 م');
+  const enclosedRooms = planGeometry.filter(item => item.name !== boundary.name);
+  for (const room of enclosedRooms) {
+    assert(room.x >= boundary.x && room.y >= boundary.y,
+      'Room must start inside the outer plan boundary: ' + room.name);
+    assert(room.x + room.w <= boundary.x + boundary.w &&
+      room.y + room.h <= boundary.y + boundary.h,
+      'Room must end inside the outer plan boundary: ' + room.name);
+  }
+  for (let i = 0; i < enclosedRooms.length; i++) {
+    for (let j = i + 1; j < enclosedRooms.length; j++) {
+      const a = enclosedRooms[i], b = enclosedRooms[j];
+      const overlap = a.x < b.x + b.w && a.x + a.w > b.x &&
+        a.y < b.y + b.h && a.y + a.h > b.y;
+      assert(!overlap, 'Sample rooms must not overlap: ' + a.name + ' / ' + b.name);
+    }
   }
   await page.reload({ waitUntil: 'networkidle' });
   assert.equal(await page.locator('#specialtyName').inputValue(), 'الهندسة المعمارية');
