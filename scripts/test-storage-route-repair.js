@@ -42,10 +42,12 @@ for (const provider of ['box', 'dropbox']) {
 assert.throws(() => decodeURIComponent('%E0%A4%A'), URIError,
   'Malformed percent encoding must be rejected');
 const controlCheck = source.split('\n').find(line => line.includes('rawId.length > 512'));
-assert(controlCheck && controlCheck.includes('\\\\u0000-\\\\u001f\\\\u007f'),
-  'Decoded control-character rejection must remain in the handler');
+assert(controlCheck, 'Decoded file ID length and control validation must remain');
+const controlLiteral = controlCheck.match(/\/([^/]+)\/.test\(rawId\)/);
+assert(controlLiteral, 'Decoded file ID control validation must use a regular expression');
+const controlPattern = new RegExp(controlLiteral[1]);
+assert(!controlPattern.test('safe-file-id'), 'Ordinary file IDs must be accepted');
 for (const bad of ['\r', '\n', '\0', '\x7f']) {
-  assert(/[\u0000-\u001f\u007f]/.test(bad),
-    'Control characters must be rejected from decoded file IDs');
+  assert(controlPattern.test(bad), 'Control characters must be rejected from decoded file IDs');
 }
 console.log('PASS: repaired storage dispatcher keeps media blocked, explicit storage routes reachable, OAuth state validation intact, and download IDs correct.');
