@@ -19,7 +19,7 @@ assert(index.includes('href="account.html"'), 'Main navigation must expose the a
 assert(config.includes('enabled: false'), 'Auth must remain disabled until dashboard redirect and email settings are verified');
 assert(js.includes("config.enabled !== true"), 'Account UI must fail closed when auth is not explicitly enabled');
 assert(js.includes('emailRedirectTo: window.location.origin + window.location.pathname'), 'Signup must return confirmation to the account page');
-assert(js.includes('auth.handleAuthCallback(window.location.hash)'), 'Account page must handle confirmation/recovery callback');
+assert(js.includes('await auth.handleAuthCallback(window.location.href)'), 'Account page must asynchronously exchange PKCE confirmation/recovery codes');
 assert(js.includes('checkPasswords(data)'), 'Account page must validate password confirmation');
 assert(js.includes('auth.resetPasswordForEmail'), 'Account page must expose recovery flow');
 assert(css.includes('@media(max-width:600px)'), 'Account page must have a mobile layout');
