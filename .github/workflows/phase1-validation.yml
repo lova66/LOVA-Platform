@@ -1,0 +1,62 @@
+name: LOVA Phase 1 baseline validation
+
+on:
+  push:
+    branches:
+      - phase-1/engineering-baseline
+  pull_request:
+    branches:
+      - lova-development
+    paths:
+      - "index.html"
+      - "styles.css"
+      - "*.js"
+      - "manifest.webmanifest"
+      - "docs/**"
+      - ".github/workflows/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lova-phase1-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate existing LOVA baseline
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check every root JavaScript file
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(./*.js)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No root JavaScript files were found."
+            exit 1
+          fi
+          for file in "${files[@]}"; do
+            echo "Checking ${file}"
+            node --check "${file}"
+          done
+          node --check sw.js
+
+      - name: Validate PWA manifest JSON
+        run: node -e "JSON.parse(require('node:fs').readFileSync('manifest.webmanifest', 'utf8'))"
+
+      - name: Run LOVA project checks
+        run: node scripts/check.js
+
+      - name: Check patch whitespace
+        run: git diff --check
