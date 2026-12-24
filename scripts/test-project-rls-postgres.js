@@ -28,6 +28,7 @@ INSERT INTO auth.users VALUES
 INSERT INTO public.storage_accounts_fixture VALUES
  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','free'),
  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','free');
+GRANT SELECT ON public.storage_accounts_fixture, public.storage_quotas_fixture TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.is_lova_owner_aal2() RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT false $$;
 CREATE OR REPLACE FUNCTION public.is_lova_owner() RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT false $$;
