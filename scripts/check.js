@@ -3,6 +3,26 @@ const assert=require('node:assert/strict');
 const vm=require('node:vm');
 class TestElement{constructor(tag){this.tagName=tag;this.children=[];this.attributes={};this.listeners={};this.value='';this.textContent='';this.style={};this.files=[];this.classList={add(){},remove(){}};}setAttribute(k,v){this.attributes[k]=v;this[k]=v;}append(...nodes){this.children.push(...nodes);}appendChild(n){this.children.push(n);return n;}add(n){this.children.push(n);if(this.value===''&&n&&n.value!==undefined)this.value=n.value;}replaceChildren(...nodes){this.children=[...nodes];}addEventListener(k,f){(this.listeners[k]??=[]).push(f);}click(){for(const f of this.listeners.click||[])f();}getContext(){return new Proxy({},{get:(o,k)=>k==='measureText'?()=>({width:0}):(o[k]??(()=>{})),set:(o,k,v)=>(o[k]=v,true)});}getBoundingClientRect(){return{left:0,top:0,width:900,height:560};}toDataURL(){return'data:image/png;base64,';}remove(){} }
 const html=fs.readFileSync('index.html','utf8'),app=fs.readFileSync('app.js','utf8'),sw=fs.readFileSync('sw.js','utf8');assert(app.includes("ctx.fill('evenodd')")&&app.includes('addPaths'),'Workspace GIS renderer must preserve multipart boundaries and polygon holes');const appSource=fs.readFileSync('app.js','utf8');for(const kind of ['interior-sketch-rect','interior-sketch-circle','interior-vector','interior-image-layer','interior-krita-raster','interior-material','landscape-path','landscape-raster-stats','landscape-vector','landscape-feature','scad-polygon'])assert(appSource.includes(kind),'Workspace renderer missing '+kind);
+
+const serializationSandbox={window:{}};
+vm.runInNewContext(fs.readFileSync('project-serialization.js','utf8'),serializationSandbox);
+const serialization=serializationSandbox.window.LOVA_PROJECT_SERIALIZATION;
+const richProject={name:'Metadata round-trip',specialty:'ARCHITECT',program:'FreeCAD',zoom:1.35,items:[
+ {x:1,y:2,w:30,h:40,name:'CAD sketch',color:'#123456',kind:'freecad-rect',cad:{shape:'rectangle',area:1200,perimeter:140,units:'mm'},custom:{nested:{revision:7}}},
+ {x:5,y:6,w:70,h:80,name:'GIS polygon',color:'#abcdef',kind:'qgis-feature',qgis:{geometry:{type:'Polygon',coordinates:[[[0,0],[4,0],[4,3],[0,3],[0,0]]]},properties:{zone:'A',owner:'LOVA'}}},
+ {x:9,y:10,w:11,h:12,name:'Raster layer',kind:'interior-krita-raster',raster:'data:image/png;base64,AAAA',interior:{layer:{opacity:0.65,blend:'multiply'}}}
+]};
+const restored=serialization.importProject(JSON.parse(JSON.stringify(richProject)),'fallback','#687342');
+assert.equal(JSON.stringify(restored.items.map(it=>it.cad||it.qgis||it.interior)),JSON.stringify(richProject.items.map(it=>it.cad||it.qgis||it.interior)),'JSON import must preserve nested CAD, GIS, and raster metadata');
+assert.equal(restored.items[0].custom.nested.revision,7,'Unknown nested extension fields must survive import');
+assert.equal(restored.items[0].x,1,'Shared geometry must remain numeric after normalization');
+assert.equal(restored.items[0].color,'#123456','Valid user-selected colors must remain intact');
+assert.equal(restored.zoom,1.35,'Project zoom must survive import');
+assert.equal(restored.specialty,'ARCHITECT');assert.equal(restored.program,'FreeCAD');
+assert.throws(()=>serialization.importProject({items:[{x:0,y:0,w:0,h:1,name:'bad'}]},'bad','#000000'),'Invalid geometry must be rejected');
+assert.throws(()=>serialization.importProject({items:[{x:0,y:0,w:1,h:1,name:'x'.repeat(121)}]},'bad','#000000'),'Overlong item names must be rejected');
+console.log('PASS: lossless LOVA JSON import preserves CAD/GIS/raster and unknown nested metadata while validating geometry.');
+
 const catalogSandbox={window:{}};vm.runInNewContext(fs.readFileSync('specialties.js','utf8'),catalogSandbox);const catalog=catalogSandbox.window.LOVA_CATALOG;
 const externalSandbox={window:{}};vm.runInNewContext(fs.readFileSync('external-tools.js','utf8'),externalSandbox);const external=externalSandbox.window.LOVA_EXTERNAL_TOOLS;
 assert.equal(catalog.length,24,'LOVA must contain exactly 24 specialties');
