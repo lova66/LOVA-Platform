@@ -280,11 +280,15 @@
       let url;
       try { url = new URL(source || currentUrl, source.startsWith('#') ? currentUrl : fallback); }
       catch (_) { url = new URL(fallback); }
-      const callbackError = url.searchParams.get('error_description') || url.searchParams.get('error');
+      const fragment = url.hash.startsWith('#') ? url.hash.slice(1) : url.hash;
+      const params = new URLSearchParams(fragment);
+      const callbackError = url.searchParams.get('error_description') ||
+        url.searchParams.get('error') || url.searchParams.get('error_code') ||
+        params.get('error_description') || params.get('error') || params.get('error_code');
       if (callbackError) {
         clearPkceVerifier();
         cleanCallbackAddress(url);
-        throw new Error(callbackError);
+        throw new Error(callbackError.slice(0, 500));
       }
       const code = url.searchParams.get('code');
       if (code) {
@@ -310,8 +314,6 @@
           throw error;
         }
       }
-      const fragment = url.hash.startsWith('#') ? url.hash.slice(1) : url.hash;
-      const params = new URLSearchParams(fragment);
       const accessToken = params.get('access_token');
       const refreshToken = params.get('refresh_token');
       if (!accessToken || !refreshToken) return null;

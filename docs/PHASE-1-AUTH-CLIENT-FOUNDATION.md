@@ -46,3 +46,8 @@ Status: PKCE implementation committed to `phase-1/engineering-baseline`; CI veri
 - Added the account page assets to the PWA static cache and incremented the cache version to `lova-static-v66`.
 - Added `scripts/test-account-page.js` and wired it into CI to assert the navigation, asset caching, disabled-by-default gate, callback/recovery wiring, password confirmation, mobile layout, and absence of service-role credentials in browser assets.
 - No live signup, sign-in, recovery, or session is possible while `enabled: false`; the page displays the setup status instead.
+
+
+## Callback error cleanup hardening
+
+The browser callback handler now detects Supabase Auth errors in both query parameters and URL fragments (`error`, `error_code`, and `error_description`). On a failed callback it clears the pending PKCE verifier and flow type, removes one-time/auth parameters and fragments from the address bar, and surfaces a bounded text error. Regression tests cover fragment-based access-denied errors and query-based expired OTP errors. This does not change the disabled Auth configuration or activate production sign-in.

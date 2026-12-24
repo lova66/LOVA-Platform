@@ -120,6 +120,16 @@ async function main() {
   assert.equal(JSON.parse(callbackStorage.getItem('lova-auth-v1')).access_token, 'verified-access');
   assert.equal(sandbox.history.cleanedUrl, '/auth/callback?source=email', 'Auth callback must strip access and refresh tokens from the URL fragment');
   await assert.rejects(() => callbackAuth.handleAuthCallback('https://lova.example/auth/callback?code=missing-verifier'), /انتهت صلاحية التحقق/);
+  await assert.rejects(() => callbackAuth.handleAuthCallback('https://lova.example/auth/callback#error=access_denied&error_description=Email%20link%20expired'), /Email link expired/);
+  assert.equal(sandbox.history.cleanedUrl, '/auth/callback', 'Fragment callback errors must be removed from the address bar');
+  const errorStorage = new MemoryStorage();
+  errorStorage.setItem('lova-auth-v1-pkce-verifier', 'pending-verifier');
+  errorStorage.setItem('lova-auth-v1-pkce-verifier-type', 'recovery');
+  const errorAuth = createAuthClient({ url: 'https://project.supabase.co', publishableKey: 'sb_publishable_public-only', storage: errorStorage, fetch: fakeFetch, now: () => now });
+  await assert.rejects(() => errorAuth.handleAuthCallback('https://lova.example/account.html?error_code=otp_expired&error_description=Link%20expired'), /Link expired/);
+  assert.equal(errorStorage.getItem('lova-auth-v1-pkce-verifier'), null, 'Failed PKCE callbacks must discard the verifier');
+  assert.equal(errorStorage.getItem('lova-auth-v1-pkce-verifier-type'), null, 'Failed PKCE callbacks must discard the flow type');
+  assert.equal(sandbox.history.cleanedUrl, '/account.html', 'Query callback errors must be removed from the address bar');
   console.log('PASS: LOVA auth client validation, PKCE signup/recovery exchange, email confirmation state, password sign-in, user lookup, password update, local sign-out, legacy fragment callback, URL cleanup, and serialized token refresh.');
 }
 
