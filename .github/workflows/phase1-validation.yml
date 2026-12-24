@@ -14,6 +14,7 @@ name: LOVA Phase 1 baseline validation
 # Reconstruct the verified project RLS, version trigger, and quota boundary in disposable PostgreSQL.
 # Revalidate the corrected project RLS SQL fixture template.
 # Recheck soft-delete idempotency and prevent accidental project resurrection.
+# Ensure the API mock honors PostgREST deleted-status filters.
 
 on:
   push:
