@@ -148,3 +148,24 @@ The current SQL connection can inspect these rows but is not authorized to assum
 - Any proposed migration must explicitly enumerate API-role targets and preserve required CRUD, owner-gated server functions, catalog reads, project/version triggers, and storage RPC flows.
 - The previous draft migration remains a proposal only. No SQL was executed against production in this refresh.
 - Before any production change, run the migration against an isolated disposable database with schema/migration history available, then exercise the application regression matrix and compare effective privileges before/after.
+
+
+## Effective table privilege baseline (read-only, 2026-12-24)
+
+A separate `has_table_privilege` query measured effective privileges over the 27 current public ordinary/partitioned tables. This is distinct from direct ACL-entry counts and is the appropriate before/after comparison for a future migration.
+
+| Role | SELECT | INSERT | UPDATE | DELETE | TRUNCATE | TRIGGER | REFERENCES | MAINTAIN |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| anon | 4 | 2 | 2 | 2 | 2 | 2 | 2 | 4 |
+| authenticated | 22 | 18 | 18 | 18 | 17 | 17 | 17 | 18 |
+| service_role | 27 | 27 | 27 | 27 | 27 | 27 | 27 | 27 |
+
+Counts are the number of tables on which PostgreSQL reports the role has the named table privilege. They do not mean every row is visible or mutable: RLS policies remain a separate authorization layer, and all 27 public tables currently have RLS enabled.
+
+This snapshot clarifies two earlier count differences:
+- `authenticated` has at least one of the four targeted privileges on 18 tables, but effective `TRUNCATE` on 17.
+- `anon` has at least one targeted privilege on 4 tables, but effective `TRUNCATE` on 2.
+
+The proposal's expected post-migration invariant is zero effective `TRUNCATE`, `TRIGGER`, `REFERENCES`, or `MAINTAIN` tables for both `anon` and `authenticated`, while the intended SELECT/INSERT/UPDATE/DELETE counts must remain unchanged unless a separately reviewed application requirement justifies a change. `service_role` is excluded from this revoke proposal.
+
+This is a read-only baseline; no grants, RLS policies, rows, or schema objects were modified.
