@@ -238,5 +238,24 @@ assert.equal(saveDeleted.status, 404, "save must not revive a soft-deleted proje
 const afterDeleteList = await call("/api/v1/projects");
 assert.equal(afterDeleteList.data.items.length, 0, "soft-deleted project must leave active list");
 
+// Two simultaneous create requests with the same per-user local ID must converge on one row.
+const concurrentProject = {
+  ...project,
+  name: "Concurrent create test",
+  workspace_state: {
+    ...project.workspace_state,
+    local_project_id: "local-project-concurrent",
+    project: { ...project.workspace_state.project, name: "Concurrent create test" }
+  }
+};
+const concurrentCreates = await Promise.all([
+  call("/api/v1/projects", { method: "POST", body: concurrentProject }),
+  call("/api/v1/projects", { method: "POST", body: concurrentProject })
+]);
+assert.deepEqual(concurrentCreates.map(result => result.status).sort(), [200, 201]);
+assert.equal(concurrentCreates[0].data.item.id, concurrentCreates[1].data.item.id);
+assert.equal(rows.filter(item => item.workspace_state.local_project_id === "local-project-concurrent").length, 1,
+  "concurrent create retries must converge to one remote row");
+
 assert(requests.every(item => item.headers.get("apikey") === "public-anon-key"));
 console.log("PASS: RLS-first project API auth, owner derivation, retry replay, cross-user isolation, optimistic concurrency, version-trigger path, archive and soft-delete.");
