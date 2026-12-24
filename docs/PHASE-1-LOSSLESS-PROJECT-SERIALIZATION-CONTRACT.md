@@ -94,3 +94,28 @@ These examples show why generic base-field reconstruction is not a safe cloud se
 - No new project API route invented.
 - No changes to the current local save/open/import/export behavior.
 - No claim that cloud persistence is live.
+
+
+## Phase 1 implementation update — local JSON import
+
+A first implementation of the lossless import boundary is now present on `phase-1/engineering-baseline`:
+
+- `project-serialization.js` exposes `window.LOVA_PROJECT_SERIALIZATION.importProject`.
+- `app.js` uses that helper for JSON project import instead of rebuilding each item from only `x,y,w,h,name,color,kind`.
+- Item records are shallow-copied before the shared geometry/display fields are normalized. This preserves JSON-compatible program-specific fields and nested extensions such as `cad`, `qgis`, `landscape`, `interior`, `bim`, `ifc`, `raster`, and future metadata.
+- Numeric geometry bounds, positive width/height, item-name length, item count, color syntax, and kind syntax remain validated. Invalid geometry is rejected; invalid color/kind fall back to the existing safe defaults.
+- Project specialty, program, name, and zoom are normalized by the helper.
+- `index.html` loads the helper before `app.js`; service worker cache is bumped to `lova-static-v61` and includes the helper.
+
+### Regression coverage added
+
+`scripts/check.js` now tests:
+- CAD metadata including area/perimeter/units;
+- QGIS polygon coordinates and feature properties;
+- interior raster data and nested layer metadata;
+- unknown nested extension properties;
+- normalization of shared numeric geometry and retention of a valid user-selected color;
+- zoom/specialty/program retention;
+- rejection of invalid geometry and overlong names.
+
+This is a local JSON import fix only. It does not yet implement a versioned transport envelope, cloud persistence, migration of old local records, or cross-device synchronization. Existing local storage keys and save/open/delete behavior remain unchanged.
