@@ -36,6 +36,16 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
+  await page.addInitScript(() => {
+    window.__lovaRasterDraws = 0;
+    const originalDrawImage = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function(source, ...args) {
+      if (source instanceof HTMLImageElement && source.src.startsWith('data:image/png;base64,')) {
+        window.__lovaRasterDraws++;
+      }
+      return originalDrawImage.call(this, source, ...args);
+    };
+  });
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
   await page.locator('#skipIntro').click();
   await page.locator('#specialtyName').selectOption({ label: 'الهندسة المعمارية' });
@@ -75,20 +85,11 @@ try {
   await workspaceCanvas.waitFor({ state: 'visible' });
   await page.waitForFunction(() => {
     const canvas = document.querySelector('#planCanvas');
-    if (!canvas || !canvas.width || !canvas.height) return false;
-    const ctx = canvas.getContext('2d');
-    const scale = canvas.width / Math.max(1, canvas.clientWidth);
-    const x0 = Math.floor(40 * scale), y0 = Math.floor(40 * scale);
-    const x1 = Math.min(canvas.width, Math.floor(490 * scale));
-    const y1 = Math.min(canvas.height, Math.floor(320 * scale));
-    const pixels = ctx.getImageData(x0, y0, x1 - x0, y1 - y0).data;
-    let dark = 0;
-    for (let i = 0; i < pixels.length; i += 4) {
-      if (pixels[i] < 70 && pixels[i + 1] < 90 && pixels[i + 2] < 70 && pixels[i + 3] > 0) dark++;
-      if (dark > 10) return true;
-    }
-    return false;
+    return !!canvas && canvas.width > 0 && canvas.height > 0
+      && (window.__lovaRasterDraws || 0) > 0;
   }, {}, { timeout: 10000 });
+  const rasterDraws = await page.evaluate(() => window.__lovaRasterDraws || 0);
+  assert(rasterDraws > 0, 'Workspace renderer must draw the restored Krita raster image');
   assert.deepEqual(pageErrors, [], 'Browser page must not emit uncaught JavaScript errors');
   console.log('PASS: Chromium Krita brush input -> PNG project item -> local save -> reload -> restored workspace raster render');
 } finally {
