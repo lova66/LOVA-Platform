@@ -75,3 +75,17 @@ order by grantor, grantee, x.privilege_type;
 - Do not run `apply_migration` or change default ACLs in production.
 - Do not claim the previous migration was ineffective until its SQL source is recovered and compared.
 - Do not claim a particular grant source without the missing SQL history.
+
+
+## Refreshed live ACL snapshot (read-only, 2026-12-24)
+
+A second read-only query enumerated each dangerous privilege separately across current public tables and default table ACLs. It confirmed:
+
+- 18 existing public tables have at least one of the four dangerous privileges granted to `anon` or `authenticated`.
+- 18 tables have at least one such privilege for `authenticated`; 4 tables have at least one such privilege for `anon` (some overlap).
+- The defaults still contain all four dangerous privileges for both API roles under both `postgres` and `supabase_admin`: 16 privilege entries across the four grantor/grantee pairs.
+- The current SQL role still cannot assume `supabase_admin` (`pg_has_role(...)=false`).
+
+This is a fresh confirmation of the outstanding ACL issue, not evidence of its historical cause. The result is more precise than counting TRUNCATE alone: the 18-table count includes any one of TRUNCATE, TRIGGER, REFERENCES, or MAINTAIN, and should not be described as 18 tables with TRUNCATE.
+
+A static regression guard, `scripts/test-acl-proposal.js`, has been added to CI. It checks that the proposed SQL remains transactional and fail-closed, scopes existing-table and postgres default revokes to the four dangerous privileges and the two API roles, does not revoke CRUD/ALL, and preserves the explicit `supabase_admin` limitation. This is a source-review guard only; it does not execute SQL or replace isolated database testing.
