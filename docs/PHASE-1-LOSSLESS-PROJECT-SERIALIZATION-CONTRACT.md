@@ -211,3 +211,16 @@ The observed `drawing` value is a JSON string, not an object. The project object
 - Rejects unknown wrapper versions, mismatched local project IDs, and non-JSON values.
 
 This adapter is a pure serialization boundary only. It has not made any remote request and has not changed the live database, project rows, RLS, triggers, or deployed Edge Function.
+
+
+### Additional read-only reconciliation of existing project rows
+
+A separate read-only query of the two current project rows confirmed:
+
+- Both rows use numeric wrapper version 2.
+- In both inspected rows, the database row UUID, `local_project_id`, nested `project.id`, and legacy `project.remoteId` currently contain the same identifier. This is an observed state, not a rule for future authorization or ID generation; the adapter still treats local and remote identities as separate domains.
+- Both row-level `name` and `description` values match the corresponding nested project fields.
+- One row has `specialization_slug = 'interior-design'` while its nested `project.specialty` is a display label (`التصميم الداخلي والديكور`).
+- The other row has a null `specialization_slug` while its nested `project.specialty` is `الهندسة المعمارية`. The catalog currently has an active `architecture` slug, but the existing row was not modified.
+
+This proves that `project.specialty` is not a reliable direct foreign-key value. Any future adapter must use a reviewed explicit alias map (for example, ARCHITECT / الهندسة المعمارية → `architecture`, and INTERIOR / التصميم الداخلي → `interior-design`) and must not fuzzy-match labels or silently backfill existing rows. The alias mapping is a candidate adapter rule only; no catalog names, project rows, or specialization values were changed.
