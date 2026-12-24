@@ -80,6 +80,9 @@ jobs:
       - name: Run LOVA project checks
         run: node scripts/check.js
 
+      - name: Test isolated LOVA Auth client
+        run: node scripts/test-auth-client.js
+
       - name: Audit preserved deployed Edge API v49 snapshot
         run: node scripts/audit-edge-v49.js
 
