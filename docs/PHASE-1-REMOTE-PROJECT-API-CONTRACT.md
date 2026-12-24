@@ -138,3 +138,6 @@ Security and lifecycle properties implemented in the handler:
 Added `scripts/test-project-api.mjs` to simulate auth, ownership, replay, cross-user access, optimistic concurrency, version-trigger passage, archive, and soft-delete. It also asserts the handler stays disabled by default. CI runs this test and checks the module syntax.
 
 This is implementation on the isolated Git branch only. The deployed Supabase Edge Function, production environment variables, database schema, existing projects, and frontend sync UI remain unchanged. The routes are not live for users.
+
+Additional deletion guard: save and archive requests filter out rows already marked `deleted`; a repeated delete is idempotent and returns the already-deleted row. A stale save/archive/delete uses the last server timestamp and cannot revive a deleted project. Regression tests cover these cases.
+
