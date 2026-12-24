@@ -63,19 +63,6 @@ try {
   await page.mouse.up();
 
   await page.getByRole('button', { name: 'حفظ الرسم داخل المشروع', exact: true }).click();
-  // Verify the shared native Architecture plan engine, not just its program-specific panels.
-  const coreArchitectureActions = [
-    'إنشاء مخطط منزل نموذجي',
-    'إضافة مساحة / غرفة',
-    'إضافة جدار',
-    'إضافة باب',
-    'إضافة نافذة',
-    'إضافة قياس',
-    'إضافة شبكة محاور'
-  ];
-  for (const action of coreArchitectureActions) {
-    await page.getByRole('button', { name: action, exact: true }).click();
-  }
   await page.getByRole('button', { name: 'حفظ المشروع', exact: true }).click();
   await page.getByText('تم حفظ المشروع على هذا الجهاز', { exact: true }).waitFor();
   const saved = await page.evaluate(() => {
@@ -156,6 +143,19 @@ try {
       await page.locator('.arch-suite-panel').waitFor({ state: 'visible' });
     }
     await exercise();
+  }
+  // Verify the shared native Architecture plan engine, not just its program-specific panels.
+  const coreArchitectureActions = [
+    'إنشاء مخطط منزل نموذجي',
+    'إضافة مساحة / غرفة',
+    'إضافة جدار',
+    'إضافة باب',
+    'إضافة نافذة',
+    'إضافة قياس',
+    'إضافة شبكة محاور'
+  ];
+  for (const action of coreArchitectureActions) {
+    await page.getByRole('button', { name: action, exact: true }).click();
   }
   await page.getByRole('button', { name: 'حفظ المشروع', exact: true }).click();
   await page.getByText('تم حفظ المشروع على هذا الجهاز', { exact: true }).waitFor();
