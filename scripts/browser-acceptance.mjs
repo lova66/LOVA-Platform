@@ -111,7 +111,7 @@ try {
           { type: 'Feature', properties: { name: 'Browser site' }, geometry: { type: 'Point', coordinates: [2, 48] } }
         ] }))
       });
-      await page.getByRole('button', { name: 'تصدير GeoJSON', exact: true }).waitFor();
+      await page.getByText('المعالم: 1 · المعروض: 1', { exact: true }).waitFor();
     }],
     ['IfcOpenShell', async () => {
       await page.locator('.arch-suite-panel textarea').fill("ISO-10303-21;\nDATA;\n#1=IFCWALL('wall-guid','Wall A',$,$,$,$,$,$,$);\nENDSEC;\nEND-ISO-10303-21;");
