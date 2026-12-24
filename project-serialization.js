@@ -112,6 +112,23 @@
     };
   }
 
+  function removeProjectFromCollection(collection, projectId) {
+    if (!collection || typeof collection !== 'object' || Array.isArray(collection) ||
+        typeof projectId !== 'string' || !projectId) {
+      throw new Error('invalid project collection deletion request');
+    }
+    const projects = {};
+    for (const [id, project] of Object.entries(collection)) {
+      if (id !== projectId) projects[id] = project;
+    }
+    const latestEntry = Object.entries(projects)
+      .sort((a, b) => (b[1]?.savedAt || '').localeCompare(a[1]?.savedAt || ''))[0];
+    return {
+      projects,
+      latestProject: latestEntry ? latestEntry[1] : null
+    };
+  }
+
   function fromTransportEnvelope(envelope) {
     if (!envelope || typeof envelope !== 'object' || Array.isArray(envelope) ||
         envelope.schemaVersion !== ENVELOPE_VERSION ||
@@ -150,6 +167,7 @@
 
   root.LOVA_PROJECT_SERIALIZATION = Object.freeze({
     importProject,
+    removeProjectFromCollection,
     toTransportEnvelope,
     fromTransportEnvelope
   });
