@@ -20,18 +20,18 @@ async function fakeFetch(input, init = {}) {
   assert.notEqual(headers.get("Authorization"), "Bearer service-role-secret", "service role must never be used for user project CRUD");
 
   if (url.pathname.endsWith("/lova_specializations")) {
-    const slug = url.searchParams.get("slug")?.slice(4);
+    const slug = url.searchParams.get("slug")?.slice(3);
     return Response.json(slug === "architecture" ? [{ slug }] : []);
   }
   if (!url.pathname.endsWith("/lova_projects")) return Response.json({ message: "missing" }, { status: 404 });
 
   const method = init.method || "GET";
   if (method === "GET") {
-    let found = rows.filter(row => row.user_id === url.searchParams.get("user_id")?.slice(4));
+    let found = rows.filter(row => row.user_id === url.searchParams.get("user_id")?.slice(3));
     const id = url.searchParams.get("id");
-    if (id) found = found.filter(row => row.id === id.slice(4));
+    if (id) found = found.filter(row => row.id === id.slice(3));
     const localId = url.searchParams.get("workspace_state->>local_project_id");
-    if (localId) found = found.filter(row => row.workspace_state.local_project_id === localId.slice(4));
+    if (localId) found = found.filter(row => row.workspace_state.local_project_id === localId.slice(3));
     if (url.searchParams.get("status") === "neq.deleted") found = found.filter(row => row.status !== "deleted");
     const limit = Number(url.searchParams.get("limit") || 100);
     return Response.json(found.slice(0, limit));
@@ -46,9 +46,9 @@ async function fakeFetch(input, init = {}) {
     return Response.json([row], { status: 201 });
   }
   if (method === "PATCH") {
-    const userId = url.searchParams.get("user_id")?.slice(4);
-    const id = url.searchParams.get("id")?.slice(4);
-    const expected = url.searchParams.get("updated_at")?.slice(4);
+    const userId = url.searchParams.get("user_id")?.slice(3);
+    const id = url.searchParams.get("id")?.slice(3);
+    const expected = url.searchParams.get("updated_at")?.slice(3);
     const row = rows.find(item => item.user_id === userId && item.id === id && item.updated_at === expected);
     if (!row) return Response.json([]);
     const patch = JSON.parse(init.body);
