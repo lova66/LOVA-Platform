@@ -10,7 +10,8 @@ Status: PKCE implementation committed to `phase-1/engineering-baseline`; CI veri
 - It implements password sign-up, password sign-in, user lookup, local-scope sign-out, password recovery email request, password update after recovery, session retrieval, explicit refresh, and Auth state subscriptions.
 - Session refresh is serialized within one page instance so concurrent reads share a single refresh request. Invalid/revoked refresh tokens clear the stale local session.
 - Email signup confirmation and password recovery use PKCE (`S256`): a cryptographically random verifier is kept locally, only its SHA-256 challenge is sent to Supabase, and the callback's one-time authorization code is exchanged at `/token?grant_type=pkce`.
-- The PKCE verifier is removed after successful exchange, callback failure, password update, or sign-out. The one-time code and auth error parameters are removed from the browser address bar.
+- The PKCE verifier and its flow purpose (`signup` or `recovery`) are removed after successful exchange, callback failure, password update, or sign-out. The one-time code and auth error parameters are removed from the browser address bar.
+- The current minimal client stores one pending PKCE verifier per browser profile; do not start a second email confirmation/recovery flow before completing or restarting the first. Supabase documents overlapping PKCE flows as a separate opt-in capability.
 - Legacy implicit token-fragment callbacks remain supported for compatibility, but new signup/recovery requests use PKCE.
 - Auth errors and network failures are surfaced without logging request bodies, passwords, or tokens.
 
@@ -26,7 +27,7 @@ Status: PKCE implementation committed to `phase-1/engineering-baseline`; CI veri
 
 ## Automated coverage
 
-`scripts/test-auth-client.js` covers configuration validation, credential validation, PKCE signup challenge generation, signup confirmation state, password sign-in, publishable-key headers, user lookup, PKCE recovery challenge generation, one-time code exchange and verifier binding, recovery callback event, URL query cleanup, legacy fragment callback, password update, local sign-out, concurrent refresh serialization, and invalid-refresh cleanup. The test is wired into `.github/workflows/phase1-validation.yml`.
+`scripts/test-auth-client.js` covers configuration validation, credential validation, PKCE signup challenge generation and derivation, signup confirmation state, password sign-in, publishable-key headers, user lookup, PKCE recovery challenge generation and derivation, one-time code exchange and verifier binding, recovery type restoration, URL query cleanup, legacy fragment callback, password update, local sign-out, concurrent refresh serialization, and invalid-refresh cleanup. The test is wired into `.github/workflows/phase1-validation.yml`.
 
 ## Next gated steps
 
