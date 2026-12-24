@@ -88,6 +88,39 @@ assert.equal(Object.prototype.hasOwnProperty.call(localAppWorkspace.project,'id'
 const localAppRestored=serialization.fromWorkspaceState(JSON.parse(JSON.stringify(localAppWorkspace)));
 assert.equal(localAppRestored.localProjectId,'p-local-collection-key-123','Restoration must return the original collection key separately');
 assert.deepEqual(JSON.parse(JSON.stringify(localAppRestored.project)),localAppProject,'Current local project shape must round-trip without adding or dropping fields');
+const remotePayload=serialization.toRemoteProjectPayload(localAppProject,'p-local-collection-key-123',{
+  creationMode:'professional',
+  status:'active',
+  specializationSlug:null
+});
+assert.equal(remotePayload.name,localAppProject.name,'Remote row name must come from the project');
+assert.equal(remotePayload.description,'','Missing local description must map to the database empty-string default');
+assert.equal(remotePayload.creation_mode,'professional');
+assert.equal(remotePayload.status,'active');
+assert.equal(remotePayload.specialization_slug,null,'Unmapped specialty must remain null rather than guessing from a display label');
+assert.equal(remotePayload.workspace_state.local_project_id,'p-local-collection-key-123');
+assert.equal(Object.prototype.hasOwnProperty.call(remotePayload,'user_id'),false,'Client adapter must never assign remote ownership');
+assert.equal(Object.prototype.hasOwnProperty.call(remotePayload,'id'),false,'Client adapter must never assign remote row identity');
+assert.equal(Object.prototype.hasOwnProperty.call(remotePayload,'updated_at'),false,'Client adapter must never assign server timestamps');
+assert.throws(()=>serialization.toRemoteProjectPayload(localAppProject,'p-local-collection-key-123',{creationMode:'auto',status:'active',specializationSlug:null}),'Unsupported creation mode must be rejected');
+assert.throws(()=>serialization.toRemoteProjectPayload(localAppProject,'p-local-collection-key-123',{creationMode:'professional',status:'active'}),'Specialty mapping must be explicit, including explicit null');
+assert.throws(()=>serialization.toRemoteProjectPayload({...localAppProject,name:' '.repeat(3)},'p-local-collection-key-123',{creationMode:'professional',status:'active',specializationSlug:null}),'Blank remote project names must be rejected');
+const remoteRowFixture={
+  id:'11111111-2222-4333-8444-555555555555',
+  updated_at:'2026-12-24T12:30:00.000Z',
+  name:remotePayload.name,
+  description:remotePayload.description,
+  creation_mode:remotePayload.creation_mode,
+  status:remotePayload.status,
+  specialization_slug:remotePayload.specialization_slug,
+  workspace_state:remotePayload.workspace_state
+};
+const remoteRestored=serialization.fromRemoteProjectRow(JSON.parse(JSON.stringify(remoteRowFixture)));
+assert.equal(remoteRestored.remoteId,remoteRowFixture.id,'Remote row UUID must be returned separately');
+assert.equal(remoteRestored.localProjectId,'p-local-collection-key-123','Remote adapter must retain the local collection key');
+assert.deepEqual(JSON.parse(JSON.stringify(remoteRestored.project)),localAppProject,'Remote row adapter must restore the complete local project payload');
+assert.equal(remoteRestored.updatedAt,remoteRowFixture.updated_at,'Server updated_at must be returned as the concurrency token');
+assert.throws(()=>serialization.fromRemoteProjectRow({...remoteRowFixture,creation_mode:'automatic-ish'}),'Invalid remote creation mode must be rejected');
 const transportSource={...richProject,savedAt:'2026-12-24T12:34:56.000Z',customTopLevel:{source:'legacy',revision:3},extensions:{vendor:{flag:true}}};
 const transport=serialization.toTransportEnvelope(transportSource);
 assert.equal(transport.schemaVersion,1,'Transport envelope must declare schema version 1');
