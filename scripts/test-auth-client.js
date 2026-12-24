@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
+const { webcrypto } = require('node:crypto');
 
 class MemoryStorage {
   constructor() { this.values = new Map(); }
@@ -20,6 +21,7 @@ async function main() {
     const body = init.body ? JSON.parse(init.body) : null;
     if (url.includes('/signup')) return response({ user: { id: 'user-1', email: body.email } });
     if (url.includes('/token?grant_type=password')) return response(session('access-1', 'refresh-1', body.email));
+    if (url.includes('/token?grant_type=pkce')) return response(session('pkce-access', 'pkce-refresh', 'user@example.com'));
     if (url.includes('/token?grant_type=refresh_token')) {
       refreshCount++;
       if (failRefresh) return response({ message: 'invalid refresh token' }, 400);
@@ -37,18 +39,19 @@ async function main() {
   function session(access, refresh, email) {
     return { access_token: access, refresh_token: refresh, token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(now / 1000) + 3600, user: { id: 'user-1', email } };
   }
-  const sandbox = { module: { exports: {} }, exports: {}, globalThis: null, Headers, URLSearchParams, Date, setTimeout, clearTimeout, location: { pathname: '/auth/callback', search: '?source=email' }, history: { state: null, cleanedUrl: null, replaceState(state, title, url) { this.cleanedUrl = url; } } };
+  const sandbox = { module: { exports: {} }, exports: {}, globalThis: null, Headers, URLSearchParams, URL, TextEncoder, Date, setTimeout, clearTimeout, btoa, crypto: webcrypto, location: { origin: 'https://lova.example', href: 'https://lova.example/auth/callback?source=email', pathname: '/auth/callback', search: '?source=email' }, history: { state: null, cleanedUrl: null, replaceState(state, title, url) { this.cleanedUrl = url; } } };
   sandbox.globalThis = sandbox;
   vm.runInNewContext(fs.readFileSync('auth-client.js', 'utf8'), sandbox);
   const { createAuthClient } = sandbox.module.exports;
   assert.throws(() => createAuthClient({ url: 'http://localhost', publishableKey: 'public', storage, fetch: fakeFetch }), /HTTPS/);
   assert.throws(() => createAuthClient({ url: 'https://project.supabase.co', publishableKey: 'service_role_secret', storage, fetch: fakeFetch }), /publishable/);
-  const auth = createAuthClient({ url: 'https://project.supabase.co/', publishableKey: 'sb_publishable_public-only', storage, fetch: fakeFetch, now: () => now });
+  const auth = createAuthClient({ url: 'https://project.supabase.co/', publishableKey: 'sb_publishable_public-only', storage, fetch: fakeFetch, crypto: webcrypto, now: () => now });
   await assert.rejects(() => auth.signInWithPassword({ email: 'bad', password: '12345678' }), /بريداً/);
   await assert.rejects(() => auth.signUp({ email: 'user@example.com', password: '123' }), /8 أحرف/);
   const signedUp = await auth.signUp({ email: 'user@example.com', password: 'password-123', emailRedirectTo: 'https://lova.example/account.html' });
   assert.equal(signedUp.needsEmailConfirmation, true, 'Email confirmation state must be explicit when no session is issued');
-  assert(calls.some(call => call.url.includes('/signup?redirect_to=https%3A%2F%2Flova.example%2Faccount.html')), 'Signup must use the configured confirmation redirect');
+  assert(calls.some(call => call.url.includes('/signup?') && call.url.includes('redirect_to=https%3A%2F%2Flova.example%2Faccount.html') && call.url.includes('code_challenge=') && call.url.includes('code_challenge_method=s256')), 'Signup must use a PKCE challenge and configured confirmation redirect');
+  assert(storage.getItem('lova-auth-v1-pkce-verifier'), 'Signup must persist its PKCE verifier until the email callback');
   const signedIn = await auth.signInWithPassword({ email: 'user@example.com', password: 'password-123' });
   assert.equal(signedIn.session.access_token, 'access-1');
   assert.equal(JSON.parse(storage.getItem('lova-auth-v1')).refresh_token, 'refresh-1');
@@ -60,9 +63,16 @@ async function main() {
   const subscription = auth.onAuthStateChange(event => listenerEvents.push(event));
   assert.equal(listenerEvents[0], 'INITIAL_SESSION');
   await auth.resetPasswordForEmail('user@example.com', 'https://lova.example/auth/callback');
-  assert(calls.some(call => call.url.includes('/recover?redirect_to=https%3A%2F%2Flova.example%2Fauth%2Fcallback')));
-  const callback = auth.handleAuthCallback('#access_token=recovery-access&refresh_token=recovery-refresh&expires_in=3600&type=recovery');
+  assert(calls.some(call => call.url.includes('/recover?') && call.url.includes('redirect_to=https%3A%2F%2Flova.example%2Fauth%2Fcallback') && call.url.includes('code_challenge=') && call.url.includes('code_challenge_method=s256')));
+  const recoveryVerifier = storage.getItem('lova-auth-v1-pkce-verifier');
+  assert(recoveryVerifier && recoveryVerifier.length >= 43, 'Recovery must persist a high-entropy PKCE verifier');
+  const callback = await auth.handleAuthCallback('https://lova.example/account.html?code=one-time-code&type=recovery&source=email');
   assert.equal(callback.type, 'recovery');
+  const pkceCall = calls.find(call => call.url.includes('/token?grant_type=pkce'));
+  assert.equal(JSON.parse(pkceCall.init.body).auth_code, 'one-time-code');
+  assert.equal(JSON.parse(pkceCall.init.body).code_verifier, recoveryVerifier);
+  assert.equal(storage.getItem('lova-auth-v1-pkce-verifier'), null, 'Successful PKCE exchange must consume the stored verifier');
+  assert.equal(sandbox.history.cleanedUrl, '/account.html?source=email', 'PKCE callback must remove one-time code and auth parameters from the address bar');
   assert(listenerEvents.includes('PASSWORD_RECOVERY'));
   await auth.updatePassword('a-new-password');
   assert(calls.some(call => call.url.endsWith('/user') && call.init.method === 'PUT'));
@@ -90,11 +100,12 @@ async function main() {
 
   const callbackStorage = new MemoryStorage();
   const callbackAuth = createAuthClient({ url: 'https://project.supabase.co', publishableKey: 'sb_publishable_public-only', storage: callbackStorage, fetch: fakeFetch, now: () => now });
-  const verified = callbackAuth.handleAuthCallback('#access_token=verified-access&refresh_token=verified-refresh&expires_in=1200&type=signup');
+  const verified = await callbackAuth.handleAuthCallback('https://lova.example/auth/callback#access_token=verified-access&refresh_token=verified-refresh&expires_in=1200&type=signup');
   assert.equal(verified.type, 'signup');
   assert.equal(JSON.parse(callbackStorage.getItem('lova-auth-v1')).access_token, 'verified-access');
   assert.equal(sandbox.history.cleanedUrl, '/auth/callback?source=email', 'Auth callback must strip access and refresh tokens from the URL fragment');
-  console.log('PASS: LOVA auth client validation, signup, email confirmation state, password sign-in, user lookup, recovery, password update, local sign-out, callback handling, and serialized token refresh.');
+  await assert.rejects(() => callbackAuth.handleAuthCallback('https://lova.example/auth/callback?code=missing-verifier'), /انتهت صلاحية التحقق/);
+  console.log('PASS: LOVA auth client validation, PKCE signup/recovery exchange, email confirmation state, password sign-in, user lookup, password update, local sign-out, legacy fragment callback, URL cleanup, and serialized token refresh.');
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });
