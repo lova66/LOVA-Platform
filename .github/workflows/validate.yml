@@ -34,5 +34,5 @@ jobs:
           npm install --no-save --package-lock=false playwright@1.58.2
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Verify Architecture Krita browser journey
+      - name: Verify Architecture routes, core tools, exports and persistence
         run: node scripts/browser-acceptance.mjs
