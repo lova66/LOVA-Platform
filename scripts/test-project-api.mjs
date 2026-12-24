@@ -145,9 +145,16 @@ assert.equal(created.data.idempotent_replay, false);
 
 // PostgreSQL JSONB may return object keys in a different order than the original request.
 row.workspace_state = {
-  project: { name: "Architecture draft", specialty: "architecture" },
-  version: 3,
-  local_project_id: "local-project-a"
+  project: {
+    savedAt: project.workspace_state.project.savedAt,
+    zoom: project.workspace_state.project.zoom,
+    items: project.workspace_state.project.items,
+    program: project.workspace_state.project.program,
+    specialty: project.workspace_state.project.specialty,
+    name: project.workspace_state.project.name
+  },
+  local_project_id: project.workspace_state.local_project_id,
+  version: project.workspace_state.version
 };
 const replay = await call("/api/v1/projects", { method: "POST", body: project });
 assert.equal(replay.status, 200, "retry of the same local project must not create another row");
