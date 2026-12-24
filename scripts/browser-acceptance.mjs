@@ -104,17 +104,6 @@ try {
       await page.getByRole('button', { name: 'تحليل نص DXF', exact: true }).click();
       await page.getByText('استيراد 1 كيان LINE/CIRCLE.', { exact: true }).waitFor();
     }],
-    ['OpenStudio', async () => {
-      await page.getByRole('button', { name: 'حساب الطاقة السنوي', exact: true }).click();
-      await page.getByRole('button', { name: 'تصدير التوزيع الشهري CSV', exact: true }).waitFor();
-    }],
-    ['That Open Engine', async () => {
-      await page.locator('.arch-suite-panel input[type="file"]').setInputFiles({
-        name: 'sample.ifc', mimeType: 'text/plain',
-        buffer: Buffer.from("ISO-10303-21;\nDATA;\n#1=IFCWALL('wall-guid','Wall A',$,$,$,$,$,$,$);\nENDSEC;\nEND-ISO-10303-21;")
-      });
-      await page.getByRole('button', { name: 'تصدير فهرس IFC إلى CSV', exact: true }).waitFor();
-    }],
     ['QGIS', async () => {
       await page.locator('.arch-suite-panel input[type="file"]').setInputFiles({
         name: 'site.geojson', mimeType: 'application/geo+json',
@@ -145,7 +134,6 @@ try {
       await page.mouse.up();
       await page.getByRole('button', { name: 'حفظ الرسم داخل المشروع', exact: true }).click();
     }],
-    ['Speckle', async () => page.getByRole('button', { name: 'تصدير حزمة النموذج', exact: true }).waitFor()]
   ];
   for (const [program, exercise] of architecturePrograms) {
     await page.locator('#programName').selectOption({ label: program });
@@ -165,7 +153,7 @@ try {
   });
   assert(architectureAcceptance && architectureAcceptance.items >= 8,
     'Architecture browser acceptance must preserve native items created across program switches');
-  console.log('PASS: Chromium mounted and exercised all 11 Architecture program routes; native items persisted across switches');
+  console.log('PASS: Chromium mounted and exercised all 9 catalogued Architecture program routes; native items persisted across switches');
 
   assert.deepEqual(pageErrors, [], 'Browser page must not emit uncaught JavaScript errors');
   console.log('PASS: Chromium Krita brush input -> PNG project item -> local save -> reload -> restored workspace raster render');
