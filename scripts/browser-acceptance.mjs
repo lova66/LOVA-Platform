@@ -155,7 +155,7 @@ try {
     'إضافة شبكة محاور'
   ];
   for (const action of coreArchitectureActions) {
-    await page.getByRole('button', { name: action, exact: true }).click();
+    await page.getByRole('button', { name: action, exact: true }).last().click();
   }
   await page.getByRole('button', { name: 'حفظ المشروع', exact: true }).click();
   await page.getByText('تم حفظ المشروع على هذا الجهاز', { exact: true }).waitFor();
