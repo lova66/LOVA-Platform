@@ -4,27 +4,32 @@ Date: 2026-12-22
 Repository: `lova66/Lova2`  
 Branch: `lova-development`
 
-The architecture specialty is now delivered as a coordinated batch of eight program-specific workspaces, sharing the LOVA project canvas, history, selection, and project data model.
+The Architecture specialty currently exposes nine catalogued program routes in one shared LOVA workspace. Their native tools create or inspect limited LOVA project data; they are not complete replacements for the commercial applications named in the catalog.
 
 | Catalog program | LOVA module delivered | Actual scope and limits |
 |---|---|---|
-| Blender | 3D primitive scene workspace | XYZ placement, box/cylinder primitives, projected preview, project-persistent objects and OBJ export with closed cylinder end caps. Not Blender; no BLEND, materials, animation, or full mesh editor. |
-| FreeCAD | Parametric Sketch 2D | Dimensioned rectangles/circles in mm; native LOVA canvas elements. Not FreeCAD kernel or FCStd. |
-| BlenderBIM / Bonsai | BIM property manager | IFC type, GlobalId, storey, material and fire-rating metadata; assignment participates in project undo history and refresh; BIM JSON export. Not Bonsai or certified IFC STEP output. |
-| LibreCAD | DXF interchange | ASCII DXF LINE/CIRCLE import and limited DXF R12 export. No DWG and no full DXF entity support. |
-| OpenSCAD | SCAD-2D interpreter | square, circle, translate and color subset; editable 2D output. No CSG/3D or full SCAD compatibility. |
-| OpenStudio | Energy estimator | Annual heating/cooling estimate from area, average U, degree days and operating factor; 12-row equal-distribution monthly report and CSV export. Monthly split is an explicit assumption, not weather-derived. Not EnergyPlus/OpenStudio simulation. |
-| That Open Engine | IFC STEP inspector | Scans up to 50,000 IFC STEP entity records, indexes IDs/types/string attributes, supports search and CSV export. It does not decode IFC geometry or replace That Open Engine. |
-| Speckle | Local model exchange | JSON package import/export for supported LOVA geometry, Blender primitives and BIM metadata. No Speckle server, authentication or live sync. |
+| FreeCAD | Parametric Sketch 2D | Dimensioned rectangles and circles in mm, area/perimeter calculations, saved canvas elements and DXF R12 export. Not the FreeCAD kernel; no FCStd or full constraint solver. |
+| Blender | 3D primitive scene workspace | XYZ placement of box/cylinder primitives, projected preview, saved project objects and OBJ export. Not Blender; no BLEND, materials, animation or full mesh editor. |
+| LibreCAD | DXF interchange | ASCII DXF LINE/CIRCLE import and limited DXF R12 export. No DWG or full DXF entity coverage. |
+| OpenSCAD | LOVA SCAD-2D interpreter | Safe subset for square, circle, polygon, translate and color, producing editable 2D objects. No CSG, 3D kernel or full SCAD compatibility. |
+| QGIS | GeoJSON layer inspector | GeoJSON FeatureCollection import, validation, feature list/search and GeoJSON/CSV export. No QGIS runtime, coordinate reference system engine or advanced GIS analysis. |
+| IfcOpenShell | IFC STEP text indexer | Parses supported IFC STEP entity records, IDs, types, names and references for JSON/CSV export. Not the IfcOpenShell library; no geometry kernel or complete schema/relationship interpretation. |
+| BlenderBIM / Bonsai | BIM property manager | Assigns IFC type, GlobalId, storey, material and fire-rating metadata to a selected project object; exports BIM JSON. Not Bonsai and does not produce certified IFC STEP. |
+| Inkscape | Basic vector workspace | Creates rectangle, circle and line objects and exports SVG. No full SVG import/editing compatibility or Inkscape runtime. |
+| Krita | Raster drawing board | Brush/eraser, color and size controls, undo/redo, project PNG snapshot and PNG export. No KRA compatibility, professional layer stack or full Krita brush engine. |
 
+## Additional source branches not exposed in the current catalog
+
+The source file `architecture-suite.js` also contains three implementation branches that are not present in the Architecture `programs` selector array: OpenStudio (simplified energy estimator), That Open Engine (IFC STEP inspector), and Speckle (local JSON model exchange). These are not selectable through the current user-facing program picker and must not be described as catalogued or available programs until their mapping is explicitly approved and wired into the catalog.
+ 
 ## Shared platform integration
 
-- Program-specific workspace is selected from the existing architecture program selector.
+- Each of the nine catalogued program routes mounts in the same LOVA project workspace; the selected program changes its native tool panel.
 - CAD 2D elements created by FreeCAD/DXF tools become normal LOVA canvas objects, with selection, editing and SVG export.
 - BIM metadata is attached to the currently selected canvas object.
 - Project exchange bundles preserve supported objects and BIM metadata.
 - The architecture suite is included in the service-worker cache for offline app-shell loading.
-- Validation checks mount all seven additional modules in a DOM test harness, exercise BIM assignment/history and the energy calculation, and verify Blender OBJ mesh closure, renderers, exchange schemas and IFC parser declarations.
+- The automated DOM harness checks all nine catalogued program routes and specific behaviors such as BIM assignment/history, FreeCAD DXF, Blender OBJ geometry, GIS/IFC data handling and OpenSCAD subset parsing. These are module-level tests, not a substitute for browser journeys or engineering validation.
 
 ## Important integration distinction
 
