@@ -124,6 +124,8 @@ async function main() {
   assert.equal(verified.type, 'signup');
   assert.equal(JSON.parse(callbackStorage.getItem('lova-auth-v1')).access_token, 'verified-access');
   assert.equal(sandbox.history.cleanedUrl, '/auth/callback?source=email', 'Auth callback must strip access and refresh tokens from the URL fragment');
+  callbackStorage.removeItem('lova-auth-v1-pkce-verifier');
+  callbackStorage.removeItem('lova-auth-v1-pkce-verifier-type');
   await assert.rejects(() => callbackAuth.handleAuthCallback('https://lova.example/auth/callback?code=missing-verifier'), /انتهت صلاحية التحقق/);
   await assert.rejects(() => callbackAuth.handleAuthCallback('https://lova.example/auth/callback#error=access_denied&error_description=Email%20link%20expired'), /Email link expired/);
   assert.equal(sandbox.history.cleanedUrl, '/auth/callback', 'Fragment callback errors must be removed from the address bar');
