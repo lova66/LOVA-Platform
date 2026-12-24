@@ -224,3 +224,15 @@ A separate read-only query of the two current project rows confirmed:
 - The other row has a null `specialization_slug` while its nested `project.specialty` is `الهندسة المعمارية`. The catalog currently has an active `architecture` slug, but the existing row was not modified.
 
 This proves that `project.specialty` is not a reliable direct foreign-key value. Any future adapter must use a reviewed explicit alias map (for example, ARCHITECT / الهندسة المعمارية → `architecture`, and INTERIOR / التصميم الداخلي → `interior-design`) and must not fuzzy-match labels or silently backfill existing rows. The alias mapping is a candidate adapter rule only; no catalog names, project rows, or specialization values were changed.
+
+
+### Local frontend identity boundary
+
+A follow-up source inspection of the current `app.js` save path established an important distinction:
+
+- `makeId()` creates the local project identity.
+- `saveProject()` stores the project object under that ID in the `lova-projects-v1` collection.
+- `currentProject()` itself contains `name`, `specialty`, `program`, `items`, `zoom`, and `savedAt`; it does **not** contain an `id` property.
+- Therefore, the collection key is the source of the local identity. The adapter must receive that key as its separate `localProjectId` argument and store it in the wrapper's `local_project_id`. It must not synthesize `project.id` into the saved payload.
+
+A regression fixture now uses the exact current `currentProject()` shape without an `id` and verifies that wrapper v3 stores/restores the collection key separately and round-trips the project object without adding or dropping fields. Legacy remote rows that already contain a nested `project.id` continue to be validated against `local_project_id`.
