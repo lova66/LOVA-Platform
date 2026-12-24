@@ -100,7 +100,7 @@ try {
       await page.getByRole('button', { name: 'إسناد بيانات BIM', exact: true }).click();
     }],
     ['LibreCAD', async () => {
-      await page.locator('.arch-suite-panel textarea').fill('0\\nSECTION\\n2\\nENTITIES\\n0\\nLINE\\n10\\n1\\n20\\n2\\n11\\n5\\n21\\n6\\n0\\nENDSEC\\n0\\nEOF');
+      await page.locator('.arch-suite-panel textarea').fill('0\nSECTION\n2\nENTITIES\n0\nLINE\n10\n1\n20\n2\n11\n5\n21\n6\n0\nENDSEC\n0\nEOF');
       await page.getByRole('button', { name: 'تحليل نص DXF', exact: true }).click();
       await page.getByText('استيراد 1 كيان LINE/CIRCLE.', { exact: true }).waitFor();
     }],
@@ -111,7 +111,7 @@ try {
     ['That Open Engine', async () => {
       await page.locator('.arch-suite-panel input[type="file"]').setInputFiles({
         name: 'sample.ifc', mimeType: 'text/plain',
-        buffer: Buffer.from("ISO-10303-21;\\nDATA;\\n#1=IFCWALL('wall-guid','Wall A',$,$,$,$,$,$,$);\\nENDSEC;\\nEND-ISO-10303-21;")
+        buffer: Buffer.from("ISO-10303-21;\nDATA;\n#1=IFCWALL('wall-guid','Wall A',$,$,$,$,$,$,$);\nENDSEC;\nEND-ISO-10303-21;")
       });
       await page.getByRole('button', { name: 'تصدير فهرس IFC إلى CSV', exact: true }).waitFor();
     }],
@@ -125,7 +125,7 @@ try {
       await page.getByRole('button', { name: 'تصدير GeoJSON', exact: true }).waitFor();
     }],
     ['IfcOpenShell', async () => {
-      await page.locator('.arch-suite-panel textarea').fill("ISO-10303-21;\\nDATA;\\n#1=IFCWALL('wall-guid','Wall A',$,$,$,$,$,$,$);\\nENDSEC;\\nEND-ISO-10303-21;");
+      await page.locator('.arch-suite-panel textarea').fill("ISO-10303-21;\nDATA;\n#1=IFCWALL('wall-guid','Wall A',$,$,$,$,$,$,$);\nENDSEC;\nEND-ISO-10303-21;");
       await page.getByRole('button', { name: 'تحليل نص IFC', exact: true }).click();
       await page.getByRole('button', { name: 'إضافة فهرس IFC إلى المشروع', exact: true }).click();
     }],
