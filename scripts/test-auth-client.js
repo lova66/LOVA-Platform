@@ -57,6 +57,7 @@ async function main() {
   assert.equal(signupBody.code_challenge.length, 43, 'Signup must send a SHA-256 base64url challenge');
   const signupVerifier = storage.getItem('lova-auth-v1-pkce-verifier');
   assert(signupVerifier && signupVerifier.length >= 43, 'Signup must persist its PKCE verifier until the email callback');
+  assert.equal(storage.getItem('lova-auth-v1-pkce-verifier-type'), 'signup');
   const signupDigest = await webcrypto.subtle.digest('SHA-256', new TextEncoder().encode(signupVerifier));
   const signupChallenge = btoa(String.fromCharCode(...new Uint8Array(signupDigest))).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
   assert.equal(signupBody.code_challenge, signupChallenge, 'Signup challenge must be derived from its stored verifier');
@@ -78,12 +79,14 @@ async function main() {
   assert.equal(recoveryBody.code_challenge.length, 43, 'Recovery must send a SHA-256 base64url challenge');
   const recoveryVerifier = storage.getItem('lova-auth-v1-pkce-verifier');
   assert(recoveryVerifier && recoveryVerifier.length >= 43, 'Recovery must persist a high-entropy PKCE verifier');
-  const callback = await auth.handleAuthCallback('https://lova.example/account.html?code=one-time-code&type=recovery&source=email');
+  assert.equal(storage.getItem('lova-auth-v1-pkce-verifier-type'), 'recovery');
+  const callback = await auth.handleAuthCallback('https://lova.example/account.html?code=one-time-code&source=email');
   assert.equal(callback.type, 'recovery');
   const pkceCall = calls.find(call => call.url.includes('/token?grant_type=pkce'));
   assert.equal(JSON.parse(pkceCall.init.body).auth_code, 'one-time-code');
   assert.equal(JSON.parse(pkceCall.init.body).code_verifier, recoveryVerifier);
   assert.equal(storage.getItem('lova-auth-v1-pkce-verifier'), null, 'Successful PKCE exchange must consume the stored verifier');
+  assert.equal(storage.getItem('lova-auth-v1-pkce-verifier-type'), null, 'Successful PKCE exchange must consume the stored flow type');
   assert.equal(sandbox.history.cleanedUrl, '/account.html?source=email', 'PKCE callback must remove one-time code and auth parameters from the address bar');
   assert(listenerEvents.includes('PASSWORD_RECOVERY'));
   await auth.updatePassword('a-new-password');
