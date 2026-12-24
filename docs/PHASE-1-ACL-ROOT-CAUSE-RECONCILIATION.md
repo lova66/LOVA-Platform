@@ -117,3 +117,34 @@ The migration ledger was also scanned by splitting stored SQL bodies into semico
 A regression test `scripts/test-recovered-acl-migration.js` pins the recovered historical statement exactly and guards against accidentally describing it as schema-wide or as changing defaults.
 
 Safety remains unchanged: do not replay/edit historical migrations, do not apply the proposed cleanup to production, and do not alter `supabase_admin` defaults without an authorized role and isolated verification.
+
+
+## Explicit table ACL vs default ACL — refreshed separation (2026-12-24)
+
+A second read-only query separated explicit per-table ACLs (`pg_class.relacl`) from schema-level default ACLs (`pg_default_acl`). This corrects an important counting pitfall: applying `acldefault(...)` to tables whose `relacl` is NULL would synthesize defaults and incorrectly present them as explicit grants on existing tables. The current-table count below uses only non-NULL `relacl`.
+
+### Explicit privileges on existing public tables
+
+The query expands only stored `relacl` entries for the API roles and filters to `TRUNCATE`, `TRIGGER`, `REFERENCES`, and `MAINTAIN`.
+
+| Grantee | Existing tables with at least one listed privilege |
+|---|---:|
+| anon | 4 |
+| authenticated | 18 |
+| service_role | 27 |
+
+These are table counts, not counts of individual privilege grants. The four listed privileges are present across the affected entries; not every table/grantee pair necessarily has all four. No grant option was present in the returned rows.
+
+### Default privileges for future public tables
+
+The separate `pg_default_acl` query found all four listed privilege types for each of `anon`, `authenticated`, and `service_role`, under both grantors `postgres` and `supabase_admin`. This is a default-ACL finding, not a claim that every existing table has those privileges.
+
+The current SQL connection can inspect these rows but is not authorized to assume `supabase_admin`; therefore the `supabase_admin` defaults must not be modified using this connection.
+
+### Interpretation and next gate
+
+- Existing explicit grants and future-object defaults are two independent repair surfaces.
+- `service_role` is intentionally privileged for server-side operations; it must not be treated like `anon` or `authenticated` in a blanket revoke.
+- Any proposed migration must explicitly enumerate API-role targets and preserve required CRUD, owner-gated server functions, catalog reads, project/version triggers, and storage RPC flows.
+- The previous draft migration remains a proposal only. No SQL was executed against production in this refresh.
+- Before any production change, run the migration against an isolated disposable database with schema/migration history available, then exercise the application regression matrix and compare effective privileges before/after.
