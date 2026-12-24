@@ -26,8 +26,8 @@ const transportSource={...richProject,savedAt:'2026-12-24T12:34:56.000Z',customT
 const transport=serialization.toTransportEnvelope(transportSource);
 assert.equal(transport.schemaVersion,1,'Transport envelope must declare schema version 1');
 assert.equal(transport.savedAt,transportSource.savedAt,'Transport envelope must preserve the original savedAt string');
-assert.equal(transport.extensions.customTopLevel.revision,3,'Unknown top-level project fields must move into extensions');
-assert.equal(transport.extensions.vendor.flag,true,'Existing extension fields must survive envelope creation');
+assert.equal(transport.extensions.topLevel.customTopLevel.revision,3,'Unknown top-level project fields must move into extensions');
+assert.equal(transport.extensions.project.vendor.flag,true,'Existing extension fields must survive envelope creation');
 const restoredTransport=serialization.fromTransportEnvelope(JSON.parse(JSON.stringify(transport)));
 assert.deepEqual(restoredTransport,JSON.parse(JSON.stringify(transportSource)),'Versioned envelope must round-trip all project fields without loss');
 const emptyTransport=serialization.toTransportEnvelope({name:'Empty',specialty:'ARCHITECT',program:'FreeCAD',items:[],zoom:1,savedAt:'legacy-time'});
