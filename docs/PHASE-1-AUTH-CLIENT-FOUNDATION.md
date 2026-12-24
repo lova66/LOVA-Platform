@@ -20,7 +20,7 @@ Status: PKCE implementation committed to `phase-1/engineering-baseline`; CI veri
 - The session adapter uses browser local storage by default. This is compatible with a static SPA but remains accessible to same-origin JavaScript; production UI integration must include a strict script/content-security policy and avoid untrusted HTML/script injection. A future server-hosted HttpOnly-cookie design would be a separate architecture change.
 - PKCE is implemented for email signup confirmation and password recovery. OAuth-provider sign-in and PKCE OAuth state/nonce handling are not implemented in this client and must not be exposed as supported features.
 - Supabase Auth email confirmation, allowed redirect URLs, password policy, SMTP deliverability, and recovery templates must be checked in the project dashboard before exposing sign-up/recovery in the public interface.
-- This module is not yet loaded by `index.html`, and no sign-in/sign-up forms are wired to it.
+- The auth client is loaded only by the standalone `account.html` page; the main workspace does not initialize auth. Account forms are wired to the client but remain unreachable while `enabled: false`.
 - It does not authorize project CRUD or turn on remote project sync. The candidate project API remains separately feature-gated; local projects remain device-local.
 - No Supabase database, Auth settings, production secrets, deployed Edge Function, user account, or user data were changed.
 
