@@ -14,6 +14,7 @@ Status: Implemented and CI-verified on `phase-1/engineering-baseline`. This is n
 - The current minimal client stores one pending PKCE verifier per browser profile; do not start a second email confirmation/recovery flow before completing or restarting the first. Supabase documents overlapping PKCE flows as a separate opt-in capability.
 - Legacy implicit token-fragment callbacks remain supported for compatibility, but new signup/recovery requests use PKCE.
 - Auth errors and network failures are surfaced without logging request bodies, passwords, or tokens.
+- Callback URLs are checked against the current browser origin before any authorization code exchange; cross-origin callback inputs are rejected without making a network request.
 
 ## Security and integration boundaries
 
