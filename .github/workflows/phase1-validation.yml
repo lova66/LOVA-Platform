@@ -6,6 +6,7 @@ name: LOVA Phase 1 baseline validation
 # Revalidate the documented remote project row mapping.
 # Test that the current local collection key remains separate from the workspace project object.
 # Validate the pure remote row adapter and ensure server-owned fields are omitted.
+# Run isolated auth, ownership, idempotency, and optimistic concurrency tests for project routes.
 
 on:
   push:
@@ -21,6 +22,7 @@ on:
       - "manifest.webmanifest"
       - "docs/**"
       - "scripts/**"
+      - "supabase/functions/lova-api/**"
       - ".github/workflows/**"
   workflow_dispatch:
 
@@ -71,6 +73,11 @@ jobs:
 
       - name: Test repaired storage route dispatcher
         run: node scripts/test-storage-route-repair.js
+
+      - name: Test gated RLS-first project API lifecycle
+        run: |
+          node --check supabase/functions/lova-api/project-api.mjs
+          node scripts/test-project-api.mjs
 
       - name: Validate proposed ACL migration scope
         run: node scripts/test-acl-proposal.js
