@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#687342">
+  <title>الحساب | LOVA</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="account.css">
+</head>
+<body class="account-page">
+  <header class="topbar account-topbar">
+    <a class="brand" href="./" aria-label="العودة إلى LOVA"><span class="brand-mark">ل</span><span><b>LOVA</b><small>University Projects</small></span></a>
+    <a class="outline" href="./">العودة إلى المنصة</a>
+  </header>
+  <main class="account-main">
+    <section class="account-intro">
+      <span class="eyebrow">LOVA ACCOUNT</span>
+      <h1>مساحتك، مشاريعك، وحسابك.</h1>
+      <p>إدارة جلسة الدخول والوصول إلى مشاريعك من مكان واحد. لن يتم تفعيل الحسابات حتى تكتمل مراجعة إعدادات الأمان والبريد.</p>
+    </section>
+    <section class="account-card" aria-labelledby="accountTitle">
+      <div class="account-card-head">
+        <div><span class="eyebrow">ACCOUNT ACCESS</span><h2 id="accountTitle">الدخول إلى LOVA</h2></div>
+        <span class="account-status" id="accountStatusBadge">غير مفعّل</span>
+      </div>
+      <p class="account-notice" id="accountStatus" role="status" aria-live="polite">المصادقة قيد الإعداد. لم يتم تفعيل التسجيل أو الدخول العام بعد.</p>
+      <div id="accountForms" hidden>
+        <div class="account-tabs" role="tablist" aria-label="خيارات الحساب">
+          <button type="button" class="active" data-account-tab="signin">تسجيل الدخول</button>
+          <button type="button" data-account-tab="signup">إنشاء حساب</button>
+          <button type="button" data-account-tab="recovery">استعادة كلمة المرور</button>
+        </div>
+        <form id="signinForm" class="account-form" data-account-panel="signin">
+          <label>البريد الإلكتروني<input type="email" name="email" autocomplete="email" required></label>
+          <label>كلمة المرور<input type="password" name="password" autocomplete="current-password" minlength="8" required></label>
+          <button class="primary" type="submit">تسجيل الدخول</button>
+        </form>
+        <form id="signupForm" class="account-form" data-account-panel="signup" hidden>
+          <label>البريد الإلكتروني<input type="email" name="email" autocomplete="email" required></label>
+          <label>كلمة المرور<input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+          <label>تأكيد كلمة المرور<input type="password" name="confirmPassword" autocomplete="new-password" minlength="8" required></label>
+          <button class="primary" type="submit">إنشاء الحساب</button>
+        </form>
+        <form id="recoveryForm" class="account-form" data-account-panel="recovery" hidden>
+          <label>البريد الإلكتروني<input type="email" name="email" autocomplete="email" required></label>
+          <button class="primary" type="submit">إرسال رابط الاستعادة</button>
+        </form>
+        <form id="newPasswordForm" class="account-form" hidden>
+          <label>كلمة المرور الجديدة<input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+          <label>تأكيد كلمة المرور<input type="password" name="confirmPassword" autocomplete="new-password" minlength="8" required></label>
+          <button class="primary" type="submit">حفظ كلمة المرور</button>
+        </form>
+        <section class="account-session" id="accountSession" hidden>
+          <b id="accountUserEmail"></b>
+          <p>أنت مسجل الدخول. سيظل ربط مزامنة المشاريع معلقاً حتى اجتياز اختبارات RLS النهائية.</p>
+          <button class="outline" id="signOutButton" type="button">تسجيل الخروج</button>
+        </section>
+      </div>
+      <p class="account-footnote">لن نطلب منك مفتاحاً سرياً أو كلمة مرور خارج هذه الصفحة. لا تستخدم حساب المالك لاختبارات التفعيل الأولية.</p>
+    </section>
+  </main>
+  <script src="auth-config.js"></script>
+  <script src="auth-client.js"></script>
+  <script src="account.js"></script>
+</body>
+</html>
