@@ -89,10 +89,9 @@
     }
 
     const snapshot = cloneJson(project, 'project contains non-JSON data');
-    const extensions = snapshot.extensions && typeof snapshot.extensions === 'object' &&
-      !Array.isArray(snapshot.extensions) ? snapshot.extensions : {};
+    const topLevelExtensions = {};
     for (const [key, value] of Object.entries(snapshot)) {
-      if (!RESERVED.has(key)) extensions[key] = value;
+      if (!RESERVED.has(key)) topLevelExtensions[key] = value;
     }
 
     return {
@@ -103,7 +102,13 @@
       items: snapshot.items,
       zoom: snapshot.zoom,
       savedAt: snapshot.savedAt === undefined ? null : snapshot.savedAt,
-      extensions: cloneJson(extensions, 'project extensions are not JSON-safe')
+      extensions: {
+        topLevel: cloneJson(topLevelExtensions, 'project top-level extensions are not JSON-safe'),
+        projectPresent: Object.prototype.hasOwnProperty.call(snapshot, 'extensions'),
+        project: Object.prototype.hasOwnProperty.call(snapshot, 'extensions')
+          ? cloneJson(snapshot.extensions, 'project extensions are not JSON-safe')
+          : null
+      }
     };
   }
 
@@ -117,16 +122,18 @@
         !Number.isFinite(envelope.zoom) ||
         !(envelope.savedAt === null || typeof envelope.savedAt === 'string') ||
         !envelope.extensions || typeof envelope.extensions !== 'object' ||
-        Array.isArray(envelope.extensions)) {
+        Array.isArray(envelope.extensions) ||
+        !envelope.extensions.topLevel || typeof envelope.extensions.topLevel !== 'object' ||
+        Array.isArray(envelope.extensions.topLevel) ||
+        typeof envelope.extensions.projectPresent !== 'boolean') {
       throw new Error('unsupported or invalid project transport envelope');
     }
 
-    const extensions = cloneJson(envelope.extensions, 'project extensions are not JSON-safe');
+    const extensions = cloneJson(envelope.extensions.topLevel, 'project top-level extensions are not JSON-safe');
     for (const key of Object.keys(extensions)) {
       if (RESERVED.has(key)) throw new Error('project extension shadows a reserved field');
     }
-
-    return {
+    const restored = {
       ...extensions,
       name: envelope.name,
       specialty: envelope.specialty,
@@ -135,6 +142,10 @@
       zoom: envelope.zoom,
       ...(envelope.savedAt === null ? {} : { savedAt: envelope.savedAt })
     };
+    if (envelope.extensions.projectPresent) {
+      restored.extensions = cloneJson(envelope.extensions.project, 'project extensions are not JSON-safe');
+    }
+    return restored;
   }
 
   root.LOVA_PROJECT_SERIALIZATION = Object.freeze({
