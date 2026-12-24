@@ -111,6 +111,16 @@ export function createProjectApi({ fetchImpl = fetch, getUser, respond, env }) {
     return Array.isArray(result.data) ? result.data[0] || null : null;
   }
 
+  function isExactCreateReplay(row, body) {
+    return Boolean(row &&
+      row.name === body.name.trim() &&
+      row.description === body.description &&
+      row.creation_mode === body.creation_mode &&
+      row.status === "active" &&
+      row.specialization_slug === body.specialization_slug &&
+      JSON.stringify(row.workspace_state) === JSON.stringify(body.workspace_state));
+  }
+
   async function parseAndValidate(req, origin, creating) {
     const parsed = await readBody(req);
     if (parsed.error) return { response: send({ error: parsed.error }, parsed.error === "payload_too_large" ? 413 : 400, origin) };
@@ -150,7 +160,9 @@ export function createProjectApi({ fetchImpl = fetch, getUser, respond, env }) {
         }
         const localId = body.workspace_state.local_project_id;
         const existing = await findLocal(req, user, localId);
-        if (existing) return send({ item: existing, idempotent_replay: true }, 200, origin);
+        if (existing) return isExactCreateReplay(existing, body)
+          ? send({ item: existing, idempotent_replay: true }, 200, origin)
+          : send({ error: "local_project_id_conflict" }, 409, origin);
         const insert = {
           user_id: user.id,
           name: body.name.trim(),
@@ -168,7 +180,9 @@ export function createProjectApi({ fetchImpl = fetch, getUser, respond, env }) {
         // creates race after that index is installed, re-read the winner.
         if (result.status === 409 || result.status === 23505) {
           const winner = await findLocal(req, user, localId);
-          if (winner) return send({ item: winner, idempotent_replay: true }, 200, origin);
+          if (winner) return isExactCreateReplay(winner, body)
+            ? send({ item: winner, idempotent_replay: true }, 200, origin)
+            : send({ error: "local_project_id_conflict" }, 409, origin);
           return send({ error: "project_create_conflict" }, 409, origin);
         }
         return send({ error: "project_create_failed" }, result.status >= 400 && result.status < 500 ? result.status : 503, origin);
