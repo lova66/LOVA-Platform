@@ -62,3 +62,18 @@ Do not remove authentication from the whole storage prefix. A future fix must ex
 ## Production safety
 
 No function was redeployed. No environment variable or secret was read out or changed. No storage provider connection or OAuth flow was initiated. This report does not claim that any provider is working.
+
+
+## Additional defect found during callback review
+
+The Box/Dropbox download matcher has two capture groups:
+
+`/^\\/api\\/v1\\/storage\\/(box|dropbox)\\/files\\/([^/]+)\\/content$/`
+
+The handler reads `cloudDownloadMatch[3]` instead of `cloudDownloadMatch[2]`. JavaScript match arrays are zero-indexed with the full match at index 0, provider at index 1, and file ID at index 2. Thus, once the broad prefix guard is corrected, the download handler will pass the literal string `"undefined"` as the provider file ID rather than the requested file ID.
+
+This is an independent defect, currently masked by the earlier 410 guard. The repaired implementation must use the correct capture and include tests for both Box and Dropbox IDs, including percent-encoded IDs and invalid CR/LF input.
+
+## OAuth callback validation boundary
+
+The recovered callback handler does not rely on a browser bearer token. It reads `state` and `code`, hashes the state, and calls the server-side one-time `lova_consume_storage_oauth_state` RPC before obtaining the associated user ID and saving the provider token. The dispatcher must allow this exact callback route to reach that handler without opening other storage routes to unauthenticated callers. State replay/expiry and provider mismatch must remain denied by the one-time consumer.
