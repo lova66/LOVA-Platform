@@ -223,6 +223,25 @@ try {
   for (const kind of ['arch-room', 'arch-wall', 'arch-door', 'arch-window', 'arch-dimension', 'arch-grid']) {
     assert(coreKinds.includes(kind), 'Core Architecture engine must save ' + kind + ' items');
   }
+  const planGeometry = await page.evaluate(() => {
+    const project = JSON.parse(localStorage.getItem('lova-project-v1') || 'null');
+    return project ? project.items.filter(item => item.kind === 'arch-room')
+      .map(({ name, w, h }) => ({ name, w, h })) : [];
+  });
+  const expectedRooms = [
+    ['حدود المخطط · 14 × 10 م', 560, 390],
+    ['معيشة · 4.75 × 2.75 م', 190, 110],
+    ['غرفة نوم · 5.5 × 2.75 م', 220, 110],
+    ['مطبخ · 4.75 × 3.25 م', 190, 130],
+    ['حمام · 2.4 × 3.25 م', 95, 130],
+    ['غرفة · 2.75 × 3.25 م', 110, 130]
+  ];
+  for (const [name, width, height] of expectedRooms) {
+    const room = planGeometry.find(item => item.name === name);
+    assert(room, 'Sample Architecture plan must include ' + name);
+    assert.equal(room.w, width, 'Unexpected plan width for ' + name);
+    assert.equal(room.h, height, 'Unexpected plan height for ' + name);
+  }
   await page.reload({ waitUntil: 'networkidle' });
   assert.equal(await page.locator('#specialtyName').inputValue(), 'الهندسة المعمارية');
   assert.equal(await page.locator('#programName').inputValue(), 'Krita');
