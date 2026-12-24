@@ -141,3 +141,8 @@ This is implementation on the isolated Git branch only. The deployed Supabase Ed
 
 Additional deletion guard: save and archive requests filter out rows already marked `deleted`; a repeated delete is idempotent and returns the already-deleted row. A stale save/archive/delete uses the last server timestamp and cannot revive a deleted project. Regression tests cover these cases.
 
+
+
+## Isolated browser sync client
+
+`project-sync.js` now exposes a dependency-injected client for the routes above. It remains fail-closed unless an explicit caller supplies `enabled: true`, an HTTPS API base URL, a public publishable key, and an Auth session provider. It does not initialize itself, does not mutate local storage, and is not connected to workspace UI controls. It forwards only the authenticated user's bearer token and public key, uses the pure serializer adapters, sends `If-Match` for saves, and returns conflicts without retries or merges. See `docs/PHASE-1-PROJECT-SYNC-CLIENT.md` and `scripts/test-project-sync.js`.

@@ -83,6 +83,9 @@ jobs:
       - name: Test isolated LOVA Auth client
         run: node scripts/test-auth-client.js
 
+      - name: Test isolated LOVA project sync client
+        run: node scripts/test-project-sync.js
+
       - name: Test LOVA account page integration
         run: node scripts/test-account-page.js
 
