@@ -16,6 +16,7 @@ name: LOVA Phase 1 baseline validation
 # Recheck soft-delete idempotency and prevent accidental project resurrection.
 # Ensure the API mock honors PostgREST deleted-status filters.
 # Revalidate the latest soft-delete contract documentation and route behavior.
+# Assert the Edge Function dispatcher is wired to the feature-gated RLS-only project module.
 
 on:
   push:
