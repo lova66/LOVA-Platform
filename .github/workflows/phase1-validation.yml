@@ -1,5 +1,6 @@
 name: LOVA Phase 1 baseline validation
 # The project checks include versioned serializer round-trip regression coverage.
+# Keep cache-version assertions synchronized with sw.js.
 
 on:
   push:
