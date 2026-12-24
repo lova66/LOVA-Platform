@@ -52,7 +52,7 @@ The current definition of `public.is_lova_owner_aal2()` checks only whether `aut
 4. Test AAL1 denial and AAL2 success for every owner-only operation.
 5. Keep an independent owner recovery procedure.
 
-Do not deploy this change directly to production until the owner MFA enrollment and recovery path are confirmed. A premature change could lock the owner out of the admin console.
+**Current owner MFA status was checked:** the project has one owner account and zero verified MFA factors registered for that owner. Therefore, do not enforce AAL2 yet and do not deploy a helper change now; doing so could lock the only owner out of the admin console. First enroll and verify an MFA factor for the owner, test recovery, and only then prepare and validate the AAL2 migration.
 
 ## 4. Other security actions
 
