@@ -55,7 +55,7 @@ The browser journey passed on head `b71f869cd1746ee2bb43fc203da14e8a08bd671f`:
 - [CI run 646](https://github.com/lova66/LOVA-Platform/actions/runs/51686431217) — `validate` passed and `browser-acceptance` passed.
 - The browser assertion observes the actual renderer's drawImage call for the restored data URL; it does not assert pixel-perfect output or image fidelity.
 
-**Current acceptance boundary:** Krita's save/reload/render journey is now browser-verified. This does not certify the full Architecture specialty, every tool path, engineering correctness, or parity with the named commercial applications. The other Architecture module checks remain a mix of custom VM/DOM-harness tests and feature-specific assertions. ARCHITECT remains open for broader program-by-program acceptance and owner review.
+**Current acceptance boundary:** Krita's save/reload/render journey is now browser-verified. This does not certify the full Architecture specialty, every tool path, engineering correctness, or parity with the named commercial applications. The other Architecture module checks remain a mix of custom VM/DOM-harness tests and feature-specific assertions. ARCHITECT remains open for owner review and further domain-specific validation; the nine selectable routes and seven core plan actions now have a passing Chromium workflow acceptance.
 
 ## Catalog-to-workspace route reconciliation — 2026-12-25
 
@@ -74,3 +74,12 @@ The current user-facing Architecture selector in `specialties.js` exposes exactl
 The suite source `architecture-suite.js` also contains three additional branches named OpenStudio, That Open Engine and Speckle. They are not members of the current Architecture `programs` selector array and therefore are not selectable through the normal Architecture program picker. They are not included in the nine-route browser acceptance plan. Their presence in source or in lower-level harness tests must not be presented as a selectable public program until the catalog mapping is explicitly reconciled and accepted.
 
 A Chromium acceptance expansion mounts and exercises each of the nine currently selectable routes, including real actions for Blender, FreeCAD, BlenderBIM/Bonsai, LibreCAD DXF parsing, QGIS GeoJSON import, IfcOpenShell STEP indexing, Inkscape vector creation, OpenSCAD SCAD-2D execution and Krita brush/save. It also verifies that native project items survive switching between program routes and saving the project. The expanded journey passed in headless Chromium on commit `9b062ea71635bd48112dbe05ecb0419027d06d31`: [CI run 662](https://github.com/lova66/LOVA-Platform/actions/runs/51687228154) — both `validate` and `browser-acceptance` passed. The browser test checks route mounting and the exercised actions/data path; it does not validate engineering accuracy or parity with external applications.
+
+
+## Core plan tools browser acceptance — 2026-12-25
+
+The expanded Chromium journey also invokes the shared Architecture plan actions after switching through all nine catalogued program routes: create sample house plan, add room, wall, door, window, dimension and grid. It asserts the expected native item kinds are persisted in the active project, saves, reloads the page, and confirms the Architecture specialty/program state is restored.
+
+- [CI run 671](https://github.com/lova66/LOVA-Platform/actions/runs/51687571650) passed both `validate` and `browser-acceptance`.
+- Browser log confirms both the nine-route + seven-core-action journey and the Krita brush/save/reload/render journey passed.
+- This remains workflow/UI persistence acceptance only. It does not certify geometric correctness, structural calculations, IFC/DWG/RVT compatibility, pixel-perfect rendering, or commercial application parity.
