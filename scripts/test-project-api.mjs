@@ -1,5 +1,13 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createProjectApi } from "../supabase/functions/lova-api/project-api.mjs";
+
+const edgeSource = readFileSync(new URL("../supabase/functions/lova-api/index.ts", import.meta.url), "utf8");
+assert(edgeSource.includes('import { createProjectApi } from "./project-api.mjs";'), "Edge Function must import the isolated project API module");
+assert(edgeSource.includes("const handleProjectApi = createProjectApi({"), "Edge Function must instantiate the project API handler");
+assert(edgeSource.includes("env: (name: string) => Deno.env.get(name)"), "Edge Function must read the feature gate from server environment only");
+assert(edgeSource.includes("const projectResponse = await handleProjectApi(req, route, origin);"), "Edge Function must dispatch project routes");
+assert(!readFileSync(new URL("../supabase/functions/lova-api/project-api.mjs", import.meta.url), "utf8").includes("SUPABASE_SERVICE_ROLE_KEY"), "Project API module must not reference the service-role key");
 
 const rows = [];
 const requests = [];
