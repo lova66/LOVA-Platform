@@ -83,6 +83,9 @@ jobs:
       - name: Test isolated LOVA Auth client
         run: node scripts/test-auth-client.js
 
+      - name: Test LOVA account page integration
+        run: node scripts/test-account-page.js
+
       - name: Audit preserved deployed Edge API v49 snapshot
         run: node scripts/audit-edge-v49.js
 
