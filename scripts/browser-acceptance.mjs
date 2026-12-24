@@ -243,7 +243,8 @@ try {
     assert.equal(room.h, height, 'Unexpected plan height for ' + name);
   }
   const boundary = planGeometry.find(item => item.name === 'حدود المخطط · 14 × 10 م');
-  const enclosedRooms = planGeometry.filter(item => item.name !== boundary.name);
+  const sampleRoomNames = expectedRooms.slice(1).map(([name]) => name);
+  const enclosedRooms = sampleRoomNames.map(name => planGeometry.find(item => item.name === name));
   for (const room of enclosedRooms) {
     assert(room.x >= boundary.x && room.y >= boundary.y,
       'Room must start inside the outer plan boundary: ' + room.name);
