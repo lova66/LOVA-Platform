@@ -280,6 +280,9 @@
       let url;
       try { url = new URL(source || currentUrl, source.startsWith('#') ? currentUrl : fallback); }
       catch (_) { url = new URL(fallback); }
+      if (root.location && root.location.origin && url.origin !== root.location.origin) {
+        throw new Error('رابط العودة للمصادقة ليس من نطاق LOVA الحالي.');
+      }
       const fragment = url.hash.startsWith('#') ? url.hash.slice(1) : url.hash;
       const params = new URLSearchParams(fragment);
       const callbackError = url.searchParams.get('error_description') ||

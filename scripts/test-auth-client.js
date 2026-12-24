@@ -115,6 +115,10 @@ async function main() {
 
   const callbackStorage = new MemoryStorage();
   const callbackAuth = createAuthClient({ url: 'https://project.supabase.co', publishableKey: 'sb_publishable_public-only', storage: callbackStorage, fetch: fakeFetch, now: () => now });
+  const beforeForeignCallback = calls.length;
+  await assert.rejects(() => callbackAuth.handleAuthCallback('https://other.invalid/account.html?code=sample-code'), /نطاق LOVA/);
+  assert.equal(calls.length, beforeForeignCallback, 'A callback URL from a different origin must never be exchanged.');
+  assert.equal(callbackStorage.getItem('lova-auth-v1-pkce-verifier'), null, 'A foreign callback input must not create or consume a verifier.');
   const verified = await callbackAuth.handleAuthCallback('https://lova.example/auth/callback?source=email#access_token=verified-access&refresh_token=verified-refresh&expires_in=1200&type=signup');
   assert.equal(verified.type, 'signup');
   assert.equal(JSON.parse(callbackStorage.getItem('lova-auth-v1')).access_token, 'verified-access');
