@@ -90,6 +90,83 @@ try {
   }, {}, { timeout: 10000 });
   const rasterDraws = await page.evaluate(() => window.__lovaRasterDraws || 0);
   assert(rasterDraws > 0, 'Workspace renderer must draw the restored Krita raster image');
+
+  // Exercise every Architecture program route in the real browser, not only the Krita path.
+  const architecturePrograms = [
+    ['Blender', async () => page.getByRole('button', { name: 'إضافة للمشهد', exact: true }).click()],
+    ['FreeCAD', async () => page.getByRole('button', { name: 'إنشاء Sketch', exact: true }).click()],
+    ['BlenderBIM / Bonsai', async () => {
+      await page.getByRole('button', { name: 'إضافة جدار', exact: true }).click();
+      await page.getByRole('button', { name: 'إسناد بيانات BIM', exact: true }).click();
+    }],
+    ['LibreCAD', async () => {
+      await page.locator('.arch-suite-panel textarea').fill('0\\nSECTION\\n2\\nENTITIES\\n0\\nLINE\\n10\\n1\\n20\\n2\\n11\\n5\\n21\\n6\\n0\\nENDSEC\\n0\\nEOF');
+      await page.getByRole('button', { name: 'تحليل نص DXF', exact: true }).click();
+      await page.getByText('استيراد 1 كيان LINE/CIRCLE.', { exact: true }).waitFor();
+    }],
+    ['OpenStudio', async () => {
+      await page.getByRole('button', { name: 'حساب الطاقة السنوي', exact: true }).click();
+      await page.getByRole('button', { name: 'تصدير التوزيع الشهري CSV', exact: true }).waitFor();
+    }],
+    ['That Open Engine', async () => {
+      await page.locator('.arch-suite-panel input[type="file"]').setInputFiles({
+        name: 'sample.ifc', mimeType: 'text/plain',
+        buffer: Buffer.from("ISO-10303-21;\\nDATA;\\n#1=IFCWALL('wall-guid','Wall A',$,$,$,$,$,$,$);\\nENDSEC;\\nEND-ISO-10303-21;")
+      });
+      await page.getByRole('button', { name: 'تصدير فهرس IFC إلى CSV', exact: true }).waitFor();
+    }],
+    ['QGIS', async () => {
+      await page.locator('.arch-suite-panel input[type="file"]').setInputFiles({
+        name: 'site.geojson', mimeType: 'application/geo+json',
+        buffer: Buffer.from(JSON.stringify({ type: 'FeatureCollection', features: [
+          { type: 'Feature', properties: { name: 'Browser site' }, geometry: { type: 'Point', coordinates: [2, 48] } }
+        ] }))
+      });
+      await page.getByRole('button', { name: 'تصدير GeoJSON', exact: true }).waitFor();
+    }],
+    ['IfcOpenShell', async () => {
+      await page.locator('.arch-suite-panel textarea').fill("ISO-10303-21;\\nDATA;\\n#1=IFCWALL('wall-guid','Wall A',$,$,$,$,$,$,$);\\nENDSEC;\\nEND-ISO-10303-21;");
+      await page.getByRole('button', { name: 'تحليل نص IFC', exact: true }).click();
+      await page.getByRole('button', { name: 'إضافة فهرس IFC إلى المشروع', exact: true }).click();
+    }],
+    ['Inkscape', async () => page.getByRole('button', { name: 'إضافة شكل', exact: true }).click()],
+    ['OpenSCAD', async () => {
+      await page.locator('#lovaScadSource').fill('square([40, 30]); translate([50, 0]) { circle(r=10); }');
+      await page.getByRole('button', { name: 'تشغيل الشيفرة ورسم النموذج', exact: true }).click();
+      await page.getByText('نجح التشغيل: 2 شكل/أشكال ثنائية الأبعاد.', { exact: true }).waitFor();
+    }],
+    ['Krita', async () => {
+      const canvas = page.locator('canvas[aria-label="لوحة الرسم النقطي"]');
+      const rect = await canvas.boundingBox();
+      assert(rect, 'Architecture Krita canvas must be visible');
+      await page.mouse.move(rect.x + 60, rect.y + 60);
+      await page.mouse.down();
+      await page.mouse.move(rect.x + 110, rect.y + 90, { steps: 5 });
+      await page.mouse.up();
+      await page.getByRole('button', { name: 'حفظ الرسم داخل المشروع', exact: true }).click();
+    }],
+    ['Speckle', async () => page.getByRole('button', { name: 'تصدير حزمة النموذج', exact: true }).waitFor()]
+  ];
+  for (const [program, exercise] of architecturePrograms) {
+    await page.locator('#programName').selectOption({ label: program });
+    if (program === 'OpenSCAD') {
+      await page.locator('.scad-workspace').waitFor({ state: 'visible' });
+    } else {
+      await page.locator('.arch-suite-panel').waitFor({ state: 'visible' });
+    }
+    await exercise();
+  }
+  await page.getByRole('button', { name: 'حفظ المشروع', exact: true }).click();
+  await page.getByText('تم حفظ المشروع على هذا الجهاز', { exact: true }).waitFor();
+  const architectureAcceptance = await page.evaluate(() => {
+    const projects = JSON.parse(localStorage.getItem('lova-projects-v1') || '{}');
+    const project = Object.values(projects).find(item => item.program === 'Speckle');
+    return project ? { program: project.program, items: project.items.length, kinds: [...new Set(project.items.map(item => item.kind))] } : null;
+  });
+  assert(architectureAcceptance && architectureAcceptance.items >= 8,
+    'Architecture browser acceptance must preserve native items created across program switches');
+  console.log('PASS: Chromium mounted and exercised all 11 Architecture program routes; native items persisted across switches');
+
   assert.deepEqual(pageErrors, [], 'Browser page must not emit uncaught JavaScript errors');
   console.log('PASS: Chromium Krita brush input -> PNG project item -> local save -> reload -> restored workspace raster render');
 } finally {
