@@ -111,7 +111,10 @@
     async function signUp(input) {
       const values = input || {};
       validateCredentials(values.email, values.password);
-      const result = await request('/signup', {
+      const redirect = values.emailRedirectTo
+        ? '?redirect_to=' + encodeURIComponent(values.emailRedirectTo)
+        : '';
+      const result = await request('/signup' + redirect, {
         method: 'POST',
         body: JSON.stringify({
           email: values.email.trim(),
