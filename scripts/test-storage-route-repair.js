@@ -9,7 +9,7 @@ assert(!source.includes('route.startsWith("/api/v1/storage/") || route.startsWit
 assert(source.indexOf('if (req.method === "GET" && route === "/api/v1/storage/status")') >
   source.indexOf('if (route.startsWith("/api/v1/media/"))'),
   'Explicit storage handlers must remain reachable after the media guard');
-assert(source.includes('const oauthMatch = route.match(/^\\/api\\/v1\\/storage\\/(box|dropbox)\\/(connect|callback)$/)'),
+assert(source.includes('const oauthMatch = route.match(/^\/api\/v1\/storage\/(box|dropbox)\/(connect|callback)$/)'),
   'Exact Box/Dropbox OAuth routes must remain explicit');
 assert(source.includes('return oauthMatch[2] === "connect"') &&
        source.includes('await finishStorageOAuth(provider, req)'),
@@ -19,7 +19,7 @@ assert(source.includes('decodeURIComponent(cloudDownloadMatch[2])'),
 assert(!source.includes('decodeURIComponent(cloudDownloadMatch[3])'),
   'Out-of-range capture group 3 must not be used');
 
-const downloadRoute = /^\\/api\\/v1\\/storage\\/(box|dropbox)\\/files\\/([^/]+)\\/content$/;
+const downloadRoute = /^\/api\/v1\/storage\/(box|dropbox)\/files\/([^/]+)\/content$/;
 for (const provider of ['box', 'dropbox']) {
   const match = ('/api/v1/storage/' + provider + '/files/abc%20123/content').match(downloadRoute);
   assert(match, provider + ' download route must match');
@@ -28,8 +28,8 @@ for (const provider of ['box', 'dropbox']) {
 }
 assert.throws(() => decodeURIComponent('%E0%A4%A'), URIError,
   'Malformed percent encoding must be rejected');
-for (const bad of ['\\r', '\\n', '\\0', '\\x7f']) {
-  assert(/[\\u0000-\\u001f\\u007f]/.test(bad),
+for (const bad of ['\r', '\n', '\0', '\x7f']) {
+  assert(/[\u0000-\u001f\u007f]/.test(bad),
     'Control characters must be rejected from decoded file IDs');
 }
 console.log('PASS: repaired storage dispatcher keeps media blocked, explicit storage routes reachable, OAuth state validation intact, and download IDs correct.');
