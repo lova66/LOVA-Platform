@@ -129,6 +129,55 @@
     };
   }
 
+  // Full workspace state is distinct from the lightweight JSON export envelope above.
+  // Read legacy v2 records losslessly; write the next wrapper version without parsing
+  // program fields such as drawing that may intentionally be stored as strings.
+  function toWorkspaceState(project, localProjectId, wrapperExtensions) {
+    if (!project || typeof project !== 'object' || Array.isArray(project) ||
+        typeof localProjectId !== 'string' || !localProjectId || localProjectId.length > 128) {
+      throw new Error('invalid workspace state payload');
+    }
+    const snapshot = cloneJson(project, 'workspace project is not JSON-safe');
+    if (snapshot.id !== undefined && snapshot.id !== localProjectId) {
+      throw new Error('workspace local project ID mismatch');
+    }
+    const extras = cloneJson(wrapperExtensions || {}, 'workspace wrapper extensions are not JSON-safe');
+    if (!extras || typeof extras !== 'object' || Array.isArray(extras) ||
+        ['version', 'local_project_id', 'project'].some(key => Object.prototype.hasOwnProperty.call(extras, key))) {
+      throw new Error('invalid workspace wrapper extensions');
+    }
+    return {
+      ...extras,
+      version: 3,
+      local_project_id: localProjectId,
+      project: snapshot
+    };
+  }
+
+  function fromWorkspaceState(state) {
+    if (!state || typeof state !== 'object' || Array.isArray(state) ||
+        ![2, 3].includes(state.version) ||
+        typeof state.local_project_id !== 'string' || !state.local_project_id ||
+        state.local_project_id.length > 128 ||
+        !state.project || typeof state.project !== 'object' || Array.isArray(state.project)) {
+      throw new Error('unsupported or invalid workspace state');
+    }
+    const project = cloneJson(state.project, 'workspace project is not JSON-safe');
+    if (project.id !== undefined && project.id !== state.local_project_id) {
+      throw new Error('workspace local project ID mismatch');
+    }
+    const wrapperExtensions = {};
+    for (const [key, value] of Object.entries(state)) {
+      if (!['version', 'local_project_id', 'project'].includes(key)) wrapperExtensions[key] = value;
+    }
+    return {
+      sourceVersion: state.version,
+      localProjectId: state.local_project_id,
+      project,
+      wrapperExtensions: cloneJson(wrapperExtensions, 'workspace wrapper extensions are not JSON-safe')
+    };
+  }
+
   function fromTransportEnvelope(envelope) {
     if (!envelope || typeof envelope !== 'object' || Array.isArray(envelope) ||
         envelope.schemaVersion !== ENVELOPE_VERSION ||
@@ -169,6 +218,8 @@
     importProject,
     removeProjectFromCollection,
     toTransportEnvelope,
-    fromTransportEnvelope
+    fromTransportEnvelope,
+    toWorkspaceState,
+    fromWorkspaceState
   });
 })(window);
