@@ -15,6 +15,7 @@ name: LOVA Phase 1 baseline validation
 # Revalidate the corrected project RLS SQL fixture template.
 # Recheck soft-delete idempotency and prevent accidental project resurrection.
 # Ensure the API mock honors PostgREST deleted-status filters.
+# Revalidate the latest soft-delete contract documentation and route behavior.
 
 on:
   push:
