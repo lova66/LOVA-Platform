@@ -209,7 +209,6 @@
       if (!result || typeof result.id !== 'string') throw new Error('Auth server returned an invalid user');
       session = { ...active, user: result };
       storage.setItem(storageKey, JSON.stringify(session));
-      clearPkceVerifier();
       return result;
     }
 
@@ -251,6 +250,7 @@
       }, active.access_token);
       session = { ...active, user: result };
       storage.setItem(storageKey, JSON.stringify(session));
+      clearPkceVerifier();
       return result;
     }
 
