@@ -73,12 +73,17 @@
       }
     } catch (error) { message(error.message, true); }
   }
-  const callback = auth.handleAuthCallback(window.location.hash);
-  if (callback && callback.type === 'recovery') {
-    $('newPasswordForm').hidden = false;
-    document.querySelectorAll('[data-account-panel]').forEach(panel => panel.hidden = true);
-    message('تم التحقق من رابط الاستعادة. أدخل كلمة مرور جديدة.');
-  } else if (callback) message('تم التحقق من رابط البريد. يمكنك تسجيل الدخول.');
-  auth.onAuthStateChange(() => { renderSession(); });
-  renderSession();
+  async function initialize() {
+    try {
+      const callback = await auth.handleAuthCallback(window.location.href);
+      if (callback && callback.type === 'recovery') {
+        $('newPasswordForm').hidden = false;
+        document.querySelectorAll('[data-account-panel]').forEach(panel => panel.hidden = true);
+        message('تم التحقق من رابط الاستعادة. أدخل كلمة مرور جديدة.');
+      } else if (callback) message('تم التحقق من رابط البريد. يمكنك تسجيل الدخول.');
+    } catch (error) { message(error.message, true); }
+    auth.onAuthStateChange(event => { if (event !== 'INITIAL_SESSION') renderSession(); });
+    await renderSession();
+  }
+  initialize();
 })();
