@@ -17,6 +17,7 @@ name: LOVA Phase 1 baseline validation
 # Ensure the API mock honors PostgREST deleted-status filters.
 # Revalidate the latest soft-delete contract documentation and route behavior.
 # Assert the Edge Function dispatcher is wired to the feature-gated RLS-only project module.
+# Regression: JSONB object-key order must not turn a safe create retry into a false conflict.
 
 on:
   push:
