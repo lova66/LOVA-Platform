@@ -13,6 +13,7 @@ name: LOVA Phase 1 baseline validation
 # Ensure duplicate local-ID requests with different payloads return a conflict.
 # Reconstruct the verified project RLS, version trigger, and quota boundary in disposable PostgreSQL.
 # Revalidate the corrected project RLS SQL fixture template.
+# Recheck soft-delete idempotency and prevent accidental project resurrection.
 
 on:
   push:
