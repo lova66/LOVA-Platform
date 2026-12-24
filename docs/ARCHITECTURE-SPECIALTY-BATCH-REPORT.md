@@ -83,3 +83,18 @@ The expanded Chromium journey also invokes the shared Architecture plan actions 
 - [CI run 671](https://github.com/lova66/LOVA-Platform/actions/runs/51687571650) passed both `validate` and `browser-acceptance`.
 - Browser log confirms both the nine-route + seven-core-action journey and the Krita brush/save/reload/render journey passed.
 - This remains workflow/UI persistence acceptance only. It does not certify geometric correctness, structural calculations, IFC/DWG/RVT compatibility, pixel-perfect rendering, or commercial application parity.
+
+
+## Export download and file-content acceptance — 2026-12-25
+
+The headless Chromium browser test now downloads each exported artifact and validates its contents, not only the filename:
+
+- Blender OBJ: non-empty file with LOVA OBJ header, vertex records and face records.
+- FreeCAD and LibreCAD DXF: non-empty text with SECTION, ENTITIES and EOF markers.
+- BlenderBIM / Bonsai JSON and IfcOpenShell JSON: parse as valid JSON.
+- QGIS GeoJSON: valid JSON FeatureCollection with at least one feature.
+- Inkscape SVG: SVG root element present.
+- OpenSCAD SCAD: exported source retains square and circle geometry calls.
+- Krita PNG: valid PNG eight-byte signature.
+
+The checks passed in headless Chromium on commit `fb715cbab1dee4e1f5d3e4c040bffdee16f58c06`: [CI run 690](https://github.com/lova66/LOVA-Platform/actions/runs/51688236852). Both `validate` and `browser-acceptance` passed. This confirms the tested export artifacts are produced and have the expected basic file structure; it does not certify full standards conformance, round-trip interoperability, or engineering correctness.
