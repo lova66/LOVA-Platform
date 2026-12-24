@@ -77,3 +77,43 @@ This is an independent defect, currently masked by the earlier 410 guard. The re
 ## OAuth callback validation boundary
 
 The recovered callback handler does not rely on a browser bearer token. It reads `state` and `code`, hashes the state, and calls the server-side one-time `lova_consume_storage_oauth_state` RPC before obtaining the associated user ID and saving the provider token. The dispatcher must allow this exact callback route to reach that handler without opening other storage routes to unauthenticated callers. State replay/expiry and provider mismatch must remain denied by the one-time consumer.
+
+## Proposed repair (not deployed)
+
+The narrow dispatcher repair is:
+
+```ts
+// Keep the device-local media policy, but do not blanket-block explicit
+// storage handlers that perform their own authentication and ownership checks.
+if (route.startsWith("/api/v1/media/")) {
+  const user = await getUser(req);
+  if (!user) return respond({ error: "unauthorized" }, 401, origin);
+  return respond({ error: "device_local_storage_only" }, 410, origin);
+}
+
+// Keep the existing explicit /storage handlers below this point.
+// The exact OAuth callback is protected by the one-time state consumer.
+```
+
+And correct the download capture:
+
+```ts
+const rawId = decodeURIComponent(cloudDownloadMatch[2]);
+```
+
+This proposal intentionally does not bypass authentication for status, listing, upload, download, or provider smoke-test routes. Those handlers keep their existing per-route `getUser` checks (and the smoke test's owner check). Only the exact OAuth callback reaches its existing one-time state validation without a user bearer token. Unknown storage paths must continue to fall through to the normal not-found response.
+
+### Acceptance tests required before any deployment
+
+- unauthenticated status/list/upload/download/connect requests return 401;
+- authenticated status/list/upload/download/connect requests pass user auth and remain scoped to that user's provider tokens;
+- owner-only provider smoke tests still return 403 for non-owners;
+- exact Box and Dropbox callback routes accept only a valid, unexpired, unused state for the matching provider;
+- callback state replay, expired state, provider mismatch, missing code, and provider error are rejected;
+- callback does not require an Authorization header;
+- unknown storage routes do not execute privileged handlers;
+- Box and Dropbox download IDs are extracted from capture group 2, including percent-encoded IDs;
+- CR/LF and malformed file IDs are rejected;
+- no token or provider secret appears in responses or logs.
+
+This patch is a proposed source change only. It has not been applied to the deployed function and has not been integration-tested against provider accounts.
