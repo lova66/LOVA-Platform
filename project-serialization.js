@@ -1,6 +1,16 @@
 (function (root) {
   'use strict';
 
+  const ENVELOPE_VERSION = 1;
+  const RESERVED = new Set(['schemaVersion', 'name', 'specialty', 'program', 'items', 'zoom', 'savedAt', 'extensions']);
+
+  function cloneJson(value, message) {
+    let encoded;
+    try { encoded = JSON.stringify(value); } catch (_) { throw new Error(message || 'project is not JSON-safe'); }
+    if (typeof encoded !== 'string') throw new Error(message || 'project is not JSON-safe');
+    try { return JSON.parse(encoded); } catch (_) { throw new Error(message || 'project is not JSON-safe'); }
+  }
+
   function normalizeItem(item, fallbackColor) {
     if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error('invalid project item');
     const numeric = ['x', 'y', 'w', 'h'].map(key => Number(item[key]));
@@ -46,5 +56,70 @@
     };
   }
 
-  root.LOVA_PROJECT_SERIALIZATION = Object.freeze({ importProject });
+  // Versioned transport is additive: local project records and their IDs are untouched.
+  function toTransportEnvelope(project) {
+    if (!project || typeof project !== 'object' || Array.isArray(project) ||
+        !Array.isArray(project.items) || project.items.length > 10000 ||
+        typeof project.name !== 'string' ||
+        typeof project.specialty !== 'string' ||
+        typeof project.program !== 'string' ||
+        !Number.isFinite(project.zoom) ||
+        (project.savedAt !== undefined && typeof project.savedAt !== 'string')) {
+      throw new Error('invalid project transport payload');
+    }
+
+    const snapshot = cloneJson(project, 'project contains non-JSON data');
+    const extensions = snapshot.extensions && typeof snapshot.extensions === 'object' &&
+      !Array.isArray(snapshot.extensions) ? snapshot.extensions : {};
+    for (const [key, value] of Object.entries(snapshot)) {
+      if (!RESERVED.has(key)) extensions[key] = value;
+    }
+
+    return {
+      schemaVersion: ENVELOPE_VERSION,
+      name: snapshot.name,
+      specialty: snapshot.specialty,
+      program: snapshot.program,
+      items: snapshot.items,
+      zoom: snapshot.zoom,
+      savedAt: snapshot.savedAt === undefined ? null : snapshot.savedAt,
+      extensions: cloneJson(extensions, 'project extensions are not JSON-safe')
+    };
+  }
+
+  function fromTransportEnvelope(envelope) {
+    if (!envelope || typeof envelope !== 'object' || Array.isArray(envelope) ||
+        envelope.schemaVersion !== ENVELOPE_VERSION ||
+        !Array.isArray(envelope.items) || envelope.items.length > 10000 ||
+        typeof envelope.name !== 'string' ||
+        typeof envelope.specialty !== 'string' ||
+        typeof envelope.program !== 'string' ||
+        !Number.isFinite(envelope.zoom) ||
+        !(envelope.savedAt === null || typeof envelope.savedAt === 'string') ||
+        !envelope.extensions || typeof envelope.extensions !== 'object' ||
+        Array.isArray(envelope.extensions)) {
+      throw new Error('unsupported or invalid project transport envelope');
+    }
+
+    const extensions = cloneJson(envelope.extensions, 'project extensions are not JSON-safe');
+    for (const key of Object.keys(extensions)) {
+      if (RESERVED.has(key)) throw new Error('project extension shadows a reserved field');
+    }
+
+    return {
+      ...extensions,
+      name: envelope.name,
+      specialty: envelope.specialty,
+      program: envelope.program,
+      items: cloneJson(envelope.items, 'project items are not JSON-safe'),
+      zoom: envelope.zoom,
+      ...(envelope.savedAt === null ? {} : { savedAt: envelope.savedAt })
+    };
+  }
+
+  root.LOVA_PROJECT_SERIALIZATION = Object.freeze({
+    importProject,
+    toTransportEnvelope,
+    fromTransportEnvelope
+  });
 })(window);
