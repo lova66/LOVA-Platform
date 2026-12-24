@@ -147,12 +147,18 @@ try {
   await page.getByRole('button', { name: 'حفظ المشروع', exact: true }).click();
   await page.getByText('تم حفظ المشروع على هذا الجهاز', { exact: true }).waitFor();
   const architectureAcceptance = await page.evaluate(() => {
-    const projects = JSON.parse(localStorage.getItem('lova-projects-v1') || '{}');
-    const project = Object.values(projects).find(item => item.program === 'Speckle');
-    return project ? { program: project.program, items: project.items.length, kinds: [...new Set(project.items.map(item => item.kind))] } : null;
+    const project = JSON.parse(localStorage.getItem('lova-project-v1') || 'null');
+    return project ? {
+      program: project.program,
+      specialty: project.specialty,
+      items: project.items.length,
+      kinds: [...new Set(project.items.map(item => item.kind))]
+    } : null;
   });
-  assert(architectureAcceptance && architectureAcceptance.items >= 8,
-    'Architecture browser acceptance must preserve native items created across program switches');
+  assert(architectureAcceptance && architectureAcceptance.specialty === 'الهندسة المعمارية'
+    && architectureAcceptance.items >= 8,
+    'Architecture browser acceptance must preserve native items created across program switches: '
+      + JSON.stringify(architectureAcceptance));
   console.log('PASS: Chromium mounted and exercised all 9 catalogued Architecture program routes; native items persisted across switches');
 
   assert.deepEqual(pageErrors, [], 'Browser page must not emit uncaught JavaScript errors');
