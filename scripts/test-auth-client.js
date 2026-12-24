@@ -115,7 +115,7 @@ async function main() {
 
   const callbackStorage = new MemoryStorage();
   const callbackAuth = createAuthClient({ url: 'https://project.supabase.co', publishableKey: 'sb_publishable_public-only', storage: callbackStorage, fetch: fakeFetch, now: () => now });
-  const verified = await callbackAuth.handleAuthCallback('https://lova.example/auth/callback#access_token=verified-access&refresh_token=verified-refresh&expires_in=1200&type=signup');
+  const verified = await callbackAuth.handleAuthCallback('https://lova.example/auth/callback?source=email#access_token=verified-access&refresh_token=verified-refresh&expires_in=1200&type=signup');
   assert.equal(verified.type, 'signup');
   assert.equal(JSON.parse(callbackStorage.getItem('lova-auth-v1')).access_token, 'verified-access');
   assert.equal(sandbox.history.cleanedUrl, '/auth/callback?source=email', 'Auth callback must strip access and refresh tokens from the URL fragment');
