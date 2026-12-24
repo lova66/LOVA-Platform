@@ -195,6 +195,23 @@ const deleted = await call("/api/v1/projects/" + row.id + "/delete", {
 });
 assert.equal(deleted.status, 200);
 assert.equal(deleted.data.item.status, "deleted");
+const deleteReplay = await call("/api/v1/projects/" + row.id + "/delete", {
+  method: "POST",
+  body: { expected_updated_at: deleted.data.item.updated_at }
+});
+assert.equal(deleteReplay.status, 200, "repeated soft-delete must be idempotent");
+assert.equal(deleteReplay.data.already_deleted, true);
+const archiveDeleted = await call("/api/v1/projects/" + row.id + "/archive", {
+  method: "POST",
+  body: { expected_updated_at: deleted.data.item.updated_at }
+});
+assert.equal(archiveDeleted.status, 404, "archive must not revive a soft-deleted project");
+const saveDeleted = await call("/api/v1/projects/" + row.id + "/save", {
+  method: "POST",
+  body: changed,
+  headers: { "If-Match": deleted.data.item.updated_at }
+});
+assert.equal(saveDeleted.status, 404, "save must not revive a soft-deleted project");
 const afterDeleteList = await call("/api/v1/projects");
 assert.equal(afterDeleteList.data.items.length, 0, "soft-deleted project must leave active list");
 
