@@ -46,8 +46,9 @@ async function main() {
   const auth = createAuthClient({ url: 'https://project.supabase.co/', publishableKey: 'sb_publishable_public-only', storage, fetch: fakeFetch, now: () => now });
   await assert.rejects(() => auth.signInWithPassword({ email: 'bad', password: '12345678' }), /بريداً/);
   await assert.rejects(() => auth.signUp({ email: 'user@example.com', password: '123' }), /8 أحرف/);
-  const signedUp = await auth.signUp({ email: 'user@example.com', password: 'password-123' });
+  const signedUp = await auth.signUp({ email: 'user@example.com', password: 'password-123', emailRedirectTo: 'https://lova.example/account.html' });
   assert.equal(signedUp.needsEmailConfirmation, true, 'Email confirmation state must be explicit when no session is issued');
+  assert(calls.some(call => call.url.includes('/signup?redirect_to=https%3A%2F%2Flova.example%2Faccount.html')), 'Signup must use the configured confirmation redirect');
   const signedIn = await auth.signInWithPassword({ email: 'user@example.com', password: 'password-123' });
   assert.equal(signedIn.session.access_token, 'access-1');
   assert.equal(JSON.parse(storage.getItem('lova-auth-v1')).refresh_token, 'refresh-1');
