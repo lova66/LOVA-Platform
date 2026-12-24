@@ -85,6 +85,18 @@ async function call(route, { method = "GET", token = "token-a", body, headers = 
   return { status: response.status, data: await response.json() };
 }
 
+const disabledHandler = createProjectApi({
+  fetchImpl: fakeFetch,
+  getUser: async () => users["token-a"],
+  respond: (data, status = 200) => Response.json(data, { status }),
+  env: name => ({ SUPABASE_URL: "https://example.supabase.co", SUPABASE_ANON_KEY: "public-anon-key" })[name] || ""
+});
+const disabledResponse = await disabledHandler(
+  new Request("https://edge.example/api/v1/projects", { headers: { Authorization: "Bearer token-a" } }),
+  "/api/v1/projects"
+);
+assert.equal(disabledResponse.status, 503, "project API must remain disabled unless the explicit feature flag is enabled");
+
 const project = {
   name: "Architecture test project",
   description: "round trip",
