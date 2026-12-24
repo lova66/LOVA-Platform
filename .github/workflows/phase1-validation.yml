@@ -11,6 +11,7 @@ name: LOVA Phase 1 baseline validation
 # Keep fake PostgREST eq-filter parsing aligned with URLSearchParams.
 # Re-run the project API suite after correcting the fixture query decoder.
 # Ensure duplicate local-ID requests with different payloads return a conflict.
+# Reconstruct the verified project RLS, version trigger, and quota boundary in disposable PostgreSQL.
 
 on:
   push:
@@ -133,6 +134,9 @@ jobs:
 
       - name: Test per-user local project ID index proposal
         run: node scripts/test-project-local-id-index-postgres.js
+
+      - name: Test project RLS ownership, version trigger, and quota lifecycle
+        run: node scripts/test-project-rls-postgres.js
 
       - name: Check patch whitespace
         run: git diff --check
