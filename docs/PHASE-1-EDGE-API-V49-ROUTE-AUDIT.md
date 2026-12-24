@@ -117,3 +117,21 @@ This proposal intentionally does not bypass authentication for status, listing, 
 - no token or provider secret appears in responses or logs.
 
 This patch is a proposed source change only. It has not been applied to the deployed function and has not been integration-tested against provider accounts.
+
+
+## Phase 1 repair implementation (source branch only)
+
+A candidate repaired handler has now been created at `supabase/functions/lova-api/index.ts` on `phase-1/engineering-baseline`. It is based on the exact recovered v49 source, with two narrow changes:
+
+1. The broad storage+media rejection is narrowed to `/api/v1/media/*`. Explicit storage routes can now reach their existing route-local authorization checks. Status, listing, upload, download, provider smoke test, and OAuth connect retain their own existing authentication/owner checks. Unknown storage routes continue to fall through to not-found.
+2. The download handler reads capture group 2 for the file ID, catches malformed percent-encoding, and rejects decoded ASCII control characters.
+
+The OAuth callback still calls `finishStorageOAuth`, which hashes the state and consumes it through `lova_consume_storage_oauth_state` for the matching provider before exchanging the authorization code and saving the token. No general bearer-token bypass was introduced.
+
+### Automated source regression test
+
+`scripts/test-storage-route-repair.js` checks the dispatcher boundary, explicit OAuth callback route, continued one-time-state handler, Box/Dropbox route matching, capture-group selection, malformed encoding, and control-character rejection. It is included in `phase1-validation.yml`.
+
+### Scope / limitations
+
+This candidate is not yet a production release. The regression test is a source/route-unit check; it does not make live provider requests or prove OAuth credentials, callback URLs, Box/Dropbox app configuration, token vault RPCs, CORS, or end-to-end account ownership. Those require a non-production Supabase environment and test provider applications. No Edge Function deployment was performed.
