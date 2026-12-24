@@ -15,6 +15,10 @@ assert(status > guard, 'Historical status handler must be present after the pref
 assert(smoke > guard && files > guard && oauth > guard, 'All specific storage handlers must be present after the prefix guard');
 assert(source.includes('return respond({ error: "device_local_storage_only" }, 410, origin);'),
   'Historical guard response must remain recorded');
+const downloadPattern = source.match(/const cloudDownloadMatch = route\\.match\\(([^;]+)\\);/);
+assert(downloadPattern, 'Historical Box/Dropbox download route matcher must be present');
+assert(source.includes('decodeURIComponent(cloudDownloadMatch[3])'),
+  'Historical v49 download capture-index defect must remain documented in the immutable snapshot');
 assert(source.includes('return respond({ error: "unauthorized" }, 401, origin);'),
   'Historical auth rejection must remain recorded');
 
