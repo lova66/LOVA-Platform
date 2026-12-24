@@ -14,6 +14,7 @@
     const now = typeof config.now === 'function' ? config.now : () => Date.now();
     const storageKey = config.storageKey || DEFAULT_STORAGE_KEY;
     const verifierKey = storageKey + '-pkce-verifier';
+    const verifierTypeKey = verifierKey + '-type';
     const refreshMargin = Number.isFinite(config.refreshMarginSeconds)
       ? Math.max(0, config.refreshMarginSeconds)
       : DEFAULT_REFRESH_MARGIN_SECONDS;
@@ -110,7 +111,7 @@
       }
     }
 
-    async function createPkceChallenge() {
+    async function createPkceChallenge(flowType) {
       if (!cryptoImpl || !cryptoImpl.subtle || typeof cryptoImpl.getRandomValues !== 'function') {
         throw new Error('متصفحك لا يدعم التحقق الآمن PKCE. استخدم متصفحاً حديثاً عبر HTTPS.');
       }
@@ -123,10 +124,14 @@
       if (typeof root.btoa !== 'function') throw new Error('متصفحك لا يدعم ترميز PKCE المطلوب.');
       const challenge = root.btoa(binary).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
       storage.setItem(verifierKey, verifier);
+      storage.setItem(verifierTypeKey, flowType || 'session');
       return challenge;
     }
 
-    function clearPkceVerifier() { storage.removeItem(verifierKey); }
+    function clearPkceVerifier() {
+      storage.removeItem(verifierKey);
+      storage.removeItem(verifierTypeKey);
+    }
 
     function redirectPath(path, redirectTo) {
       return redirectTo ? path + '?redirect_to=' + encodeURIComponent(redirectTo) : path;
@@ -139,7 +144,7 @@
     async function signUp(input) {
       const values = input || {};
       validateCredentials(values.email, values.password);
-      const challenge = await createPkceChallenge();
+      const challenge = await createPkceChallenge('signup');
       try {
         const result = await request(redirectPath('/signup', values.emailRedirectTo), {
           method: 'POST',
@@ -227,7 +232,7 @@
       if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
         throw new Error('أدخل بريداً إلكترونياً صالحاً.');
       }
-      const challenge = await createPkceChallenge();
+      const challenge = await createPkceChallenge('recovery');
       try {
         await request(redirectPath('/recover', redirectTo), {
           method: 'POST',
@@ -293,7 +298,7 @@
             method: 'POST',
             body: JSON.stringify({ auth_code: code, code_verifier: verifier })
           });
-          const type = url.searchParams.get('type') || 'session';
+          const type = url.searchParams.get('type') || storage.getItem(verifierTypeKey) || 'session';
           const next = persist(result);
           clearPkceVerifier();
           cleanCallbackAddress(url);
