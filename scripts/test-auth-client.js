@@ -18,7 +18,7 @@ async function main() {
   const fakeFetch = async (url, init) => {
     calls.push({ url, init });
     const body = init.body ? JSON.parse(init.body) : null;
-    if (url.endsWith('/signup')) return response({ user: { id: 'user-1', email: body.email } });
+    if (url.includes('/signup')) return response({ user: { id: 'user-1', email: body.email } });
     if (url.includes('/token?grant_type=password')) return response(session('access-1', 'refresh-1', body.email));
     if (url.includes('/token?grant_type=refresh_token')) {
       refreshCount++;
