@@ -138,6 +138,13 @@ assert.equal(replay.status, 200, "retry of the same local project must not creat
 assert.equal(replay.data.item.id, row.id);
 assert.equal(replay.data.idempotent_replay, true);
 assert.equal(rows.length, 1, "idempotent retry must leave one remote row");
+const mismatchedReplay = await call("/api/v1/projects", {
+  method: "POST",
+  body: { ...project, name: "Different payload with same local ID" }
+});
+assert.equal(mismatchedReplay.status, 409, "same local ID with different content must not be silently treated as a successful retry");
+assert.equal(mismatchedReplay.data.error, "local_project_id_conflict");
+assert.equal(rows.length, 1, "mismatched retry must not create another remote row");
 
 const listA = await call("/api/v1/projects");
 assert.equal(listA.status, 200);
