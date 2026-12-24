@@ -122,7 +122,7 @@
       let binary = '';
       for (const byte of new Uint8Array(digest)) binary += String.fromCharCode(byte);
       if (typeof root.btoa !== 'function') throw new Error('متصفحك لا يدعم ترميز PKCE المطلوب.');
-      const challenge = root.btoa(binary).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+      const challenge = root.btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
       storage.setItem(verifierKey, verifier);
       storage.setItem(verifierTypeKey, flowType || 'session');
       return challenge;
