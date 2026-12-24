@@ -233,6 +233,10 @@
         user: null
       });
       const type = params.get('type');
+      // Remove bearer material from the address bar immediately after accepting the callback.
+      if (root.history && root.location && typeof root.history.replaceState === 'function') {
+        root.history.replaceState(root.history.state, '', root.location.pathname + root.location.search);
+      }
       emit(type === 'recovery' ? 'PASSWORD_RECOVERY' : 'SIGNED_IN', next);
       return { type: type || 'session', session: next };
     }
