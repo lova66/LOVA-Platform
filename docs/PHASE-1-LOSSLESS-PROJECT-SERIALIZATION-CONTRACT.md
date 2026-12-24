@@ -1,0 +1,96 @@
+# Phase 1 — local project serialization and cloud adapter contract
+
+**Status: source audit and implementation contract only. No frontend behavior changed.**
+
+## Current local persistence contract (verified in `app.js`)
+
+- Collection key: `lova-projects-v1`, JSON object keyed by generated project ID.
+- Legacy/current-project fallback key: `lova-project-v1`, a single project object.
+- Project IDs are generated as `p` + base-36 timestamp + random suffix.
+- Project object fields emitted by `currentProject()`:
+  - `name`: trimmed string, fallback `مشروع دون اسم`.
+  - `specialty`: selected specialty display value.
+  - `program`: selected program display value.
+  - `items`: deep clone of workspace items.
+  - `zoom`: current numeric zoom.
+  - `savedAt`: ISO timestamp.
+- `saveProject()` writes the collection and also writes the selected project to the legacy single-project key.
+- `openProject(id)` restores `items`, `zoom`, `name`, `specialty`, and `program`.
+- JSON export emits `currentProject()`.
+- JSON import currently validates base geometry and then reconstructs each item using only `x,y,w,h,name,color,kind`. This normalization drops any additional nested per-program metadata. That is a compatibility risk for project types that attach domain data to items.
+
+## Lossless adapter requirements
+
+A future cloud adapter must preserve all fields and unknown extension properties; it must not reduce project items to the base geometry fields.
+
+Minimum project envelope:
+
+```json
+{
+  "schemaVersion": 1,
+  "name": "string",
+  "specialty": "string",
+  "program": "string",
+  "items": [],
+  "zoom": 1,
+  "savedAt": "ISO-8601",
+  "extensions": {}
+}
+```
+
+The envelope above is a proposed versioned transport format, not a change to the existing local format. The adapter must map it reversibly to the existing local object and the remote `lova_projects.workspace_state` JSONB column.
+
+## Domain extension preservation
+
+The workspace contains program-specific item shapes. Existing test code already exercises or references examples including:
+
+- `cad` metadata on architecture FreeCAD items (shape, area, perimeter).
+- `qgis.geometry` and `qgis.properties` on GIS feature items.
+- `points` and other geometry extensions used by specialized drawing suites.
+- `kind` namespaces such as `interior-*`, `qgis-feature`, `scad-*`, and specialty-specific item kinds.
+
+These examples show why generic base-field reconstruction is not a safe cloud serialization strategy. Preserve arbitrary JSON-safe nested fields without interpreting or renaming them.
+
+## Compatibility and conflict rules
+
+1. Existing `lova-projects-v1` and `lova-project-v1` values remain readable.
+2. A migration to a versioned transport envelope must be additive; do not overwrite or delete the original local record during initial sync.
+3. Unknown `schemaVersion` values must be rejected safely or retained as opaque payloads; never silently coerce them.
+4. Unknown item properties must round-trip unchanged.
+5. Numeric geometry must retain its exact JSON number value; no unit conversion or coordinate rounding.
+6. `zoom` must be finite and within the current UI-supported range when restoring to the UI; do not mutate the stored raw value just because the renderer clamps it.
+7. Timestamps must be retained as strings; do not replace original `savedAt` during upload/download.
+8. Cloud IDs and local IDs must be mapped separately. Do not replace the local key with a remote UUID.
+9. Deleting a cloud copy must not silently delete the local copy. Explicit delete/sync state is needed.
+10. No last-write-wins policy until the product's conflict UX is approved. Version snapshots in `lova_project_versions` are previous-state snapshots (latest 20) and are not collaborative merge history.
+
+## Required tests before enabling cloud sync
+
+### Local round trip
+- Save -> read collection -> open -> export JSON -> import -> save -> compare deep JSON.
+- Verify legacy single-project fallback when collection key is absent.
+- Verify two projects do not overwrite each other.
+- Verify opening one project does not mutate another project's stored JSON.
+- Verify deleted cloud copy leaves local collection untouched.
+
+### Specialty extensions
+- Round-trip FreeCAD `cad` fields.
+- Round-trip QGIS nested geometry/properties.
+- Round-trip arbitrary unknown nested metadata on an item.
+- Round-trip empty projects and projects with large item arrays.
+- Reject invalid base geometry without dropping a valid existing local project.
+
+### Remote mapping
+- Map the entire project object to/from `workspace_state` without field loss.
+- Confirm `user_id` and `specialization_slug` are server-authoritative and not trusted from a client payload.
+- Preserve project identity and owner scoping.
+- Test quota enforcement and concurrent updates in an isolated database.
+- Test version snapshot trigger and restore behavior without direct client writes to `lova_project_versions`.
+
+## Explicit non-goals in this phase
+
+- No Supabase client added to the browser.
+- No Auth, upload, or sync UI enabled.
+- No new project API route invented.
+- No changes to the current local save/open/import/export behavior.
+- No claim that cloud persistence is live.
