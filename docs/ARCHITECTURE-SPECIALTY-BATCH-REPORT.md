@@ -42,4 +42,12 @@ The acceptance branch now:
 
 CI passed on head `56a3b5143027191ac4796edec917937ebfb45002` for both push run [51685708746](https://github.com/lova66/LOVA-Platform/actions/runs/51685708746) and pull-request run [51685713150](https://github.com/lova66/LOVA-Platform/actions/runs/51685713150).
 
-**Verification boundary:** these are Node.js syntax and custom VM/DOM-harness tests. They do not prove browser rendering, pointer interaction, image-load timing, or a full save-close-reopen browser journey. ARCHITECT therefore remains under acceptance review until browser-level verification is performed.
+**Browser acceptance — 2026-12-25**
+
+A real headless Chromium test was added with Playwright 1.58.2. It drives pointer input on the visible Krita canvas, saves the resulting PNG as a project item, saves the project to browser local storage, reloads the page, verifies the selected Architecture/Krita workspace is restored, and instruments the shared canvas renderer to confirm that the restored PNG image is passed to `CanvasRenderingContext2D.drawImage`.
+
+The browser journey passed on head `b71f869cd1746ee2bb43fc203da14e8a08bd671f`:
+- [CI run 646](https://github.com/lova66/LOVA-Platform/actions/runs/51686431217) — `validate` passed and `browser-acceptance` passed.
+- The browser assertion observes the actual renderer's drawImage call for the restored data URL; it does not assert pixel-perfect output or image fidelity.
+
+**Current acceptance boundary:** Krita's save/reload/render journey is now browser-verified. This does not certify the full Architecture specialty, every tool path, engineering correctness, or parity with the named commercial applications. The other Architecture module checks remain a mix of custom VM/DOM-harness tests and feature-specific assertions. ARCHITECT remains open for broader program-by-program acceptance and owner review.
