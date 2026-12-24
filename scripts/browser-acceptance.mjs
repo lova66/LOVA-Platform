@@ -121,8 +121,8 @@ try {
     } else if (filename.endsWith('.svg')) {
       assert.match(content, /^<svg[\s>]/, 'SVG export must have an SVG root element');
     } else if (filename.endsWith('.scad')) {
-      assert.match(content, /square\s*\\(/, 'SCAD export must preserve source geometry');
-      assert.match(content, /circle\s*\\(/, 'SCAD export must preserve source geometry');
+      assert.match(content, /square\s*\(/, 'SCAD export must preserve source geometry');
+      assert.match(content, /circle\s*\(/, 'SCAD export must preserve source geometry');
     } else if (filename.endsWith('.png')) {
       assert.deepEqual([...bytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10],
         'PNG export must have a valid PNG signature');
