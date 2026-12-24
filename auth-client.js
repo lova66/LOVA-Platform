@@ -293,10 +293,10 @@
             method: 'POST',
             body: JSON.stringify({ auth_code: code, code_verifier: verifier })
           });
+          const type = url.searchParams.get('type') || 'session';
           const next = persist(result);
           clearPkceVerifier();
           cleanCallbackAddress(url);
-          const type = url.searchParams.get('type') || 'session';
           emit(type === 'recovery' ? 'PASSWORD_RECOVERY' : 'SIGNED_IN', next);
           return { type, session: next };
         } catch (error) {
