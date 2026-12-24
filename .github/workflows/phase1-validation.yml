@@ -1,0 +1,162 @@
+name: LOVA Phase 1 baseline validation
+# The project checks include versioned serializer round-trip regression coverage.
+# Keep cache-version assertions synchronized with sw.js.
+# Run the full suite after project lifecycle regression changes.
+# Include full workspace v2-to-v3 adapter compatibility checks.
+# Revalidate the documented remote project row mapping.
+# Test that the current local collection key remains separate from the workspace project object.
+# Validate the pure remote row adapter and ensure server-owned fields are omitted.
+# Run isolated auth, ownership, idempotency, and optimistic concurrency tests for project routes.
+# Validate the gated project API module and its security lifecycle regression suite.
+# Keep fake PostgREST eq-filter parsing aligned with URLSearchParams.
+# Re-run the project API suite after correcting the fixture query decoder.
+# Ensure duplicate local-ID requests with different payloads return a conflict.
+# Reconstruct the verified project RLS, version trigger, and quota boundary in disposable PostgreSQL.
+# Revalidate the corrected project RLS SQL fixture template.
+# Recheck soft-delete idempotency and prevent accidental project resurrection.
+# Ensure the API mock honors PostgREST deleted-status filters.
+# Revalidate the latest soft-delete contract documentation and route behavior.
+# Assert the Edge Function dispatcher is wired to the feature-gated RLS-only project module.
+# Regression: JSONB object-key order must not turn a safe create retry into a false conflict.
+# Regression: concurrent creates with one local ID must converge on one project row.
+# Test same-account folder parent integrity against disposable PostgreSQL.
+
+on:
+  push:
+    branches:
+      - phase-1/engineering-baseline
+  pull_request:
+    branches:
+      - lova-development
+    paths:
+      - "index.html"
+      - "styles.css"
+      - "*.js"
+      - "manifest.webmanifest"
+      - "docs/**"
+      - "scripts/**"
+      - "supabase/functions/lova-api/**"
+      - ".github/workflows/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lova-phase1-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate existing LOVA baseline
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check every root JavaScript file
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(./*.js)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No root JavaScript files were found."
+            exit 1
+          fi
+          for file in "${files[@]}"; do
+            echo "Checking ${file}"
+            node --check "${file}"
+          done
+          node --check sw.js
+
+      - name: Validate PWA manifest JSON
+        run: node -e "JSON.parse(require('node:fs').readFileSync('manifest.webmanifest', 'utf8'))"
+
+      - name: Run LOVA project checks
+        run: node scripts/check.js
+
+      - name: Test isolated LOVA Auth client
+        run: node scripts/test-auth-client.js
+
+      - name: Test isolated LOVA project sync client
+        run: node scripts/test-project-sync.js
+
+      - name: Test LOVA account page integration
+        run: node scripts/test-account-page.js
+
+      - name: Audit preserved deployed Edge API v49 snapshot
+        run: node scripts/audit-edge-v49.js
+
+      - name: Test repaired storage route dispatcher
+        run: node scripts/test-storage-route-repair.js
+
+      - name: Test gated RLS-first project API lifecycle
+        run: |
+          node --check supabase/functions/lova-api/project-api.mjs
+          node scripts/test-project-api.mjs
+
+      - name: Validate proposed ACL migration scope
+        run: node scripts/test-acl-proposal.js
+
+      - name: Pin recovered historical ACL migration
+        run: node scripts/test-recovered-acl-migration.js
+
+      - name: Check patch whitespace
+        run: git diff --check
+
+  acl-postgres-integration:
+    name: Execute ACL proposal in disposable PostgreSQL 17
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Execute and verify proposed ACL SQL against disposable PostgreSQL
+        run: node scripts/test-acl-proposal-postgres.js
+
+      - name: Test per-user local project ID index proposal
+        run: node scripts/test-project-local-id-index-postgres.js
+
+      - name: Test project RLS ownership, version trigger, and quota lifecycle
+        run: node scripts/test-project-rls-postgres.js
+
+      - name: Test storage folder parent tenant-isolation proposal
+        run: node scripts/test-storage-folder-tenant-fk-postgres.js
+
+      - name: Check patch whitespace
+        run: git diff --check

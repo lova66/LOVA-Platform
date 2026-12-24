@@ -3,6 +3,141 @@ const assert=require('node:assert/strict');
 const vm=require('node:vm');
 class TestElement{constructor(tag){this.tagName=tag;this.children=[];this.attributes={};this.listeners={};this.value='';this.textContent='';this.style={};this.files=[];this.classList={add(){},remove(){}};}setAttribute(k,v){this.attributes[k]=v;this[k]=v;}append(...nodes){this.children.push(...nodes);}appendChild(n){this.children.push(n);return n;}add(n){this.children.push(n);if(this.value===''&&n&&n.value!==undefined)this.value=n.value;}replaceChildren(...nodes){this.children=[...nodes];}addEventListener(k,f){(this.listeners[k]??=[]).push(f);}click(){for(const f of this.listeners.click||[])f();}getContext(){return new Proxy({},{get:(o,k)=>k==='measureText'?()=>({width:0}):(o[k]??(()=>{})),set:(o,k,v)=>(o[k]=v,true)});}getBoundingClientRect(){return{left:0,top:0,width:900,height:560};}toDataURL(){return'data:image/png;base64,';}remove(){} }
 const html=fs.readFileSync('index.html','utf8'),app=fs.readFileSync('app.js','utf8'),sw=fs.readFileSync('sw.js','utf8');assert(app.includes("ctx.fill('evenodd')")&&app.includes('addPaths'),'Workspace GIS renderer must preserve multipart boundaries and polygon holes');const appSource=fs.readFileSync('app.js','utf8');for(const kind of ['interior-sketch-rect','interior-sketch-circle','interior-vector','interior-image-layer','interior-krita-raster','interior-material','landscape-path','landscape-raster-stats','landscape-vector','landscape-feature','scad-polygon'])assert(appSource.includes(kind),'Workspace renderer missing '+kind);
+
+const serializationSandbox={window:{}};
+vm.runInNewContext(fs.readFileSync('project-serialization.js','utf8'),serializationSandbox);
+const serialization=serializationSandbox.window.LOVA_PROJECT_SERIALIZATION;
+const richProject={name:'Metadata round-trip',specialty:'ARCHITECT',program:'FreeCAD',zoom:1.35,items:[
+ {x:1,y:2,w:30,h:40,name:'CAD sketch',color:'#123456',kind:'freecad-rect',cad:{shape:'rectangle',area:1200,perimeter:140,units:'mm'},custom:{nested:{revision:7}}},
+ {x:5,y:6,w:70,h:80,name:'GIS polygon',color:'#abcdef',kind:'qgis-feature',qgis:{geometry:{type:'Polygon',coordinates:[[[0,0],[4,0],[4,3],[0,3],[0,0]]]},properties:{zone:'A',owner:'LOVA'}}},
+ {x:9,y:10,w:11,h:12,name:'Raster layer',kind:'interior-krita-raster',raster:'data:image/png;base64,AAAA',interior:{layer:{opacity:0.65,blend:'multiply'}}}
+]};
+const restored=serialization.importProject(JSON.parse(JSON.stringify(richProject)),'fallback','#687342');
+assert.equal(JSON.stringify(restored.items.map(it=>it.cad||it.qgis||it.interior)),JSON.stringify(richProject.items.map(it=>it.cad||it.qgis||it.interior)),'JSON import must preserve nested CAD, GIS, and raster metadata');
+assert.equal(restored.items[0].custom.nested.revision,7,'Unknown nested extension fields must survive import');
+assert.equal(restored.items[0].x,1,'Shared geometry must remain numeric after normalization');
+assert.equal(restored.items[0].color,'#123456','Valid user-selected colors must remain intact');
+assert.equal(restored.zoom,1.35,'Project zoom must survive import');
+assert.equal(restored.specialty,'ARCHITECT');assert.equal(restored.program,'FreeCAD');
+assert.throws(()=>serialization.importProject({items:[{x:0,y:0,w:0,h:1,name:'bad'}]},'bad','#000000'),'Invalid geometry must be rejected');
+assert.throws(()=>serialization.importProject({items:[{x:0,y:0,w:1,h:1,name:'x'.repeat(121)}]},'bad','#000000'),'Overlong item names must be rejected');
+
+const deletionCollection={
+  older:{name:'Older project',savedAt:'2026-12-20T10:00:00.000Z',items:[{name:'old'}]},
+  newer:{name:'Newer project',savedAt:'2026-12-24T10:00:00.000Z',items:[{name:'new'}]}
+};
+const deleteOlder=serialization.removeProjectFromCollection(deletionCollection,'older');
+assert.deepEqual(JSON.parse(JSON.stringify(deleteOlder.projects)),{newer:deletionCollection.newer},'Deleting one project must preserve other saved projects');
+assert.equal(deleteOlder.latestProject.name,'Newer project','Legacy fallback must point to the newest remaining project');
+assert.equal(Object.keys(deletionCollection).length,2,'Project deletion helper must not mutate the source collection');
+const deleteNewest=serialization.removeProjectFromCollection(deletionCollection,'newer');
+assert.deepEqual(JSON.parse(JSON.stringify(deleteNewest.projects)),{older:deletionCollection.older},'Deleting newest project must retain the older project');
+assert.equal(deleteNewest.latestProject.name,'Older project','Legacy fallback must move to the newest remaining project');
+const deleteLast=serialization.removeProjectFromCollection({only:{name:'Only project',savedAt:'2026-12-24T12:00:00.000Z'}},'only');
+assert.deepEqual(JSON.parse(JSON.stringify(deleteLast.projects)),{},'Deleting the last project must leave an empty collection');
+assert.equal(deleteLast.latestProject,null,'Deleting the last project must clear the legacy fallback');
+assert.throws(()=>serialization.removeProjectFromCollection([], 'x'),'Invalid collection input must be rejected');
+assert.throws(()=>serialization.removeProjectFromCollection({}, ''),'Invalid project IDs must be rejected');
+const legacyWorkspaceState={
+  version:2,
+  local_project_id:'local-project-42',
+  project:{
+    id:'local-project-42',
+    name:'Legacy full workspace',
+    specialty:'INTERIOR',
+    drawing:'legacy-drawing-string:do-not-parse',
+    decor3d:{objects:[{id:'chair-1',material:{roughness:0.4}}]},
+    tasks:[{id:'task-1',done:false,custom:{priority:2}}],
+    notes:'keep these notes',
+    cloudAssetCache:{assetA:{status:'cached'}},
+    remoteId:'opaque-remote-id',
+    remoteSyncedAt:'2026-12-20T10:00:00.000Z',
+    remoteSyncedLocalUpdatedAt:'2026-12-20T09:59:00.000Z'
+  },
+  legacyWrapperFlag:{source:'v2',retain:true}
+};
+const readLegacyWorkspace=serialization.fromWorkspaceState(JSON.parse(JSON.stringify(legacyWorkspaceState)));
+assert.equal(readLegacyWorkspace.sourceVersion,2,'Existing workspace wrapper version 2 must remain readable');
+assert.equal(readLegacyWorkspace.project.drawing,legacyWorkspaceState.project.drawing,'Legacy drawing strings must not be parsed or rewritten');
+assert.equal(readLegacyWorkspace.project.remoteId,legacyWorkspaceState.project.remoteId,'Legacy remote metadata must be preserved as opaque project data');
+assert.equal(readLegacyWorkspace.project.decor3d.objects[0].material.roughness,0.4,'Nested 3D metadata must survive workspace decoding');
+assert.equal(readLegacyWorkspace.project.tasks[0].custom.priority,2,'Task extensions must survive workspace decoding');
+assert.equal(readLegacyWorkspace.wrapperExtensions.legacyWrapperFlag.retain,true,'Unknown wrapper extensions must survive workspace decoding');
+const upgradedWorkspace=serialization.toWorkspaceState(readLegacyWorkspace.project,readLegacyWorkspace.localProjectId,readLegacyWorkspace.wrapperExtensions);
+assert.equal(upgradedWorkspace.version,3,'New full workspace writes must use wrapper version 3');
+assert.equal(upgradedWorkspace.project.drawing,legacyWorkspaceState.project.drawing,'Workspace v3 must preserve the legacy drawing string exactly');
+const restoredWorkspace=serialization.fromWorkspaceState(JSON.parse(JSON.stringify(upgradedWorkspace)));
+assert.deepEqual(JSON.parse(JSON.stringify(restoredWorkspace.project)),legacyWorkspaceState.project,'Workspace v2-to-v3 adapter must preserve the entire project object');
+assert.deepEqual(JSON.parse(JSON.stringify(restoredWorkspace.wrapperExtensions)),legacyWorkspaceState.legacyWrapperFlag?{legacyWrapperFlag:legacyWorkspaceState.legacyWrapperFlag}:{},'Workspace wrapper extensions must round-trip');
+assert.throws(()=>serialization.fromWorkspaceState({...legacyWorkspaceState,version:99}),'Unknown workspace wrapper versions must be rejected');
+assert.throws(()=>serialization.toWorkspaceState({...legacyWorkspaceState.project,id:'different-id'},'local-project-42'),'Mismatched local project IDs must be rejected');
+assert.throws(()=>serialization.toWorkspaceState({id:'local-project-42',fn(){return true;}},'local-project-42'),'Non-JSON workspace project data must be rejected');
+// The current local app stores the stable project ID as the collection key, not inside currentProject().
+const localAppProject={
+  name:'Project from currentProject()',
+  specialty:'الهندسة المعمارية',
+  program:'CAD',
+  items:[{x:1,y:2,w:3,h:4,kind:'arch-wall',cad:{area:12}}],
+  zoom:1.25,
+  savedAt:'2026-12-24T12:00:00.000Z'
+};
+assert.equal(Object.prototype.hasOwnProperty.call(localAppProject,'id'),false,'Current local project payload must not be assumed to contain its collection ID');
+const localAppWorkspace=serialization.toWorkspaceState(localAppProject,'p-local-collection-key-123');
+assert.equal(localAppWorkspace.local_project_id,'p-local-collection-key-123','Collection key must be stored as the wrapper local ID');
+assert.equal(Object.prototype.hasOwnProperty.call(localAppWorkspace.project,'id'),false,'Adapter must not inject a synthetic project.id into existing local project data');
+const localAppRestored=serialization.fromWorkspaceState(JSON.parse(JSON.stringify(localAppWorkspace)));
+assert.equal(localAppRestored.localProjectId,'p-local-collection-key-123','Restoration must return the original collection key separately');
+assert.deepEqual(JSON.parse(JSON.stringify(localAppRestored.project)),localAppProject,'Current local project shape must round-trip without adding or dropping fields');
+const remotePayload=serialization.toRemoteProjectPayload(localAppProject,'p-local-collection-key-123',{
+  creationMode:'professional',
+  status:'active',
+  specializationSlug:null
+});
+assert.equal(remotePayload.name,localAppProject.name,'Remote row name must come from the project');
+assert.equal(remotePayload.description,'','Missing local description must map to the database empty-string default');
+assert.equal(remotePayload.creation_mode,'professional');
+assert.equal(remotePayload.status,'active');
+assert.equal(remotePayload.specialization_slug,null,'Unmapped specialty must remain null rather than guessing from a display label');
+assert.equal(remotePayload.workspace_state.local_project_id,'p-local-collection-key-123');
+assert.equal(Object.prototype.hasOwnProperty.call(remotePayload,'user_id'),false,'Client adapter must never assign remote ownership');
+assert.equal(Object.prototype.hasOwnProperty.call(remotePayload,'id'),false,'Client adapter must never assign remote row identity');
+assert.equal(Object.prototype.hasOwnProperty.call(remotePayload,'updated_at'),false,'Client adapter must never assign server timestamps');
+assert.throws(()=>serialization.toRemoteProjectPayload(localAppProject,'p-local-collection-key-123',{creationMode:'auto',status:'active',specializationSlug:null}),'Unsupported creation mode must be rejected');
+assert.throws(()=>serialization.toRemoteProjectPayload(localAppProject,'p-local-collection-key-123',{creationMode:'professional',status:'active'}),'Specialty mapping must be explicit, including explicit null');
+assert.throws(()=>serialization.toRemoteProjectPayload({...localAppProject,name:' '.repeat(3)},'p-local-collection-key-123',{creationMode:'professional',status:'active',specializationSlug:null}),'Blank remote project names must be rejected');
+const remoteRowFixture={
+  id:'11111111-2222-4333-8444-555555555555',
+  updated_at:'2026-12-24T12:30:00.000Z',
+  name:remotePayload.name,
+  description:remotePayload.description,
+  creation_mode:remotePayload.creation_mode,
+  status:remotePayload.status,
+  specialization_slug:remotePayload.specialization_slug,
+  workspace_state:remotePayload.workspace_state
+};
+const remoteRestored=serialization.fromRemoteProjectRow(JSON.parse(JSON.stringify(remoteRowFixture)));
+assert.equal(remoteRestored.remoteId,remoteRowFixture.id,'Remote row UUID must be returned separately');
+assert.equal(remoteRestored.localProjectId,'p-local-collection-key-123','Remote adapter must retain the local collection key');
+assert.deepEqual(JSON.parse(JSON.stringify(remoteRestored.project)),localAppProject,'Remote row adapter must restore the complete local project payload');
+assert.equal(remoteRestored.updatedAt,remoteRowFixture.updated_at,'Server updated_at must be returned as the concurrency token');
+assert.throws(()=>serialization.fromRemoteProjectRow({...remoteRowFixture,creation_mode:'automatic-ish'}),'Invalid remote creation mode must be rejected');
+const transportSource={...richProject,savedAt:'2026-12-24T12:34:56.000Z',customTopLevel:{source:'legacy',revision:3},extensions:{vendor:{flag:true}}};
+const transport=serialization.toTransportEnvelope(transportSource);
+assert.equal(transport.schemaVersion,1,'Transport envelope must declare schema version 1');
+assert.equal(transport.savedAt,transportSource.savedAt,'Transport envelope must preserve the original savedAt string');
+assert.equal(transport.extensions.topLevel.customTopLevel.revision,3,'Unknown top-level project fields must move into extensions');
+assert.equal(transport.extensions.project.vendor.flag,true,'Existing extension fields must survive envelope creation');
+const restoredTransport=serialization.fromTransportEnvelope(JSON.parse(JSON.stringify(transport)));
+assert.deepEqual(JSON.parse(JSON.stringify(restoredTransport)),JSON.parse(JSON.stringify(transportSource)),'Versioned envelope must round-trip all project fields without loss');
+const emptyTransport=serialization.toTransportEnvelope({name:'Empty',specialty:'ARCHITECT',program:'FreeCAD',items:[],zoom:1,savedAt:'legacy-time'});
+assert.equal(emptyTransport.items.length,0,'Empty projects must be transportable');
+assert.throws(()=>serialization.fromTransportEnvelope({...transport,schemaVersion:2}),'Unknown transport schema versions must be rejected');
+assert.throws(()=>serialization.toTransportEnvelope({...richProject,zoom:Infinity}),'Non-finite zoom must be rejected from transport');
+assert.throws(()=>serialization.fromTransportEnvelope({...transport,extensions:{name:'shadow'}}),'Extensions must not shadow reserved envelope fields');
+assert.throws(()=>serialization.toTransportEnvelope({...richProject,items:[{...richProject.items[0],unsupported:()=>{}}]}),'Non-JSON item payloads must be rejected');
+
+console.log('PASS: lossless LOVA JSON import preserves CAD/GIS/raster and unknown nested metadata while validating geometry.');
+
 const catalogSandbox={window:{}};vm.runInNewContext(fs.readFileSync('specialties.js','utf8'),catalogSandbox);const catalog=catalogSandbox.window.LOVA_CATALOG;
 const externalSandbox={window:{}};vm.runInNewContext(fs.readFileSync('external-tools.js','utf8'),externalSandbox);const external=externalSandbox.window.LOVA_EXTERNAL_TOOLS;
 assert.equal(catalog.length,24,'LOVA must contain exactly 24 specialties');
@@ -21,8 +156,13 @@ assert(mapped.every(g=>catalog.some(s=>s.id===g.lova_specialty_id)),'Mapped exte
 assert(unmapped.every(g=>['landscape','agriculture','game-development','transport-automotive'].includes(g.slug)),'Only known unmatched groups may remain unmapped');
 for(const required of ['./styles.css','./app.js','./manifest.webmanifest','./icons/lova.svg','./architecture-suite.js','./interior-suite.js','./landscape-suite.js'])assert(sw.includes(required),'Missing offline asset '+required);
 for(const file of ['architecture-suite.js','interior-suite.js','landscape-suite.js'])assert(html.includes(file),'Missing script include '+file);
-assert(sw.includes('lova-static-v60'),'Offline cache must be versioned for the three-specialty work');
+assert(sw.includes('lova-static-v68'),'Offline cache must be versioned for the account/auth and gated sync assets');
+assert(sw.includes("'./project-sync.js'"),'Offline cache must include the gated project sync adapter');
+assert(html.includes('<script src="project-sync.js"></script>'),'Workspace must load the isolated project sync adapter after serialization');
+assert(html.includes('<script src="auth-config.js"></script>')&&html.includes('<script src="auth-client.js"></script>'),'Workspace must load the gated Auth factory without creating a session');
+assert(sw.includes("'./project-serialization.js'"),'Offline cache must include the lossless project import helper');
 assert(app.includes('localStorage.setItem(projectsKey,JSON.stringify(all))'),'Project save must write the project collection to local device storage');
+assert(app.includes('removeProjectFromCollection(p,id)')&&app.includes("else localStorage.removeItem('lova-project-v1')"),'Deleting the last saved project must clear the legacy single-project fallback');
 assert(app.includes('function openProject(id)')&&app.includes('items=p.items'),'Saved projects must restore project items when opened');
 assert(app.includes("specialty.id === 'landscape' && programName && window.LOVA_LANDSCAPE_SUITE"),'Landscape suite must mount in the shared workbench');
 function makeRuntime(file,key){const blobs=[];const sandbox={window:{},document:{createElement:t=>new TestElement(t),body:new TestElement('body')},Option:function(text,value){this.text=text;this.value=value;},Blob:function(parts,options){this.parts=parts;this.type=options?.type||'';blobs.push(this);},URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},alert(){},setTimeout(){}};vm.runInNewContext(fs.readFileSync(file,'utf8'),sandbox);return{suite:sandbox.window[key],blobs};}
