@@ -127,10 +127,40 @@ try {
       assert.deepEqual([...bytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10],
         'PNG export must have a valid PNG signature');
     }
+    return content;
   };
   const architecturePrograms = [
     ['Blender', async () => { await page.getByRole('button', { name: 'إضافة للمشهد', exact: true }).click(); await expectDownload('تصدير OBJ', 'lova-scene.obj'); }],
-    ['FreeCAD', async () => { await page.getByRole('button', { name: 'إنشاء Sketch', exact: true }).click(); await expectDownload('تصدير Sketch إلى DXF R12', 'lova-parametric-sketch.dxf'); }],
+    ['FreeCAD', async () => {
+      const fields = page.locator('.arch-suite-panel input');
+      await fields.nth(0).fill('600');
+      await fields.nth(1).fill('400');
+      await fields.nth(2).fill('100');
+      await fields.nth(3).fill('200');
+      await page.getByRole('button', { name: 'إنشاء Sketch', exact: true }).click();
+      const dxf = await expectDownload('تصدير Sketch إلى DXF R12', 'lova-parametric-sketch.dxf');
+      const lines = dxf.trim().split(/\\r?\\n/);
+      const entities = [];
+      let current = null;
+      for (let i = 0; i + 1 < lines.length; i += 2) {
+        const code = lines[i].trim(), value = lines[i + 1].trim();
+        if (code === '0') {
+          if (current) entities.push(current);
+          current = { type: value, fields: {} };
+        } else if (current) {
+          current.fields[code] = value;
+        }
+      }
+      if (current) entities.push(current);
+      const exportedLines = entities.filter(entity => entity.type === 'LINE')
+        .map(entity => ['10', '20', '11', '21'].map(code => Number(entity.fields[code])));
+      assert.deepEqual(exportedLines, [
+        [100, 200, 700, 200],
+        [700, 200, 700, 600],
+        [700, 600, 100, 600],
+        [100, 600, 100, 200]
+      ], 'FreeCAD DXF must preserve the 600×400 mm rectangle at origin 100,200');
+    }],
     ['BlenderBIM / Bonsai', async () => {
       await page.getByRole('button', { name: 'إضافة جدار', exact: true }).click();
       await page.getByRole('button', { name: 'إسناد بيانات BIM', exact: true }).click();
