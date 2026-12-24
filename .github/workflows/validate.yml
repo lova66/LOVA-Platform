@@ -20,3 +20,19 @@ jobs:
           node --check sw.js
       - name: Check project structure and required functions
         run: node scripts/check.js
+
+  browser-acceptance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned browser test runtime
+        run: |
+          npm init -y
+          npm install --no-save --package-lock=false playwright@1.58.2
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify Architecture Krita browser journey
+        run: node scripts/browser-acceptance.mjs
