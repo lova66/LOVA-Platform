@@ -109,3 +109,32 @@ The serializer now also exposes two pure functions for the future API boundary:
 The adapter intentionally does not emit `id`, `user_id`, or `updated_at`; these are server/database-controlled. It requires explicit `creationMode`, `status`, and `specializationSlug` options. Passing `specializationSlug: null` is an explicit "unmapped" state; it does not guess from a specialty display label. Any non-null slug still requires server-side active-catalog validation and PostgreSQL foreign-key enforcement.
 
 Tests cover the current frontend project shape, unmapped specialty handling, enum/name validation, omission of server-owned fields, row read-back, and separation of local versus remote identity. These functions are not connected to Supabase or an HTTP endpoint.
+
+
+## Phase 1 implementation status — gated handler added
+
+A separate Edge Function module now implements the proposed user project routes and is wired into the branch's `lova-api` dispatcher:
+
+- `GET /api/v1/projects`: caller-owned non-deleted projects.
+- `POST /api/v1/projects`: create or replay by the caller's local project ID.
+- `GET /api/v1/projects/:id`: read one owned project.
+- `POST /api/v1/projects/:id/save`: optimistic save using exact `If-Match: <updated_at>`.
+- `POST /api/v1/projects/:id/archive`: optimistic archive.
+- `POST /api/v1/projects/:id/delete`: optimistic soft delete.
+
+Security and lifecycle properties implemented in the handler:
+- Every route validates the bearer token through the existing Auth `getUser` helper.
+- Project-table REST calls forward the verified caller's bearer token and the public anon key. They do not use the service-role key.
+- The server derives `user_id` from the verified user; unexpected payload fields (including client-supplied identity/owner fields) are rejected.
+- Active specialty slugs are checked through the catalog; explicit null is accepted for an unmapped legacy specialty.
+- Create retries first look up `(verified user_id, workspace_state.local_project_id)`; a unique-index race re-reads the winner.
+- Save/archive/delete use both project UUID, verified user ID, and the last-seen `updated_at`; stale writes return HTTP 409 with the current row where available.
+- Delete changes status to `deleted`; it does not physically delete the row or touch local browser data or Storage objects.
+- Request bodies are bounded to 2 MiB.
+- The handler is disabled unless the Edge Function environment explicitly sets `LOVA_PROJECT_API_ENABLED=true`.
+
+**Important deployment gate:** do not set that flag in production until the proposed per-user local-ID unique index has been reviewed and applied, full-schema RLS and trigger tests pass, the latest branch code is reviewed, and the owner explicitly approves activation. Without the unique index, concurrent first-time create requests can race and create duplicates. The feature flag is currently not enabled by this change.
+
+Added `scripts/test-project-api.mjs` to simulate auth, ownership, replay, cross-user access, optimistic concurrency, version-trigger passage, archive, and soft-delete. It also asserts the handler stays disabled by default. CI runs this test and checks the module syntax.
+
+This is implementation on the isolated Git branch only. The deployed Supabase Edge Function, production environment variables, database schema, existing projects, and frontend sync UI remain unchanged. The routes are not live for users.
