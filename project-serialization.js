@@ -4,9 +4,29 @@
   const ENVELOPE_VERSION = 1;
   const RESERVED = new Set(['schemaVersion', 'name', 'specialty', 'program', 'items', 'zoom', 'savedAt', 'extensions']);
 
+  function assertJsonSafe(value, seen) {
+    if (value === null || typeof value === 'string' || typeof value === 'boolean') return;
+    if (typeof value === 'number') {
+      if (!Number.isFinite(value)) throw new Error('non-finite JSON number');
+      return;
+    }
+    if (typeof value !== 'object') throw new Error('non-JSON value');
+    const visited = seen || new Set();
+    if (visited.has(value)) throw new Error('cyclic JSON value');
+    if (Object.getOwnPropertySymbols(value).length) throw new Error('symbol keys are not JSON-safe');
+    visited.add(value);
+    for (const key of Object.keys(value)) assertJsonSafe(value[key], visited);
+    visited.delete(value);
+  }
+
   function cloneJson(value, message) {
     let encoded;
-    try { encoded = JSON.stringify(value); } catch (_) { throw new Error(message || 'project is not JSON-safe'); }
+    try {
+      assertJsonSafe(value);
+      encoded = JSON.stringify(value);
+    } catch (_) {
+      throw new Error(message || 'project is not JSON-safe');
+    }
     if (typeof encoded !== 'string') throw new Error(message || 'project is not JSON-safe');
     try { return JSON.parse(encoded); } catch (_) { throw new Error(message || 'project is not JSON-safe'); }
   }
