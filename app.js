@@ -755,11 +755,11 @@
       ];
     }else if(action==='arch-plan'){
       batch=[
-        add(startX,startY,560,390,'حدود المخطط · 14 × 10 م','#eee7d7','arch-room'),
+        add(startX,startY,560,400,'حدود المخطط · 14 × 10 م','#eee7d7','arch-room'),
         add(startX,startY,560,12,'جدار خارجي شمالي','#687342','arch-wall'),
-        add(startX,startY+378,560,12,'جدار خارجي جنوبي','#687342','arch-wall'),
-        add(startX,startY,12,390,'جدار خارجي غربي','#687342','arch-wall'),
-        add(startX+548,startY,12,390,'جدار خارجي شرقي','#687342','arch-wall'),
+        add(startX,startY+388,560,12,'جدار خارجي جنوبي','#687342','arch-wall'),
+        add(startX,startY,12,400,'جدار خارجي غربي','#687342','arch-wall'),
+        add(startX+548,startY,12,400,'جدار خارجي شرقي','#687342','arch-wall'),
         add(startX+250,startY+12,10,170,'فاصل داخلي 1','#687342','arch-wall'),
         add(startX+12,startY+180,536,10,'فاصل داخلي 2','#687342','arch-wall'),
         add(startX+390,startY+190,10,188,'فاصل داخلي 3','#687342','arch-wall'),
@@ -767,13 +767,13 @@
         add(startX+30,startY+45,190,110,'معيشة · 4.75 × 2.75 م','#d7dfc5','arch-room'),
         add(startX+280,startY+45,220,110,'غرفة نوم · 5.5 × 2.75 م','#eee7d7','arch-room'),
         add(startX+30,startY+215,190,130,'مطبخ · 4.75 × 3.25 م','#e7d6bd','arch-room'),
-        add(startX+280,startY+215,95,130,'حمام · 2.4 × 3.25 م','#d9e4df','arch-room'),
+        add(startX+280,startY+215,96,130,'حمام · 2.4 × 3.25 م','#d9e4df','arch-room'),
         add(startX+410,startY+215,110,130,'غرفة · 2.75 × 3.25 م','#d7dfc5','arch-room'),
         add(startX+245,startY+180,52,10,'باب مدخل','#d47b3d','arch-door'),
         add(startX+250,startY+95,10,48,'باب داخلي','#d47b3d','arch-door'),
         add(startX+70,startY,100,12,'نافذة شمالية','#3d8290','arch-window'),
         add(startX+548,startY+250,12,80,'نافذة شرقية','#3d8290','arch-window'),
-        add(startX+20,startY+402,250,24,'مقياس تخطيطي توضيحي · الأبعاد بالمتر','#9a9b83','arch-note')
+        add(startX+20,startY+412,250,24,'مقياس تخطيطي توضيحي · الأبعاد بالمتر','#9a9b83','arch-note')
       ];
     }else if(action==='arch-room'){
       batch=[add(startX,startY,180,120,'مساحة جديدة · أدخل الاسم والأبعاد','#d7dfc5','arch-room')];
