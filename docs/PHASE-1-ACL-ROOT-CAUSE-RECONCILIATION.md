@@ -169,3 +169,18 @@ This snapshot clarifies two earlier count differences:
 The proposal's expected post-migration invariant is zero effective `TRUNCATE`, `TRIGGER`, `REFERENCES`, or `MAINTAIN` tables for both `anon` and `authenticated`, while the intended SELECT/INSERT/UPDATE/DELETE counts must remain unchanged unless a separately reviewed application requirement justifies a change. `service_role` is excluded from this revoke proposal.
 
 This is a read-only baseline; no grants, RLS policies, rows, or schema objects were modified.
+
+
+## RLS policy coverage cross-check (read-only, 2026-12-24)
+
+All 27 public tables have RLS enabled. Four tables have no RLS policies:
+- `lova_admin_audit_log`
+- `lova_admin_memberships`
+- `lova_payment_settings`
+- `lova_storage_oauth_states`
+
+A separate direct-ACL check found no `anon` or `authenticated` ACL entries on these four tables. They therefore remain service-side tables under the inspected grants; do not add permissive RLS policies merely to make the policy count nonzero.
+
+The other 23 tables have at least one RLS policy. RLS is enabled but not forced on these tables; owner/table-owner and service-role bypass behavior must be considered separately from API-role policy evaluation.
+
+The ACL regression gate must preserve this posture: no new direct API table grants on these four service-only tables, no broad policies added, and all current policy definitions retained unless an independently reviewed requirement changes them.
