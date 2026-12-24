@@ -1,6 +1,6 @@
 # LOVA Phase 1 — isolated Auth client foundation
 
-Status: PKCE implementation committed to `phase-1/engineering-baseline`; CI verification is pending. This is not a production activation.
+Status: Implemented and CI-verified on `phase-1/engineering-baseline`. This is not a production activation. Latest full validation: [GitHub Actions run 51625042027](https://github.com/lova66/LOVA-Platform/actions/runs/51625042027), both jobs successful.
 
 ## Scope
 
@@ -21,7 +21,7 @@ Status: PKCE implementation committed to `phase-1/engineering-baseline`; CI veri
 - The session adapter uses browser local storage by default. This is compatible with a static SPA but remains accessible to same-origin JavaScript; production UI integration must include a strict script/content-security policy and avoid untrusted HTML/script injection. A future server-hosted HttpOnly-cookie design would be a separate architecture change.
 - PKCE is implemented for email signup confirmation and password recovery. OAuth-provider sign-in and PKCE OAuth state/nonce handling are not implemented in this client and must not be exposed as supported features.
 - Supabase Auth email confirmation, allowed redirect URLs, password policy, SMTP deliverability, and recovery templates must be checked in the project dashboard before exposing sign-up/recovery in the public interface.
-- The auth client is loaded only by the standalone `account.html` page; the main workspace does not initialize auth. Account forms are wired to the client but remain unreachable while `enabled: false`.
+- `auth-config.js`, `auth-client.js`, and `project-sync.js` are loaded in dependency order by the main workspace, and `auth-config.js`, `auth-client.js`, and `account.js` are loaded by the standalone `account.html` page. Loading the factory does not create a session or make an Auth request. Account forms remain unreachable while `enabled: false`.
 - It does not authorize project CRUD or turn on remote project sync. The candidate project API remains separately feature-gated; local projects remain device-local.
 - No Supabase database, Auth settings, production secrets, deployed Edge Function, user account, or user data were changed.
 
@@ -29,21 +29,31 @@ Status: PKCE implementation committed to `phase-1/engineering-baseline`; CI veri
 
 `scripts/test-auth-client.js` covers configuration validation, credential validation, PKCE signup challenge generation and derivation, signup confirmation state, password sign-in, publishable-key headers, user lookup, PKCE recovery challenge generation and derivation, one-time code exchange and verifier binding, recovery type restoration, URL query cleanup, legacy fragment callback, password update, local sign-out, concurrent refresh serialization, and invalid-refresh cleanup. The test is wired into `.github/workflows/phase1-validation.yml`.
 
-## Next gated steps
+## Completed implementation steps
 
-1. Confirm the new CI run passes both the existing baseline and PostgreSQL jobs, including PKCE code exchange tests.
-2. Retrieve and verify the actual public publishable key from the existing Supabase project; never print it into user-facing logs. If it is not available, leave configuration unbound.
-3. Add a dedicated auth callback route/state in the current static UI, load the module only after configuration is present, and add sign-in/sign-up/recovery forms with accessible status handling.
-4. Verify the project's Auth email confirmation and redirect settings without changing production settings until approved.
-5. Test signup, confirmation, sign-in, refresh, recovery, password update, and logout using a disposable test account. Do not use the owner's account for initial tests.
-6. Only after Auth is verified should a separate, explicitly approved step connect authenticated sessions to the RLS-first remote project API.
+1. Confirmed branch CI passes baseline validation and disposable PostgreSQL 17 integration.
+2. Retrieved the existing project's public publishable key and placed it in `auth-config.js`; it is not a service-role key.
+3. Implemented PKCE S256 challenge creation, callback code exchange, recovery, password update, callback error cleanup, and URL scrubbing. OAuth-provider sign-in remains out of scope.
+4. Added the standalone account page and main-navigation entry, with forms held behind the disabled configuration gate.
+5. Added a gated project-sync adapter. It is not instantiated by the workspace and does not perform background or user-triggered sync.
+
+## Remaining activation gate
+
+1. Verify the actual published LOVA origin and add the exact account callback URL to Supabase Auth URL Configuration. Do not use a guessed GitHub Pages path.
+2. Confirm email confirmation is enabled and email autoconfirm is disabled for PKCE email signup. Confirm the email templates preserve the redirect destination and produce the expected PKCE callback.
+3. Confirm the password recovery template and redirect behavior.
+4. Review password security, leaked-password protection, SMTP deliverability, and rate limits.
+5. Test signup, confirmation, expired/used links, recovery, password update, sign-in, refresh, and sign-out using a disposable account on the published origin.
+6. Only after these checks should a separately approved change enable Auth or connect authenticated sessions to the RLS-first remote project API.
+
+The current Supabase management connection does not expose the Auth URL/email-template controls. No dashboard setting has been changed. Keep `enabled: false` until these checks are completed.
 
 ## Account page integration (gated)
 - Added `account.html`, `account.css`, and `account.js`; the main navigation links to the standalone responsive account page.
 - The page includes password sign-in, sign-up with matching-password validation, email recovery, password reset after a recovery callback, session display, and sign-out.
 - Signup and recovery redirects point back to the account page. The Auth adapter accepts an explicit signup `emailRedirectTo`.
 - Added `auth-config.js` with the existing project's public publishable key and `enabled: false`. The key is designed for browser exposure; it is not a service-role secret. The disabled gate is deliberate until Supabase dashboard Site URL, redirect allow-list, email confirmation, and recovery templates are verified.
-- Added the account page assets to the PWA static cache and incremented the cache version to `lova-static-v66`.
+- Added the account page assets to the PWA static cache; current cache version is `lova-static-v68`.
 - Added `scripts/test-account-page.js` and wired it into CI to assert the navigation, asset caching, disabled-by-default gate, callback/recovery wiring, password confirmation, mobile layout, and absence of service-role credentials in browser assets.
 - No live signup, sign-in, recovery, or session is possible while `enabled: false`; the page displays the setup status instead.
 
@@ -66,3 +76,12 @@ Before setting `LOVA_AUTH_CONFIG.enabled` to true, verify these settings in the 
 5. **Security:** enable leaked-password protection after reviewing the Auth password-security settings. The live security advisor currently reports this protection as disabled.
 
 The Supabase management connection available to this workflow does not expose the Auth URL/email-template controls. No dashboard setting has been changed. Keep `enabled: false` until these checks are completed.
+
+## Upstream references checked
+
+- [Supabase password-based Auth and PKCE email signup](https://supabase.com/docs/guides/auth/passwords)
+- [Supabase PKCE flow and one-time authorization code behavior](https://supabase.com/docs/guides/auth/sessions/pkce-flow)
+- [Supabase redirect URL configuration](https://supabase.com/docs/guides/auth/redirect-urls)
+- [Supabase email templates](https://supabase.com/docs/guides/auth/auth-email-templates)
+
+These references are implementation guidance only; the live LOVA project's Auth dashboard settings have not been read or changed.
