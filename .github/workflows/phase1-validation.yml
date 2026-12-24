@@ -68,5 +68,8 @@ jobs:
       - name: Validate proposed ACL migration scope
         run: node scripts/test-acl-proposal.js
 
+      - name: Pin recovered historical ACL migration
+        run: node scripts/test-recovered-acl-migration.js
+
       - name: Check patch whitespace
         run: git diff --check
