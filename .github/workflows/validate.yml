@@ -3,7 +3,7 @@ on:
   push:
     branches: [lova-development]
   pull_request:
-    branches: [main]
+    branches: [main, lova-development]
 jobs:
   validate:
     runs-on: ubuntu-latest
