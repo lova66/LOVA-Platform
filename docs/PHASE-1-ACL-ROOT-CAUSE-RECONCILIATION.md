@@ -184,3 +184,16 @@ A separate direct-ACL check found no `anon` or `authenticated` ACL entries on th
 The other 23 tables have at least one RLS policy. RLS is enabled but not forced on these tables; owner/table-owner and service-role bypass behavior must be considered separately from API-role policy evaluation.
 
 The ACL regression gate must preserve this posture: no new direct API table grants on these four service-only tables, no broad policies added, and all current policy definitions retained unless an independently reviewed requirement changes them.
+
+
+## Isolated PostgreSQL 17 execution — 2026-12-24
+
+The proposed ACL SQL was executed in a disposable PostgreSQL 17 service container in GitHub Actions (workflow run `51475811109`). The integration job completed successfully. The fixture created `anon`, `authenticated`, and `service_role`, granted the four targeted privileges to the two API roles on an existing fixture table, and established matching unsafe default privileges for `postgres` before executing the exact SQL block from `docs/proposed-migrations/20261224_revoke_unsafe_public_api_table_privileges.sql.md`.
+
+Assertions passed:
+- `anon` and `authenticated` no longer have TRUNCATE, TRIGGER, REFERENCES, or MAINTAIN on the existing fixture table.
+- SELECT, INSERT, UPDATE, and DELETE remain available to both API roles on that fixture table.
+- `service_role` retains its existing TRUNCATE and MAINTAIN privileges.
+- A table created after the default-privilege change does not inherit any of the four targeted privileges for `anon` or `authenticated`.
+
+This is a successful execution test of the proposal's PostgreSQL 17 syntax and intended ACL behavior in a disposable fixture. It is not a replay of the full Supabase schema or migration history; it does not test RLS CRUD policies, project/version triggers, Storage RPCs, Supabase platform-owned `supabase_admin` defaults, or application dependencies. Production remains unchanged. The proposal is still draft-only and must not be applied until full-schema isolated testing and owner approval.
