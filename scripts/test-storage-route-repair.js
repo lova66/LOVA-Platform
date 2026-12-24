@@ -9,11 +9,24 @@ assert(!source.includes('route.startsWith("/api/v1/storage/") || route.startsWit
 assert(source.indexOf('if (req.method === "GET" && route === "/api/v1/storage/status")') >
   source.indexOf('if (route.startsWith("/api/v1/media/"))'),
   'Explicit storage handlers must remain reachable after the media guard');
-assert(source.includes('const oauthMatch = route.match(/^\/api\/v1\/storage\/(box|dropbox)\/(connect|callback)$/)'),
-  'Exact Box/Dropbox OAuth routes must remain explicit');
+
+const oauthLine = source.split('\n').find(line => line.includes('const oauthMatch = route.match('));
+assert(oauthLine, 'Explicit OAuth route matcher must exist');
+const literal = oauthLine.match(/route\.match\((\/.*\/)\);/);
+assert(literal, 'OAuth route matcher must remain a regular-expression literal');
+const oauthPattern = new RegExp(literal[1].slice(1, literal[1].lastIndexOf('/')));
+for (const provider of ['box', 'dropbox']) {
+  for (const action of ['connect', 'callback']) {
+    const match = ('/api/v1/storage/' + provider + '/' + action).match(oauthPattern);
+    assert(match, provider + ' ' + action + ' route must match');
+    assert.equal(match[1], provider);
+    assert.equal(match[2], action);
+  }
+}
 assert(source.includes('return oauthMatch[2] === "connect"') &&
        source.includes('await finishStorageOAuth(provider, req)'),
   'OAuth callback must continue through its one-time-state handler');
+
 assert(source.includes('decodeURIComponent(cloudDownloadMatch[2])'),
   'Download must decode capture group 2 (file ID)');
 assert(!source.includes('decodeURIComponent(cloudDownloadMatch[3])'),
@@ -28,6 +41,9 @@ for (const provider of ['box', 'dropbox']) {
 }
 assert.throws(() => decodeURIComponent('%E0%A4%A'), URIError,
   'Malformed percent encoding must be rejected');
+const controlCheck = source.split('\n').find(line => line.includes('rawId.length > 512'));
+assert(controlCheck && controlCheck.includes('\\\\u0000-\\\\u001f\\\\u007f'),
+  'Decoded control-character rejection must remain in the handler');
 for (const bad of ['\r', '\n', '\0', '\x7f']) {
   assert(/[\u0000-\u001f\u007f]/.test(bad),
     'Control characters must be rejected from decoded file IDs');
