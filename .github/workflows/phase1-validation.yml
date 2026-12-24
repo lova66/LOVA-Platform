@@ -1,4 +1,5 @@
 name: LOVA Phase 1 baseline validation
+# The project checks include versioned serializer round-trip regression coverage.
 
 on:
   push:
