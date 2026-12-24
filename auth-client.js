@@ -128,12 +128,12 @@
 
     function clearPkceVerifier() { storage.removeItem(verifierKey); }
 
-    function pkcePath(path, redirectTo, challenge) {
-      const params = new URLSearchParams();
-      if (redirectTo) params.set('redirect_to', redirectTo);
-      params.set('code_challenge', challenge);
-      params.set('code_challenge_method', 's256');
-      return path + '?' + params.toString();
+    function redirectPath(path, redirectTo) {
+      return redirectTo ? path + '?redirect_to=' + encodeURIComponent(redirectTo) : path;
+    }
+
+    function pkceBody(values, challenge) {
+      return { ...values, code_challenge: challenge, code_challenge_method: 's256' };
     }
 
     async function signUp(input) {
@@ -141,13 +141,13 @@
       validateCredentials(values.email, values.password);
       const challenge = await createPkceChallenge();
       try {
-        const result = await request(pkcePath('/signup', values.emailRedirectTo, challenge), {
+        const result = await request(redirectPath('/signup', values.emailRedirectTo), {
           method: 'POST',
-          body: JSON.stringify({
+          body: JSON.stringify(pkceBody({
             email: values.email.trim(),
             password: values.password,
             data: values.metadata && typeof values.metadata === 'object' ? values.metadata : {}
-          })
+          }, challenge))
         });
         if (result.access_token && result.refresh_token) {
           clearPkceVerifier();
@@ -229,9 +229,9 @@
       }
       const challenge = await createPkceChallenge();
       try {
-        await request(pkcePath('/recover', redirectTo, challenge), {
+        await request(redirectPath('/recover', redirectTo), {
           method: 'POST',
-          body: JSON.stringify({ email: email.trim() })
+          body: JSON.stringify(pkceBody({ email: email.trim() }, challenge))
         });
       } catch (error) {
         clearPkceVerifier();
