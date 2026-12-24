@@ -72,6 +72,22 @@ assert.deepEqual(JSON.parse(JSON.stringify(restoredWorkspace.wrapperExtensions))
 assert.throws(()=>serialization.fromWorkspaceState({...legacyWorkspaceState,version:99}),'Unknown workspace wrapper versions must be rejected');
 assert.throws(()=>serialization.toWorkspaceState({...legacyWorkspaceState.project,id:'different-id'},'local-project-42'),'Mismatched local project IDs must be rejected');
 assert.throws(()=>serialization.toWorkspaceState({id:'local-project-42',fn(){return true;}},'local-project-42'),'Non-JSON workspace project data must be rejected');
+// The current local app stores the stable project ID as the collection key, not inside currentProject().
+const localAppProject={
+  name:'Project from currentProject()',
+  specialty:'الهندسة المعمارية',
+  program:'CAD',
+  items:[{x:1,y:2,w:3,h:4,kind:'arch-wall',cad:{area:12}}],
+  zoom:1.25,
+  savedAt:'2026-12-24T12:00:00.000Z'
+};
+assert.equal(Object.prototype.hasOwnProperty.call(localAppProject,'id'),false,'Current local project payload must not be assumed to contain its collection ID');
+const localAppWorkspace=serialization.toWorkspaceState(localAppProject,'p-local-collection-key-123');
+assert.equal(localAppWorkspace.local_project_id,'p-local-collection-key-123','Collection key must be stored as the wrapper local ID');
+assert.equal(Object.prototype.hasOwnProperty.call(localAppWorkspace.project,'id'),false,'Adapter must not inject a synthetic project.id into existing local project data');
+const localAppRestored=serialization.fromWorkspaceState(JSON.parse(JSON.stringify(localAppWorkspace)));
+assert.equal(localAppRestored.localProjectId,'p-local-collection-key-123','Restoration must return the original collection key separately');
+assert.deepEqual(JSON.parse(JSON.stringify(localAppRestored.project)),localAppProject,'Current local project shape must round-trip without adding or dropping fields');
 const transportSource={...richProject,savedAt:'2026-12-24T12:34:56.000Z',customTopLevel:{source:'legacy',revision:3},extensions:{vendor:{flag:true}}};
 const transport=serialization.toTransportEnvelope(transportSource);
 assert.equal(transport.schemaVersion,1,'Transport envelope must declare schema version 1');
