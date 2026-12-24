@@ -92,17 +92,27 @@ try {
   assert(rasterDraws > 0, 'Workspace renderer must draw the restored Krita raster image');
 
   // Exercise every Architecture program route in the real browser, not only the Krita path.
+  const expectDownload = async (label, filename) => {
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: label, exact: true }).click()
+    ]);
+    assert.equal(download.suggestedFilename(), filename,
+      'Unexpected exported filename for ' + label);
+  };
   const architecturePrograms = [
-    ['Blender', async () => page.getByRole('button', { name: 'إضافة للمشهد', exact: true }).click()],
-    ['FreeCAD', async () => page.getByRole('button', { name: 'إنشاء Sketch', exact: true }).click()],
+    ['Blender', async () => { await page.getByRole('button', { name: 'إضافة للمشهد', exact: true }).click(); await expectDownload('تصدير OBJ', 'lova-scene.obj'); }],
+    ['FreeCAD', async () => { await page.getByRole('button', { name: 'إنشاء Sketch', exact: true }).click(); await expectDownload('تصدير Sketch إلى DXF R12', 'lova-parametric-sketch.dxf'); }],
     ['BlenderBIM / Bonsai', async () => {
       await page.getByRole('button', { name: 'إضافة جدار', exact: true }).click();
       await page.getByRole('button', { name: 'إسناد بيانات BIM', exact: true }).click();
+      await expectDownload('تصدير BIM JSON', 'lova-bim-data.json');
     }],
     ['LibreCAD', async () => {
       await page.locator('.arch-suite-panel textarea').fill('0\nSECTION\n2\nENTITIES\n0\nLINE\n10\n1\n20\n2\n11\n5\n21\n6\n0\nENDSEC\n0\nEOF');
       await page.getByRole('button', { name: 'تحليل نص DXF', exact: true }).click();
       await page.getByText('استيراد 1 كيان LINE/CIRCLE.', { exact: true }).waitFor();
+      await expectDownload('تصدير DXF R12', 'lova-export.dxf');
     }],
     ['QGIS', async () => {
       await page.locator('.arch-suite-panel input[type="file"]').setInputFiles({
@@ -112,17 +122,21 @@ try {
         ] }))
       });
       await page.getByText('المعالم: 1 · المعروض: 1', { exact: true }).waitFor();
+      await expectDownload('تصدير GeoJSON', 'lova-qgis-layer.geojson');
     }],
     ['IfcOpenShell', async () => {
       await page.locator('.arch-suite-panel textarea').fill("ISO-10303-21;\nDATA;\n#1=IFCWALL('wall-guid','Wall A',$,$,$,$,$,$,$);\nENDSEC;\nEND-ISO-10303-21;");
       await page.getByRole('button', { name: 'تحليل نص IFC', exact: true }).click();
       await page.getByRole('button', { name: 'إضافة فهرس IFC إلى المشروع', exact: true }).click();
+      await expectDownload('تصدير JSON', 'lova-ifc-index.json');
     }],
-    ['Inkscape', async () => page.getByRole('button', { name: 'إضافة شكل', exact: true }).click()],
+    ['Inkscape', async () => { await page.getByRole('button', { name: 'إضافة شكل', exact: true }).click(); await expectDownload('تصدير SVG', 'lova-vector-art.svg'); }],
     ['OpenSCAD', async () => {
       await page.locator('#lovaScadSource').fill('square([40, 30]); translate([50, 0]) { circle(r=10); }');
       await page.getByRole('button', { name: 'تشغيل الشيفرة ورسم النموذج', exact: true }).click();
       await page.getByText('نجح التشغيل: 2 شكل/أشكال ثنائية الأبعاد.', { exact: true }).waitFor();
+      const [scadDownload] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'تنزيل الشيفرة .scad', exact: true }).click()]);
+      assert.equal(scadDownload.suggestedFilename(), 'lova-project.scad');
     }],
     ['Krita', async () => {
       const canvas = page.locator('canvas[aria-label="لوحة الرسم النقطي"]');
@@ -133,6 +147,8 @@ try {
       await page.mouse.move(rect.x + 110, rect.y + 90, { steps: 5 });
       await page.mouse.up();
       await page.getByRole('button', { name: 'حفظ الرسم داخل المشروع', exact: true }).click();
+      const [pngDownload] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'تصدير PNG', exact: true }).click()]);
+      assert.equal(pngDownload.suggestedFilename(), 'lova-paint.png');
     }],
   ];
   for (const [program, exercise] of architecturePrograms) {
