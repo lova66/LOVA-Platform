@@ -37,7 +37,7 @@ async function main() {
   function session(access, refresh, email) {
     return { access_token: access, refresh_token: refresh, token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(now / 1000) + 3600, user: { id: 'user-1', email } };
   }
-  const sandbox = { module: { exports: {} }, exports: {}, globalThis: null, Headers, URLSearchParams, Date, setTimeout, clearTimeout };
+  const sandbox = { module: { exports: {} }, exports: {}, globalThis: null, Headers, URLSearchParams, Date, setTimeout, clearTimeout, location: { pathname: '/auth/callback', search: '?source=email' }, history: { state: null, cleanedUrl: null, replaceState(state, title, url) { this.cleanedUrl = url; } } };
   sandbox.globalThis = sandbox;
   vm.runInNewContext(fs.readFileSync('auth-client.js', 'utf8'), sandbox);
   const { createAuthClient } = sandbox.module.exports;
@@ -92,6 +92,7 @@ async function main() {
   const verified = callbackAuth.handleAuthCallback('#access_token=verified-access&refresh_token=verified-refresh&expires_in=1200&type=signup');
   assert.equal(verified.type, 'signup');
   assert.equal(JSON.parse(callbackStorage.getItem('lova-auth-v1')).access_token, 'verified-access');
+  assert.equal(sandbox.history.cleanedUrl, '/auth/callback?source=email', 'Auth callback must strip access and refresh tokens from the URL fragment');
   console.log('PASS: LOVA auth client validation, signup, email confirmation state, password sign-in, user lookup, recovery, password update, local sign-out, callback handling, and serialized token refresh.');
 }
 
