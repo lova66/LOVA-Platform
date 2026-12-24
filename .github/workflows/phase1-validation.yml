@@ -10,6 +10,7 @@ name: LOVA Phase 1 baseline validation
 # Validate the gated project API module and its security lifecycle regression suite.
 # Keep fake PostgREST eq-filter parsing aligned with URLSearchParams.
 # Re-run the project API suite after correcting the fixture query decoder.
+# Ensure duplicate local-ID requests with different payloads return a conflict.
 
 on:
   push:
