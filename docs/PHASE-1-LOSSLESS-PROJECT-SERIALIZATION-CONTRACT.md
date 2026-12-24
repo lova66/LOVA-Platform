@@ -1,6 +1,6 @@
 # Phase 1 — local project serialization and cloud adapter contract
 
-**Status: source audit and implementation contract only. No frontend behavior changed.**
+**Status: local JSON import preservation and versioned transport adapter implemented with regression coverage. No cloud sync or remote persistence enabled.**
 
 ## Current local persistence contract (verified in `app.js`)
 
@@ -17,7 +17,7 @@
 - `saveProject()` writes the collection and also writes the selected project to the legacy single-project key.
 - `openProject(id)` restores `items`, `zoom`, `name`, `specialty`, and `program`.
 - JSON export emits `currentProject()`.
-- JSON import currently validates base geometry and then reconstructs each item using only `x,y,w,h,name,color,kind`. This normalization drops any additional nested per-program metadata. That is a compatibility risk for project types that attach domain data to items.
+- JSON import now delegates to `project-serialization.js`, which validates and normalizes shared geometry/display fields while retaining all other JSON-compatible item fields and nested program metadata. Regression tests cover CAD, QGIS, raster/interior, and unknown nested extensions.
 
 ## Lossless adapter requirements
 
@@ -38,7 +38,7 @@ Minimum project envelope:
 }
 ```
 
-The envelope above is a proposed versioned transport format, not a change to the existing local format. The adapter must map it reversibly to the existing local object and the remote `lova_projects.workspace_state` JSONB column.
+The envelope above is implemented by `toTransportEnvelope` and `fromTransportEnvelope` in `project-serialization.js`. It is additive and does not change the existing local storage keys or local project shape. The adapter is currently a pure local serializer; it has not been connected to the remote `lova_projects.workspace_state` JSONB column.
 
 ## Domain extension preservation
 
@@ -109,7 +109,7 @@ A first implementation of the lossless import boundary is now present on `phase-
 
 ### Regression coverage added
 
-`scripts/check.js` now tests:
+`scripts/check.js` tests local import preservation and the versioned transport adapter:
 - CAD metadata including area/perimeter/units;
 - QGIS polygon coordinates and feature properties;
 - interior raster data and nested layer metadata;
@@ -119,3 +119,16 @@ A first implementation of the lossless import boundary is now present on `phase-
 - rejection of invalid geometry and overlong names.
 
 This is a local JSON import fix only. It does not yet implement a versioned transport envelope, cloud persistence, migration of old local records, or cross-device synchronization. Existing local storage keys and save/open/delete behavior remain unchanged.
+
+
+### Versioned envelope implementation — 2026-12-24
+
+The serializer now exposes three pure functions:
+
+- `importProject(data, fallbackName, fallbackColor)`: validates imported workspace geometry and preserves JSON-compatible program-specific item metadata.
+- `toTransportEnvelope(project)`: produces schema version 1 with the project name, specialty, program, items, zoom, savedAt and extension bag. Unknown top-level project properties are retained in `extensions`; non-JSON payloads, invalid required fields and non-finite zoom are rejected.
+- `fromTransportEnvelope(envelope)`: rejects unknown schema versions and extension keys that shadow reserved fields, then reconstructs the local project shape and restores extension properties.
+
+Regression tests now cover exact savedAt retention, unknown top-level and nested extension round trips, empty projects, unsupported schema versions, non-finite zoom, reserved-field collisions, and non-JSON payload rejection.
+
+This is still not a Supabase adapter. No remote writes, authentication, user ID, specialization slug, version table, conflict policy, or cloud deletion behavior is implemented. Server-authoritative ownership fields must be supplied by the authenticated backend, never trusted from the browser payload.
