@@ -29,3 +29,17 @@ The architecture specialty is now delivered as a coordinated batch of eight prog
 ## Important integration distinction
 
 The eight catalog programs are not installed copies of Blender, FreeCAD, Bonsai, LibreCAD, OpenSCAD, OpenStudio, That Open Engine or Speckle. The delivered features are LOVA-native modules/adapters with explicit limits. Full compatibility with those applications would require their actual engines, compatible runtime builds, and in some cases external services or licensing.
+
+
+## Saved Krita artwork acceptance fix — 2026-12-24
+
+The Architecture Krita workspace stores its raster output as `krita-raster`. The shared canvas previously recognized only the Interior-specific `interior-krita-raster` type in its primary raster rendering branch, so Architecture artwork could be present in saved project data but not appear after reopening.
+
+The acceptance branch now:
+- recognizes `krita-raster` in the shared canvas raster rendering branch;
+- draws its `raster` data using the same image path as the Interior raster item;
+- includes a regression assertion that the Architecture Krita action stores the renderer-supported type and that the shared renderer recognizes it.
+
+CI passed on head `56a3b5143027191ac4796edec917937ebfb45002` for both push run [51685708746](https://github.com/lova66/LOVA-Platform/actions/runs/51685708746) and pull-request run [51685713150](https://github.com/lova66/LOVA-Platform/actions/runs/51685713150).
+
+**Verification boundary:** these are Node.js syntax and custom VM/DOM-harness tests. They do not prove browser rendering, pointer interaction, image-load timing, or a full save-close-reopen browser journey. ARCHITECT therefore remains under acceptance review until browser-level verification is performed.
