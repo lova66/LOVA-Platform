@@ -10,8 +10,10 @@
     const apiKey = String(config.publishableKey || '');
     const storage = config.storage || root.localStorage;
     const fetchImpl = config.fetch || root.fetch;
+    const cryptoImpl = config.crypto || root.crypto;
     const now = typeof config.now === 'function' ? config.now : () => Date.now();
     const storageKey = config.storageKey || DEFAULT_STORAGE_KEY;
+    const verifierKey = storageKey + '-pkce-verifier';
     const refreshMargin = Number.isFinite(config.refreshMarginSeconds)
       ? Math.max(0, config.refreshMarginSeconds)
       : DEFAULT_REFRESH_MARGIN_SECONDS;
@@ -108,22 +110,54 @@
       }
     }
 
+    async function createPkceChallenge() {
+      if (!cryptoImpl || !cryptoImpl.subtle || typeof cryptoImpl.getRandomValues !== 'function') {
+        throw new Error('متصفحك لا يدعم التحقق الآمن PKCE. استخدم متصفحاً حديثاً عبر HTTPS.');
+      }
+      const random = new Uint8Array(32);
+      cryptoImpl.getRandomValues(random);
+      const verifier = Array.from(random, value => value.toString(16).padStart(2, '0')).join('');
+      const digest = await cryptoImpl.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+      let binary = '';
+      for (const byte of new Uint8Array(digest)) binary += String.fromCharCode(byte);
+      if (typeof root.btoa !== 'function') throw new Error('متصفحك لا يدعم ترميز PKCE المطلوب.');
+      const challenge = root.btoa(binary).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/g, '');
+      storage.setItem(verifierKey, verifier);
+      return challenge;
+    }
+
+    function clearPkceVerifier() { storage.removeItem(verifierKey); }
+
+    function pkcePath(path, redirectTo, challenge) {
+      const params = new URLSearchParams();
+      if (redirectTo) params.set('redirect_to', redirectTo);
+      params.set('code_challenge', challenge);
+      params.set('code_challenge_method', 's256');
+      return path + '?' + params.toString();
+    }
+
     async function signUp(input) {
       const values = input || {};
       validateCredentials(values.email, values.password);
-      const redirect = values.emailRedirectTo
-        ? '?redirect_to=' + encodeURIComponent(values.emailRedirectTo)
-        : '';
-      const result = await request('/signup' + redirect, {
-        method: 'POST',
-        body: JSON.stringify({
-          email: values.email.trim(),
-          password: values.password,
-          data: values.metadata && typeof values.metadata === 'object' ? values.metadata : {}
-        })
-      });
-      if (result.access_token && result.refresh_token) persist(result);
-      return { user: result.user || null, session: session, needsEmailConfirmation: !result.access_token };
+      const challenge = await createPkceChallenge();
+      try {
+        const result = await request(pkcePath('/signup', values.emailRedirectTo, challenge), {
+          method: 'POST',
+          body: JSON.stringify({
+            email: values.email.trim(),
+            password: values.password,
+            data: values.metadata && typeof values.metadata === 'object' ? values.metadata : {}
+          })
+        });
+        if (result.access_token && result.refresh_token) {
+          clearPkceVerifier();
+          persist(result);
+        }
+        return { user: result.user || null, session: session, needsEmailConfirmation: !result.access_token };
+      } catch (error) {
+        clearPkceVerifier();
+        throw error;
+      }
     }
 
     async function signInWithPassword(input) {
@@ -175,6 +209,7 @@
       if (!result || typeof result.id !== 'string') throw new Error('Auth server returned an invalid user');
       session = { ...active, user: result };
       storage.setItem(storageKey, JSON.stringify(session));
+      clearPkceVerifier();
       return result;
     }
 
@@ -184,6 +219,7 @@
         if (active) await request('/logout?scope=local', { method: 'POST' }, active.access_token);
       } finally {
         clear();
+        clearPkceVerifier();
       }
       return true;
     }
@@ -192,11 +228,16 @@
       if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
         throw new Error('أدخل بريداً إلكترونياً صالحاً.');
       }
-      const params = redirectTo ? '?redirect_to=' + encodeURIComponent(redirectTo) : '';
-      await request('/recover' + params, {
-        method: 'POST',
-        body: JSON.stringify({ email: email.trim() })
-      });
+      const challenge = await createPkceChallenge();
+      try {
+        await request(pkcePath('/recover', redirectTo, challenge), {
+          method: 'POST',
+          body: JSON.stringify({ email: email.trim() })
+        });
+      } catch (error) {
+        clearPkceVerifier();
+        throw error;
+      }
       return true;
     }
 
@@ -220,9 +261,50 @@
       return { data: { subscription: { unsubscribe: () => listeners.delete(callback) } } };
     }
 
-    function handleAuthCallback(hash) {
-      const source = typeof hash === 'string' ? hash : '';
-      const fragment = source.startsWith('#') ? source.slice(1) : source;
+    function cleanCallbackAddress(url) {
+      if (!root.history || !root.location || typeof root.history.replaceState !== 'function') return;
+      ['code', 'error', 'error_code', 'error_description', 'type'].forEach(key => url.searchParams.delete(key));
+      const clean = url.pathname + (url.searchParams.toString() ? '?' + url.searchParams.toString() : '');
+      root.history.replaceState(root.history.state, '', clean);
+    }
+
+    async function handleAuthCallback(input) {
+      const source = typeof input === 'string' ? input : '';
+      const fallback = (root.location && root.location.origin ? root.location.origin : baseUrl) + '/';
+      let url;
+      try { url = new URL(source || (root.location ? root.location.href : fallback), fallback); }
+      catch (_) { url = new URL(fallback); }
+      const callbackError = url.searchParams.get('error_description') || url.searchParams.get('error');
+      if (callbackError) {
+        clearPkceVerifier();
+        cleanCallbackAddress(url);
+        throw new Error(callbackError);
+      }
+      const code = url.searchParams.get('code');
+      if (code) {
+        const verifier = storage.getItem(verifierKey);
+        if (!verifier) {
+          cleanCallbackAddress(url);
+          throw new Error('انتهت صلاحية التحقق من رابط البريد أو فُتح على جهاز آخر. اطلب رابطاً جديداً.');
+        }
+        try {
+          const result = await request('/token?grant_type=pkce', {
+            method: 'POST',
+            body: JSON.stringify({ auth_code: code, code_verifier: verifier })
+          });
+          const next = persist(result);
+          clearPkceVerifier();
+          cleanCallbackAddress(url);
+          const type = url.searchParams.get('type') || 'session';
+          emit(type === 'recovery' ? 'PASSWORD_RECOVERY' : 'SIGNED_IN', next);
+          return { type, session: next };
+        } catch (error) {
+          clearPkceVerifier();
+          cleanCallbackAddress(url);
+          throw error;
+        }
+      }
+      const fragment = url.hash.startsWith('#') ? url.hash.slice(1) : url.hash;
       const params = new URLSearchParams(fragment);
       const accessToken = params.get('access_token');
       const refreshToken = params.get('refresh_token');
@@ -235,13 +317,12 @@
         token_type: params.get('token_type') || 'bearer',
         user: null
       });
-      const type = params.get('type');
-      // Remove bearer material from the address bar immediately after accepting the callback.
+      const type = params.get('type') || 'session';
       if (root.history && root.location && typeof root.history.replaceState === 'function') {
-        root.history.replaceState(root.history.state, '', root.location.pathname + root.location.search);
+        root.history.replaceState(root.history.state, '', url.pathname + url.search);
       }
       emit(type === 'recovery' ? 'PASSWORD_RECOVERY' : 'SIGNED_IN', next);
-      return { type: type || 'session', session: next };
+      return { type, session: next };
     }
 
     return Object.freeze({
