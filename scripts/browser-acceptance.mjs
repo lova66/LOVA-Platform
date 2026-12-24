@@ -96,7 +96,7 @@ try {
   const expectDownload = async (label, filename) => {
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('button', { name: label, exact: true }).click()
+      page.locator('#workbenchTools').getByRole('button', { name: label, exact: true }).click()
     ]);
     assert.equal(download.suggestedFilename(), filename,
       'Unexpected exported filename for ' + label);
