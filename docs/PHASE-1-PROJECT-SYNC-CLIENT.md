@@ -43,3 +43,16 @@ Do not enable this client or add UI actions until:
 3. The required per-user local project ID unique index is approved and applied.
 4. Production RLS, version trigger, quota, and cross-user isolation are verified.
 5. The user explicitly approves activation.
+
+
+## Current Supabase security advisor snapshot (read-only, 2026-12-24)
+
+The connected project's Security checks returned a complete result with these findings:
+
+- **Leaked password protection disabled** — one Auth warning. Enable it in the Auth password-security settings before public signup.
+- **Authenticated SECURITY DEFINER functions** — 11 warning findings. The list includes caller-scoped upload/session functions and owner/monitoring functions. This warning is not proof that every function is exploitable: each function needs its own body, EXECUTE grants, RLS interaction, and owner-check review. Do not revoke all 11 indiscriminately; that would break legitimate storage and owner flows.
+- **RLS enabled with no policies** — five informational findings: `lova_monitoring.incident_log` and the four service-side public tables `lova_admin_audit_log`, `lova_admin_memberships`, `lova_payment_settings`, and `lova_storage_oauth_states`. These tables were intentionally isolated in the previous audit; do not add broad user policies to silence the advisor.
+
+The existing audit also found that `is_lova_owner_aal2()` checks owner membership but does not actually inspect the JWT AAL claim, and the owner has no enrolled MFA factor yet. Do not tighten owner policies until MFA enrollment and recovery are verified, or the owner may be locked out.
+
+This snapshot is a review record, not a production remediation. No SQL, Auth settings, function grants, MFA enrollment, or production data were changed.

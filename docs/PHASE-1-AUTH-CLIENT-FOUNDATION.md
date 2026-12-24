@@ -51,3 +51,18 @@ Status: PKCE implementation committed to `phase-1/engineering-baseline`; CI veri
 ## Callback error cleanup hardening
 
 The browser callback handler now detects Supabase Auth errors in both query parameters and URL fragments (`error`, `error_code`, and `error_description`). On a failed callback it clears the pending PKCE verifier and flow type, removes one-time/auth parameters and fragments from the address bar, and surfaces a bounded text error. Regression tests cover fragment-based access-denied errors and query-based expired OTP errors. This does not change the disabled Auth configuration or activate production sign-in.
+
+
+## Supabase dashboard prerequisites — must be verified before enabling
+
+The browser PKCE implementation has been unit-tested against the documented authorization-code exchange contract, but a successful unit test does not prove the live project's Auth settings or email templates are correct.
+
+Before setting `LOVA_AUTH_CONFIG.enabled` to true, verify these settings in the existing Supabase project:
+
+1. **URL Configuration:** set the Site URL to the actual published LOVA origin and add the exact account callback URL (including the correct path) to the redirect allow-list. Do not guess the GitHub Pages path before the final deployment URL is confirmed.
+2. **Email confirmation:** verify confirmation is enabled and the confirmation email template uses Supabase's supported confirmation URL / redirect behavior. PKCE email sign-up is not supported when Auth autoconfirm is enabled.
+3. **Password recovery:** verify the recovery template returns to the same allow-listed callback page and preserves the PKCE authorization code.
+4. **Disposable account test:** exercise signup confirmation, expired/used link, recovery, password update, sign-in, refresh, and sign-out on the actual published origin. Confirm that the callback URL is cleaned and that a second use of a one-time link fails safely.
+5. **Security:** enable leaked-password protection after reviewing the Auth password-security settings. The live security advisor currently reports this protection as disabled.
+
+The Supabase management connection available to this workflow does not expose the Auth URL/email-template controls. No dashboard setting has been changed. Keep `enabled: false` until these checks are completed.
