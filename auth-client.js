@@ -271,8 +271,9 @@
     async function handleAuthCallback(input) {
       const source = typeof input === 'string' ? input : '';
       const fallback = (root.location && root.location.origin ? root.location.origin : baseUrl) + '/';
+      const currentUrl = root.location && root.location.href ? root.location.href : fallback;
       let url;
-      try { url = new URL(source || (root.location ? root.location.href : fallback), fallback); }
+      try { url = new URL(source || currentUrl, source.startsWith('#') ? currentUrl : fallback); }
       catch (_) { url = new URL(fallback); }
       const callbackError = url.searchParams.get('error_description') || url.searchParams.get('error');
       if (callbackError) {
