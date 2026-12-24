@@ -12,6 +12,7 @@ name: LOVA Phase 1 baseline validation
 # Re-run the project API suite after correcting the fixture query decoder.
 # Ensure duplicate local-ID requests with different payloads return a conflict.
 # Reconstruct the verified project RLS, version trigger, and quota boundary in disposable PostgreSQL.
+# Revalidate the corrected project RLS SQL fixture template.
 
 on:
   push:
