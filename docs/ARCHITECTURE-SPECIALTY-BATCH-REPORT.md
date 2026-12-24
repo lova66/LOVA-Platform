@@ -98,3 +98,18 @@ The headless Chromium browser test now downloads each exported artifact and vali
 - Krita PNG: valid PNG eight-byte signature.
 
 The checks passed in headless Chromium on commit `fb715cbab1dee4e1f5d3e4c040bffdee16f58c06`: [CI run 690](https://github.com/lova66/LOVA-Platform/actions/runs/51688236852). Both `validate` and `browser-acceptance` passed. This confirms the tested export artifacts are produced and have the expected basic file structure; it does not certify full standards conformance, round-trip interoperability, or engineering correctness.
+
+
+## Metric sample-plan geometry correction — 2026-12-25
+
+A manual review of the sample plan found two mismatches that the earlier dimension-presence test did not catch: the outer boundary was 560 × 390 drawing units while labelled 14 × 10 m, and the bathroom rectangle was 95 × 130 while labelled 2.4 × 3.25 m. At the plan's 40 drawing-units-per-metre scale, these should be 560 × 400 and 96 × 130 respectively.
+
+The sample plan was corrected:
+- Outer boundary: 560 × 400 (14 × 10 m).
+- South wall moved to y + 388; west/east walls extended to 400 units.
+- Bathroom width corrected to 96 units (2.4 m).
+- Scale note moved below the corrected boundary.
+
+Browser acceptance now checks exact dimensions for the outer boundary and five named rooms, confirms the five sample rooms remain within the outer boundary, and verifies that the sample room rectangles do not overlap. The geometry assertion is intentionally scoped to the five sample rooms; a separate later “add room” action is tested independently and is not part of the sample-plan layout.
+
+The updated code and browser assertions passed both CI jobs on commit `b29137711f078c507bd39aada0616e037583d8dc`: [CI run 703](https://github.com/lova66/LOVA-Platform/actions/runs/51688834456). This is a deterministic 2D layout geometry check in LOVA drawing coordinates, not a licensed architectural drawing, building-code review, structural validation, or survey-grade measurement.
