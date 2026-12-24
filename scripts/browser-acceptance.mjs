@@ -48,6 +48,7 @@ try {
   });
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' });
   await page.locator('#skipIntro').click();
+  await page.locator('#projectName').fill('Architecture Acceptance');
   await page.locator('#specialtyName').selectOption({ label: 'الهندسة المعمارية' });
   await page.locator('#programName').selectOption({ label: 'Krita' });
 
@@ -136,7 +137,7 @@ try {
       await page.getByRole('button', { name: 'تشغيل الشيفرة ورسم النموذج', exact: true }).click();
       await page.getByText('نجح التشغيل: 2 شكل/أشكال ثنائية الأبعاد.', { exact: true }).waitFor();
       const [scadDownload] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'تنزيل الشيفرة .scad', exact: true }).click()]);
-      assert.equal(scadDownload.suggestedFilename(), 'lova-project.scad');
+      assert.equal(scadDownload.suggestedFilename(), 'Architecture-Acceptance.scad');
     }],
     ['Krita', async () => {
       const canvas = page.locator('canvas[aria-label="لوحة الرسم النقطي"]');
