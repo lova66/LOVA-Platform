@@ -97,3 +97,15 @@ No last-write-wins, field-level merge, or automatic conflict resolution is appro
 - No service-role use for normal project CRUD.
 - No automatic specialty backfill for existing rows.
 - No cloud conflict policy enabled.
+
+
+## Pure remote-row adapter (no network or writes)
+
+The serializer now also exposes two pure functions for the future API boundary:
+
+- `toRemoteProjectPayload(project, localProjectId, options)` emits only caller-writable row fields: `name`, `description`, `creation_mode`, `status`, `specialization_slug`, and `workspace_state`.
+- `fromRemoteProjectRow(row)` validates the server row shape and returns the remote UUID and `updated_at` separately from the local project ID and project data.
+
+The adapter intentionally does not emit `id`, `user_id`, or `updated_at`; these are server/database-controlled. It requires explicit `creationMode`, `status`, and `specializationSlug` options. Passing `specializationSlug: null` is an explicit "unmapped" state; it does not guess from a specialty display label. Any non-null slug still requires server-side active-catalog validation and PostgreSQL foreign-key enforcement.
+
+Tests cover the current frontend project shape, unmapped specialty handling, enum/name validation, omission of server-owned fields, row read-back, and separation of local versus remote identity. These functions are not connected to Supabase or an HTTP endpoint.
