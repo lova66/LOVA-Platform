@@ -111,6 +111,16 @@ export function createProjectApi({ fetchImpl = fetch, getUser, respond, env }) {
     return Array.isArray(result.data) ? result.data[0] || null : null;
   }
 
+  function canonicalJson(value) {
+    if (Array.isArray(value)) return "[" + value.map(canonicalJson).join(",") + "]";
+    if (value && typeof value === "object") {
+      return "{" + Object.keys(value).sort().map(key =>
+        JSON.stringify(key) + ":" + canonicalJson(value[key])
+      ).join(",") + "}";
+    }
+    return JSON.stringify(value);
+  }
+
   function isExactCreateReplay(row, body) {
     return Boolean(row &&
       row.name === body.name.trim() &&
@@ -118,7 +128,7 @@ export function createProjectApi({ fetchImpl = fetch, getUser, respond, env }) {
       row.creation_mode === body.creation_mode &&
       row.status === "active" &&
       row.specialization_slug === body.specialization_slug &&
-      JSON.stringify(row.workspace_state) === JSON.stringify(body.workspace_state));
+      canonicalJson(row.workspace_state) === canonicalJson(body.workspace_state));
   }
 
   async function parseAndValidate(req, origin, creating) {
