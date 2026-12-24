@@ -126,7 +126,7 @@ This is a local JSON import fix only. It does not yet implement a versioned tran
 The serializer now exposes three pure functions:
 
 - `importProject(data, fallbackName, fallbackColor)`: validates imported workspace geometry and preserves JSON-compatible program-specific item metadata.
-- `toTransportEnvelope(project)`: produces schema version 1 with the project name, specialty, program, items, zoom, savedAt and extension bag. Unknown top-level project properties are retained in `extensions`; non-JSON payloads, invalid required fields and non-finite zoom are rejected.
+- `toTransportEnvelope(project)`: produces schema version 1 with the project name, specialty, program, items, zoom, savedAt and extension namespaces. Unknown top-level project properties are retained in `extensions.topLevel`; a pre-existing project-level `extensions` field is preserved separately in `extensions.project`. Non-JSON payloads, invalid required fields and non-finite zoom are rejected.
 - `fromTransportEnvelope(envelope)`: rejects unknown schema versions and extension keys that shadow reserved fields, then reconstructs the local project shape and restores extension properties.
 
 Regression tests now cover exact savedAt retention, unknown top-level and nested extension round trips, empty projects, unsupported schema versions, non-finite zoom, reserved-field collisions, and non-JSON payload rejection.
