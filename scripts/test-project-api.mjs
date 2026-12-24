@@ -49,7 +49,9 @@ async function fakeFetch(input, init = {}) {
     const userId = url.searchParams.get("user_id")?.slice(3);
     const id = url.searchParams.get("id")?.slice(3);
     const expected = url.searchParams.get("updated_at")?.slice(3);
-    const row = rows.find(item => item.user_id === userId && item.id === id && item.updated_at === expected);
+    const statusFilter = url.searchParams.get("status");
+    const row = rows.find(item => item.user_id === userId && item.id === id &&
+      item.updated_at === expected && (!statusFilter || (statusFilter === "neq.deleted" && item.status !== "deleted")));
     if (!row) return Response.json([]);
     const patch = JSON.parse(init.body);
     versionSnapshots++;
