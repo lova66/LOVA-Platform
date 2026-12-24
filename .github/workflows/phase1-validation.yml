@@ -61,5 +61,8 @@ jobs:
       - name: Audit preserved deployed Edge API v49 snapshot
         run: node scripts/audit-edge-v49.js
 
+      - name: Test repaired storage route dispatcher
+        run: node scripts/test-storage-route-repair.js
+
       - name: Check patch whitespace
         run: git diff --check
