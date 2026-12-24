@@ -7,7 +7,7 @@ const psql = sql => execFileSync('psql', ['-X', '-v', 'ON_ERROR_STOP=1', '-At', 
   env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit']
 });
 
-psql(\`
+psql(`
 DO $$ BEGIN CREATE ROLE authenticated NOLOGIN; EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 CREATE SCHEMA IF NOT EXISTS auth;
 CREATE TABLE auth.users (id uuid PRIMARY KEY);
@@ -124,9 +124,9 @@ CREATE UNIQUE INDEX projects_fixture_local_id_uidx
 ON public.lova_projects_fixture (user_id,(workspace_state->>'local_project_id'))
 WHERE jsonb_typeof(workspace_state->'local_project_id')='string'
   AND length(btrim(workspace_state->>'local_project_id'))>0;
-\`);
+`);
 
-psql(\`
+psql(`
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',false);
 INSERT INTO public.lova_projects_fixture (id,user_id,specialization_slug,name,workspace_state)
@@ -212,6 +212,6 @@ BEGIN
 END $$;
 RESET ROLE;
 SELECT 'PASS: project RLS ownership, server-derived user identity guard, optimistic concurrency, trigger-owned version history, quota behavior, soft delete, and per-user local-ID uniqueness.';
-\`);
+`);
 
 process.stdout.write('PASS: PostgreSQL 17 project RLS and lifecycle fixture checks completed.\\n');
