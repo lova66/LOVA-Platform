@@ -100,6 +100,33 @@ try {
     ]);
     assert.equal(download.suggestedFilename(), filename,
       'Unexpected exported filename for ' + label);
+    const downloadedPath = await download.path();
+    assert(downloadedPath, 'Browser must produce a readable download for ' + filename);
+    const bytes = await readFile(downloadedPath);
+    assert(bytes.length > 0, 'Exported file must not be empty: ' + filename);
+    const content = bytes.toString('utf8');
+    if (filename.endsWith('.json')) {
+      assert.doesNotThrow(() => JSON.parse(content), 'Export must be valid JSON: ' + filename);
+    } else if (filename.endsWith('.geojson')) {
+      const parsed = JSON.parse(content);
+      assert.equal(parsed.type, 'FeatureCollection', 'GeoJSON export must be a FeatureCollection');
+      assert(parsed.features.length > 0, 'GeoJSON export must contain at least one feature');
+    } else if (filename.endsWith('.dxf')) {
+      assert.match(content, /SECTION[\\s\\S]*ENTITIES[\\s\\S]*EOF/,
+        'DXF export must contain an ENTITIES section and EOF');
+    } else if (filename.endsWith('.obj')) {
+      assert.match(content, /^# LOVA OBJ/m);
+      assert.match(content, /^v /m, 'OBJ export must contain vertices');
+      assert.match(content, /^f /m, 'OBJ export must contain faces');
+    } else if (filename.endsWith('.svg')) {
+      assert.match(content, /^<svg[\\s>]/, 'SVG export must have an SVG root element');
+    } else if (filename.endsWith('.scad')) {
+      assert.match(content, /square\\s*\\(/, 'SCAD export must preserve source geometry');
+      assert.match(content, /circle\\s*\\(/, 'SCAD export must preserve source geometry');
+    } else if (filename.endsWith('.png')) {
+      assert.deepEqual([...bytes.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10],
+        'PNG export must have a valid PNG signature');
+    }
   };
   const architecturePrograms = [
     ['Blender', async () => { await page.getByRole('button', { name: 'إضافة للمشهد', exact: true }).click(); await expectDownload('تصدير OBJ', 'lova-scene.obj'); }],
