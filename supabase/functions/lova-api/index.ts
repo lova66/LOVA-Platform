@@ -1,3 +1,4 @@
+import { createProjectApi } from "./project-api.mjs";
 const apps = [
   {
     "id": "penpot",
@@ -174,6 +175,13 @@ async function getUser(req: Request) {
     return { id: u.id, email: typeof u.email === "string" ? u.email : null };
   } catch { return null; }
 }
+
+const handleProjectApi = createProjectApi({
+  fetchImpl: fetch,
+  getUser,
+  respond,
+  env: (name: string) => Deno.env.get(name)
+});
 
 async function accountOverview(req: Request, userId: string) {
   const base = Deno.env.get("SUPABASE_URL");
@@ -1208,6 +1216,9 @@ Deno.serve(async (req: Request) => {
       return respond({ error: "account_overview_unavailable", message: error instanceof Error ? error.message : "Could not read account overview." }, 503, origin);
     }
   }
+  const projectResponse = await handleProjectApi(req, route, origin);
+  if (projectResponse) return projectResponse;
+
   if (req.method === "POST" && route.startsWith("/api/v1/media/")) {
     const user = await getUser(req);
     if (!user) return respond({ error: "unauthorized" }, 401, origin);
