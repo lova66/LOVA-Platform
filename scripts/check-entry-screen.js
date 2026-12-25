@@ -54,3 +54,7 @@ assert.match(html, /محركات نصممها ونطورها داخل LOVA|مح�
 assert.match(app, /function initProgramDirectory\(\)/, 'A dedicated internal program catalogue renderer must exist.');
 assert.match(app, /الوظائف والقدرات الحالية وحدود المحرك/, 'Program cards must explain capabilities, not only names.');
 assert.match(sw, /lova-static-v65/, 'Service worker cache version must be bumped to refresh existing clients.');
+
+assert.doesNotMatch(html, /id="ownerToggle"|لوحة إدارة الأسعار/, 'Owner controls must not be exposed in the public navigation.');
+assert.match(html, /id="ownerPanel" hidden/, 'Owner panel must remain hidden from ordinary visitors.');
+assert.doesNotMatch(app, /\$\('ownerToggle'\)\.onclick/, 'Public users must not have a shortcut that opens owner settings.');
