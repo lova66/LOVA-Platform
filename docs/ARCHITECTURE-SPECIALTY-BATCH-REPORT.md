@@ -151,3 +151,12 @@ The corrected test passed both validation and browser-acceptance in headless Chr
 - Krita browser acceptance now reads the downloaded PNG and verifies the eight-byte PNG signature, rather than checking only the download name.
 - CI run 732: https://github.com/lova66/LOVA-Platform/actions/runs/51796101744 — both validate and browser-acceptance completed successfully in headless Chromium after these stronger checks.
 - Scope: validates the tested OpenSCAD 2D source preservation and that Krita emits a structurally recognizable PNG file. It does not establish full OpenSCAD language compatibility, full Krita format compatibility, image pixel correctness, or application parity.
+
+## BIM, GIS, IFC and SVG export data acceptance — 2026-12-25
+
+- BlenderBIM / Bonsai export is parsed as JSON and checked for the LOVA BIM schema, an IfcWall record, a LOVA-prefixed GlobalId, and the Ground Floor storey.
+- QGIS GeoJSON export is parsed and checked for the expected first feature coordinates and the “Browser site” property.
+- IfcOpenShell export is parsed and checked for the LOVA IFC index schema and the test wall's ID, IFCWALL type, GlobalId and name.
+- Inkscape SVG export is checked for an actual rectangle element, not only an SVG filename or root tag.
+- [CI run 737](https://github.com/lova66/LOVA-Platform/actions/runs/51796418328) passed both `validate` and `browser-acceptance` on head `b54ede79644ad723c96ecf4049d2a4f98236ef98`; Chromium completed the Architecture route, shared plan, persistence and export acceptance journey.
+- Scope: these assertions validate selected data fields and structures for the tested examples. They do not prove complete IFC/GeoJSON/SVG standards conformance, round-trip interoperability, engineering correctness, or parity with the named desktop applications.
