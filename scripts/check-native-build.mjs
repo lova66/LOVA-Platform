@@ -1,16 +1,24 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 
 const root = process.cwd();
 const web = path.join(root, "www");
 const html = readFileSync(path.join(web, "index.html"), "utf8");
+const css = readFileSync(path.join(web, "styles.css"), "utf8");
 const config = JSON.parse(readFileSync(path.join(root, "src-tauri", "tauri.conf.json"), "utf8"));
 const packageJson = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
 
 const scripts = [...html.matchAll(/src="([^"]+\.js)"/g)].map((match) => match[1]);
 const stylesheets = [...html.matchAll(/href="([^"]+\.css)"/g)].map((match) => match[1]);
 assert.ok(scripts.length > 0, "No frontend scripts were found in index.html");
+assert.ok(html.includes("viewport-fit=cover"), "Missing mobile safe-area viewport configuration");
+assert.ok(css.includes("env(safe-area-inset-left)"), "Missing mobile safe-area CSS");
+for (const name of readdirSync(root).filter((entry) => entry.endsWith(".js"))) {
+  const result = spawnSync(process.execPath, ["--check", path.join(root, name)], { encoding: "utf8" });
+  assert.equal(result.status, 0, "JavaScript syntax check failed for " + name + ": " + result.stderr);
+}
 for (const src of scripts) {
   assert.ok(existsSync(path.join(web, src.replace(/^\.\//, ""))), "Missing script asset: " + src);
 }
