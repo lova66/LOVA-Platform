@@ -15,9 +15,13 @@ const stylesheets = [...html.matchAll(/href="([^"]+\.css)"/g)].map((match) => ma
 assert.ok(scripts.length > 0, "No frontend scripts were found in index.html");
 assert.ok(html.includes("viewport-fit=cover"), "Missing mobile safe-area viewport configuration");
 assert.ok(css.includes("env(safe-area-inset-left)"), "Missing mobile safe-area CSS");
-for (const name of readdirSync(root).filter((entry) => entry.endsWith(".js"))) {
-  const result = spawnSync(process.execPath, ["--check", path.join(root, name)], { encoding: "utf8" });
-  assert.equal(result.status, 0, "JavaScript syntax check failed for " + name + ": " + result.stderr);
+const syntaxFiles = [
+  ...readdirSync(root).filter((entry) => entry.endsWith(".js")).map((name) => path.join(root, name)),
+  ...readdirSync(path.join(root, "scripts")).filter((entry) => entry.endsWith(".mjs")).map((name) => path.join(root, "scripts", name))
+];
+for (const file of syntaxFiles) {
+  const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
+  assert.equal(result.status, 0, "JavaScript syntax check failed for " + file + ": " + result.stderr);
 }
 for (const src of scripts) {
   assert.ok(existsSync(path.join(web, src.replace(/^\.\//, ""))), "Missing script asset: " + src);
