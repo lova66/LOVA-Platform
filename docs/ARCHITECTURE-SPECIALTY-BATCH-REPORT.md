@@ -126,3 +126,12 @@ The Architecture browser acceptance now creates a 600 × 400 mm FreeCAD-path rec
 The first run exposed an over-escaped newline regular expression in the test parser, not a confirmed application export defect. The parser was corrected to split actual newline-delimited DXF group-code pairs, and the test now waits for the Sketch-created status before requesting export. [CI run 712](https://github.com/lova66/LOVA-Platform/actions/runs/51782024805) passed both `validate` and `browser-acceptance` on commit `6145936bf415fc5cd64e57803ed1cd16c4d21867`.
 
 This confirms the tested rectangle's exported 2D coordinates in this LOVA DXF path. It does not establish full DXF R12 conformance, broad entity coverage, CAD-kernel behavior, or engineering correctness.
+
+
+## LibreCAD DXF import/export coordinate acceptance — 2026-12-25
+
+The browser acceptance imports an ASCII DXF containing a LINE from (1, 2) to (5, 6), requests the LOVA DXF R12 export, parses the resulting group-code/value pairs, and confirms that the imported LINE coordinate tuple is present exactly once.
+
+The first assertion incorrectly assumed the exported project file would contain only that imported LINE. Chromium showed that the same project DXF also retained pre-existing project geometry; the imported source tuple itself was present and correct. The test was refined to verify the imported tuple exactly once while allowing other project entities to remain, rather than treating preservation of existing geometry as a failure.
+
+The corrected test passed both validation and browser-acceptance in headless Chromium: [CI run 720](https://github.com/lova66/LOVA-Platform/actions/runs/51782469977). This verifies the tested LINE import/export coordinates and preservation alongside other project geometry. It does not establish full DXF R12 conformance, broad entity coverage, DWG compatibility, or CAD engineering correctness.
