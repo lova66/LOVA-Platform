@@ -528,3 +528,13 @@ button:focus-visible,a:focus-visible{outline:2px solid #c8753f!important;outline
 @media(prefers-reduced-transparency:reduce){
  .entry-cinema,.hero-kicker,.hero-art-glass,.hero-art-caption{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }
+
+/* LOVA concise page navigation and native program catalog */
+.program-catalog{padding:clamp(28px,5vw,64px) clamp(18px,5vw,76px);background:var(--paper)}
+.lova-program-card{padding:22px!important;border:1px solid var(--line);border-radius:16px;background:#fffdf8;box-shadow:var(--shadow)}
+.lova-program-status{margin:14px 0 7px;color:var(--olive-dark);font-weight:700;font-size:13px}
+.lova-program-detail{margin:0;color:#626558;font-size:14px;line-height:1.9}
+.lova-program-card .specialty-card-modes{margin-top:14px}
+main>section.is-current{animation:pageReveal .28s ease both}
+@keyframes pageReveal{from{opacity:.55;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){main>section.is-current{animation:none}}
