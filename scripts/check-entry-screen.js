@@ -18,7 +18,7 @@ assert.match(css, /prefers-reduced-motion\s*:\s*reduce[\s\S]*?\.entry-wordmark b
 assert.match(html, /class="hero" id="home"/, 'Homepage hero section must remain present.');
 assert.match(html, /ابدأ فكرتك،[\s\S]*?وابنِ مشروعك/, 'Homepage must use the approved project-first headline.');
 assert.match(html, /href="#workspace"/, 'Primary homepage action must lead to the real workspace section.');
-assert.match(html, /href="#externalCatalog"/, 'Secondary homepage action must lead to the actual programs catalog.');
+assert.match(html, /href="#programs"/, 'Secondary homepage action must lead to the actual programs catalog.');
 assert.match(html, /class="hero-highlights"/, 'Homepage must show the three grounded platform highlights.');
 assert.match(css, /\.hero-art-glass-one/, 'Homepage artwork must include the first glass layer.');
 assert.match(css, /\.hero-art-glass-two/, 'Homepage artwork must include the second glass layer.');
