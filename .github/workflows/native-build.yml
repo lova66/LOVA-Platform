@@ -44,6 +44,38 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  ios-simulator:
+    name: iOS Simulator build
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
+      - name: Install frontend dependencies
+        run: npm install --no-audit --no-fund
+      - name: Generate iOS project and LOVA icons
+        run: |
+          npm run ios:init
+          npm run app:icons
+          npm run build:web
+          npm run check:native
+      - name: Build unsigned iOS Simulator app
+        run: |
+          PROJECT="$(find src-tauri/gen/apple -maxdepth 1 -name '*.xcodeproj' -print -quit)"
+          test -n "$PROJECT"
+          xcodebuild -resolvePackageDependencies -project "$PROJECT" -scheme LOVA
+          xcodebuild -project "$PROJECT" -scheme LOVA -sdk iphonesimulator -configuration Debug -derivedDataPath "$RUNNER_TEMP/lova-ios-build" CODE_SIGNING_ALLOWED=NO build
+      - name: Upload iOS Simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: lova-ios-simulator-app
+          path: ${{ runner.temp }}/lova-ios-build/Build/Products/Debug-iphonesimulator/*.app
+          if-no-files-found: error
+          retention-days: 14
   desktop:
     name: Desktop ${{ matrix.os }}
     strategy:
