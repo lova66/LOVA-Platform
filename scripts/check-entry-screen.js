@@ -59,7 +59,7 @@ assert.doesNotMatch(html, /id="ownerToggle"|لوحة إدارة الأسعار/,
 assert.match(html, /id="ownerPanel" hidden/, 'Owner panel must remain hidden from ordinary visitors.');
 assert.doesNotMatch(app, /\$\('ownerToggle'\)\.onclick/, 'Public users must not have a shortcut that opens owner settings.');
 
-assert.match(html, /href="redesign\\.css"/, 'The redesigned interface stylesheet must be loaded.');
-assert.match(sw, /redesign\\.css/, 'The redesigned interface stylesheet must be precached.');
+assert.match(html, /href="redesign\.css"/, 'The redesigned interface stylesheet must be loaded.');
+assert.match(sw, /redesign\.css/, 'The redesigned interface stylesheet must be precached.');
 assert.match(css, /mobile-bottom-nav/, 'Responsive mobile navigation styles must exist.');
 console.log('PASS: redesigned LOVA visual system is loaded and cached.');
