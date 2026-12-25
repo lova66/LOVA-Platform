@@ -232,7 +232,7 @@ try {
     ['Inkscape', async () => {
       await page.getByRole('button', { name: 'إضافة شكل', exact: true }).click();
       const svg = await expectDownload('تصدير SVG', 'lova-vector-art.svg');
-      assert.match(svg, /<rect\\b/, 'Inkscape SVG export must preserve the created rectangle');
+      assert(svg.includes('<rect '), 'Inkscape SVG export must preserve the created rectangle');
     }],
     ['OpenSCAD', async () => {
       await page.locator('#lovaScadSource').fill('square([40, 30]); translate([50, 0]) { circle(r=10); }');
