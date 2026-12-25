@@ -23,7 +23,9 @@ for (const name of files) {
 
 await cp(path.join(root, "icons"), path.join(out, "icons"), { recursive: true });
 
-const missing = files.filter(async (name) => !(await stat(path.join(out, name)).catch(() => null)));
-if (missing.length) throw new Error(`Missing copied web assets: ${missing.join(", ")}`);
+for (const name of files) {
+  await stat(path.join(out, name));
+}
+await stat(path.join(out, "icons/lova.svg"));
 
 console.log(`LOVA web bundle ready: ${files.length} files + icons -> www/`);
