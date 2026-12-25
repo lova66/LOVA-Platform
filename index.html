@@ -191,7 +191,7 @@
         else link.removeAttribute('aria-current');
       });
       document.body.dataset.view=id;
-      if(updateHash&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+      if(updateHash&&location.hash!=='#'+id)history.pushState({page:id},'','#'+id);
       window.scrollTo({top:0,behavior:'auto'});
     }
     window.LOVA_SHOW_PAGE=showPage;
@@ -199,6 +199,7 @@
       event.preventDefault();showPage(link.dataset.pageLink);
     }));
     window.addEventListener('hashchange',()=>showPage(location.hash.slice(1),false));
+    window.addEventListener('popstate',()=>showPage(location.hash.slice(1),false));
     const initial=location.hash.slice(1);
     showPage(pages.includes(initial)?initial:'home',false);
   })();
