@@ -10,17 +10,18 @@
   <link rel="manifest" href="manifest.webmanifest">
   <title>LOVA | University Projects</title>
   <link rel="stylesheet" href="styles.css">
+  <style>main>section:not(.is-current){display:none!important}.program-catalog.is-current{display:block!important}.topbar nav a[aria-current="page"]{color:var(--orange);font-weight:700}</style>
 </head>
 <body>
   <div class="entry-cinema" id="entryCinema" role="dialog" aria-modal="true" aria-label="شعار لوفا"><div class="entry-glow"></div><div class="entry-copy"><svg class="entry-logo" viewBox="0 0 240 190" role="img" aria-labelledby="entryLogoTitle"><title id="entryLogoTitle">شعار لوفا: قبعة تخرج فوق كتاب مفتوح</title><path d="M25 67 120 25 215 67 120 109 25 67Z" fill="#d47b3d" stroke="#f4f0e5" stroke-width="4" stroke-linejoin="round"/><path d="M183 82v35c-35 22-91 22-126 0V82" fill="none" stroke="#f4f0e5" stroke-width="5" stroke-linecap="round"/><path d="M215 68v48" stroke="#d47b3d" stroke-width="5" stroke-linecap="round"/><circle cx="215" cy="122" r="7" fill="#d47b3d"/><path d="M34 118c28-9 58-5 86 13v37c-28-18-58-22-86-13V118Z" fill="#f4f0e5" stroke="#89936a" stroke-width="4" stroke-linejoin="round"/><path d="M206 118c-28-9-58-5-86 13v37c28-18 58-22 86-13V118Z" fill="#e8dfc7" stroke="#89936a" stroke-width="4" stroke-linejoin="round"/><path d="M120 131v38" stroke="#d47b3d" stroke-width="4" stroke-linecap="round"/></svg><strong class="entry-arabic">لوفا</strong><span class="entry-wordmark" dir="ltr" lang="en" aria-label="LOVA"><b>L</b><b>O</b><b>V</b><b>A</b></span><small class="entry-tagline" dir="rtl">معًا... نصنع مستقبلًا أفضل</small><small class="entry-subtitle">من الفكرة إلى المشروع</small></div><button id="skipIntro" type="button">تخطي</button></div>
   <header class="topbar">
     <a class="brand" href="#" aria-label="LOVA"><span class="brand-mark">ل</span><span><b>LOVA</b><small>University Projects</small></span></a>
-    <nav><a href="#home">الرئيسية</a><a href="#specialties">التخصصات</a><a href="#workspace">مساحة العمل</a><a href="#plans">الخطط</a><a href="#about">عن لوفا</a></nav>
+    <nav><a href="#home" data-page-link="home">الرئيسية</a><a href="#specialties" data-page-link="specialties">التخصصات</a><a href="#programs" data-page-link="programs">البرامج</a><a href="#workspace" data-page-link="workspace">مساحة العمل</a><a href="#plans" data-page-link="plans">الخطط</a><a href="#about" data-page-link="about">عن لوفا</a></nav>
     <div class="top-actions"><button class="outline" id="installApp" hidden>تثبيت التطبيق</button><button class="outline" id="ownerToggle">لوحة إدارة الأسعار</button><button class="outline" id="newProjectTop">مشروع جديد</button></div>
   </header>
 
   <main>
-    <section class="hero" id="home">
+    <section class="hero is-current" id="home">
       <div class="hero-copy">
         <span class="eyebrow hero-kicker"><span class="hero-kicker-dot" aria-hidden="true"></span> LOVA · UNIVERSITY PROJECT SPACE</span>
         <h1>ابدأ فكرتك،<br><em>وابنِ مشروعك</em> بثقة.</h1>
@@ -59,15 +60,17 @@
       <div class="cinema-content"><span class="eyebrow">LOVA EXPERIENCE</span><h2>من المخطط إلى مساحة تتشكل</h2><p>مشهد افتتاحي متحرك يرسم تكويناً معمارياً تجريدياً أثناء الدخول إلى المنصة.</p><span class="cinema-note">مشهد واجهة متحرك — ليس فيديو المشروع الأصلي</span></div>
     </section>
 
+      <section class="external-catalog program-catalog" id="programs" aria-labelledby="externalCatalogTitle">
+        <div class="section-heading"><div><span class="eyebrow">LOVA BUILT-IN PROGRAMS</span><h2 id="externalCatalogTitle">برامج وأدوات LOVA الداخلية</h2></div><span class="external-catalog-total" id="externalToolCount" role="status">برامج التخصصات</span></div>
+        <p class="external-catalog-note">هذه برامج وأدوات نصممها ونطورها داخل LOVA. تعرض كل بطاقة دور البرنامج ووظائفه الحالية وحدود ما تم تنفيذه بوضوح.</p>
+        <div class="external-catalog-controls"><label for="externalToolSearch">بحث بالاسم</label><input id="externalToolSearch" type="search" placeholder="ابحث عن برنامج أو وظيفة"><label for="externalToolSpecialty">التخصص</label><select id="externalToolSpecialty"><option value="">كل التخصصات</option></select></div>
+        <div id="externalToolsList" class="external-tools-grid" aria-live="polite"></div>
+      </section>
+
     <section class="workspace-section" id="workspace">
       <div class="section-heading"><div><span class="eyebrow">WORKSPACE</span><h2>مساحة العمل</h2></div><button class="primary small" id="newProject">+ مشروع جديد</button></div>
       <div class="project-bar"><label for="projectName">اسم المشروع</label><input id="projectName" value="مشروعي الأول" maxlength="70"><label for="specialtyName">التخصص</label><select id="specialtyName"><option value="">اختر التخصص</option></select><label for="programName">مسار العمل</label><select id="programName" disabled><option value="">اختر التخصص أولاً</option></select><button class="outline" id="saveProject">حفظ المشروع</button><button class="outline" id="projectsToggle">مشاريعي</button><span id="saveStatus" role="status">الحفظ محلياً في هذا المتصفح</span></div>
-      <section class="external-catalog" id="externalCatalog" aria-labelledby="externalCatalogTitle">
-        <div class="section-heading"><div><span class="eyebrow">EXTERNAL SOFTWARE DIRECTORY</span><h2 id="externalCatalogTitle">دليل البرامج والأدوات الخارجية</h2></div><span class="external-catalog-total" id="externalToolCount" role="status">173 إدراجاً · 131 اسماً مختلفاً</span></div>
-        <p class="external-catalog-note">هذه أسماء أدوات وبرامج خارجية مسجلة ضمن تخصصاتها في قاعدة بيانات LOVA. عرض الاسم هنا لا يعني أن البرنامج يعمل داخل مساحة العمل أو أن له تكاملاً مدمجاً.</p>
-        <div class="external-catalog-controls"><label for="externalToolSearch">بحث بالاسم</label><input id="externalToolSearch" type="search" placeholder="ابحث بالعربية أو الإنجليزية"><label for="externalToolSpecialty">التخصص المسجل</label><select id="externalToolSpecialty"><option value="">كل التخصصات</option></select></div>
-        <div id="externalToolsList" class="external-tools-grid" aria-live="polite"></div>
-      </section>
+
       
       <div class="specialty-workbench" id="specialtyWorkbench" aria-live="polite"><div><b id="workbenchTitle">اختر تخصصاً لفتح مساحة العمل المناسبة</b><p id="workbenchDescription">تُعرض هنا مسارات العمل والأدوات المرتبطة بالتخصص المختار.</p></div><div><div id="workbenchTools" class="workbench-tools"></div><div id="workbenchProgramStatus" class="program-status" hidden></div></div></div>
       <div class="projects-drawer" id="projectsDrawer" hidden><div class="projects-head"><b>مشاريعي المحفوظة على هذا الجهاز</b><button class="outline" id="projectsClose">إغلاق</button></div><div id="projectsList" class="projects-list"></div></div>
@@ -168,8 +171,24 @@
   <script src="arts-suite.js"></script>
   <script src="survey-suite.js"></script>
   <script src="agriculture-suite.js"></script>
-  <script src="external-tools.js"></script>
   <script src="app.js"></script>
+
+  <script>
+  (function(){
+    const pages=['home','specialties','programs','workspace','plans','about'];
+    function showPage(id,updateHash=true){
+      if(!pages.includes(id))id='home';
+      document.querySelectorAll('main>section').forEach(section=>section.classList.toggle('is-current',section.id===id));
+      document.querySelectorAll('[data-page-link]').forEach(link=>{if(link.dataset.pageLink===id)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
+      document.body.dataset.view=id;
+      if(updateHash&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    window.LOVA_SHOW_PAGE=showPage;
+    document.querySelectorAll('[data-page-link]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();showPage(link.dataset.pageLink);}));
+    const initial=location.hash.slice(1);showPage(pages.includes(initial)?initial:'home',false);
+  })();
+  </script>
   <script>if ("serviceWorker" in navigator && location.protocol !== "file:") { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }</script>
 </body>
 </html>
