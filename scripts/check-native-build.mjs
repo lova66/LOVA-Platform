@@ -6,6 +6,7 @@ import path from "node:path";
 const root = process.cwd();
 const web = path.join(root, "www");
 const html = readFileSync(path.join(web, "index.html"), "utf8");
+const appJs = readFileSync(path.join(web, "app.js"), "utf8");
 const css = readFileSync(path.join(web, "styles.css"), "utf8");
 const config = JSON.parse(readFileSync(path.join(root, "src-tauri", "tauri.conf.json"), "utf8"));
 const packageJson = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
@@ -15,6 +16,8 @@ const stylesheets = [...html.matchAll(/href="([^"]+\.css)"/g)].map((match) => ma
 assert.ok(scripts.length > 0, "No frontend scripts were found in index.html");
 assert.ok(html.includes("viewport-fit=cover"), "Missing mobile safe-area viewport configuration");
 assert.ok(css.includes("env(safe-area-inset-left)"), "Missing mobile safe-area CSS");
+assert.ok(appJs.includes("window.__TAURI_INTERNALS__"), "Native shell detection is missing");
+assert.ok(appJs.includes("isNativeLOVAApp"), "Native app install prompt gate is missing");
 const syntaxFiles = [
   ...readdirSync(root).filter((entry) => entry.endsWith(".js")).map((name) => path.join(root, name)),
   ...readdirSync(path.join(root, "scripts")).filter((entry) => entry.endsWith(".mjs")).map((name) => path.join(root, "scripts", name))
