@@ -561,3 +561,37 @@ main>section.is-current{animation:pageReveal .28s ease both}
 .entry-copy small{margin-top:12px}
 @media(max-width:850px){.hero{padding:34px 22px;gap:22px}.hero-art{height:250px;min-height:250px}}
 @media(max-width:480px){.hero{padding:30px 18px 34px;gap:18px}.hero h1{font-size:36px;margin:12px 0 9px}.hero-copy>p{font-size:14px;line-height:1.65;margin-bottom:15px}.hero-art{height:205px;min-height:205px;border-radius:18px}.hero-actions{gap:12px}.hero-actions .primary{padding:11px 15px}}
+
+
+/* LOVA responsive navigation: logo belongs to the entry screen only */
+.topbar{justify-content:center!important;position:sticky}
+.topbar>.brand{display:none!important}
+.topbar nav{justify-content:center;margin-inline:auto}
+.top-actions{position:absolute;inset-inline-start:clamp(12px,3vw,42px)}
+.mobile-bottom-nav{display:none}
+@media(max-width:850px){
+  header.topbar{display:none!important}
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+  .mobile-bottom-nav{
+    position:fixed;inset-inline:0;bottom:0;z-index:25;
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    min-height:66px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));
+    background:rgba(38,55,43,.97);border-top:1px solid #87917466;
+    box-shadow:0 -8px 26px rgba(28,39,29,.16);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)
+  }
+  .mobile-bottom-nav a{
+    min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:3px;color:#e8eadf;font-size:10px;font-weight:600;white-space:nowrap;
+    border-radius:10px;padding:4px 1px;transition:background .18s,color .18s
+  }
+  .mobile-bottom-nav .mobile-nav-icon{font-size:21px;line-height:1.15;color:#d7a078}
+  .mobile-bottom-nav a[aria-current="page"]{background:#ffffff18;color:#fff}
+  .mobile-bottom-nav a[aria-current="page"] .mobile-nav-icon{color:#f2bd8c}
+}
+@media(max-width:380px){
+  .mobile-bottom-nav{padding-inline:3px}
+  .mobile-bottom-nav a{font-size:9px}
+  .mobile-bottom-nav .mobile-nav-icon{font-size:19px}
+}
+@media(min-width:851px){.mobile-bottom-nav{display:none!important}}
