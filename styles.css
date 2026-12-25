@@ -228,3 +228,21 @@ button:focus-visible,a:focus-visible{outline:2px solid #e5a56c;outline-offset:3p
   -webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(35,48,32,.96)
  }
 }
+
+
+/* LOVA branded opening screen: graduation cap + open book, Arabic name, English LTR wordmark */
+.entry-cinema{
+ background:
+  radial-gradient(ellipse at 50% 42%,rgba(226,213,174,.22),transparent 34%),
+  radial-gradient(ellipse at 50% 100%,rgba(212,123,61,.16),transparent 48%),
+  linear-gradient(140deg,#f4f0e5 0%,#dfe2d0 42%,#414b2b 100%);
+ color:#263322;
+}
+.entry-glow{border-color:rgba(104,115,66,.32);box-shadow:0 0 100px rgba(104,115,66,.18),inset 0 0 90px rgba(255,253,246,.3)}
+.entry-copy{display:flex;flex-direction:column;align-items:center;gap:0;text-shadow:none;animation:entryText 1s .25s both}
+.entry-logo{display:block;width:clamp(150px,34vw,240px);height:auto;filter:drop-shadow(0 16px 22px rgba(31,43,29,.2));margin-bottom:8px}
+.entry-arabic{display:block;color:#414b2b;font-size:clamp(38px,7vw,58px);font-weight:700;line-height:1.15;letter-spacing:0}
+.entry-wordmark{display:block;margin-top:12px;color:#d47b3d;font-family:Arial,sans-serif;font-size:clamp(23px,4vw,32px);font-weight:700;letter-spacing:.42em;line-height:1.2;padding-left:.42em;direction:ltr;unicode-bidi:isolate}
+.entry-copy small{margin-top:16px;color:#414b2b;font-size:13px;font-weight:500}
+#skipIntro{background:rgba(255,253,246,.55);border:1px solid rgba(65,75,43,.35);color:#414b2b;backdrop-filter:blur(14px)}
+@media(max-width:480px){.entry-logo{width:clamp(140px,48vw,190px)}.entry-wordmark{letter-spacing:.32em;padding-left:.32em}}
