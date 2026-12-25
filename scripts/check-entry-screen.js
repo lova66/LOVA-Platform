@@ -5,6 +5,7 @@ const html = fs.readFileSync('index.html', 'utf8');
 const css = fs.readFileSync('styles.css', 'utf8');
 const app = fs.readFileSync('app.js', 'utf8');
 const specialtySource = fs.readFileSync('specialties.js', 'utf8');
+const sw = fs.readFileSync('sw.js', 'utf8');
 
 assert.match(html, /معًا\.\.\. نصنع مستقبلًا أفضل/, 'Entry screen must show the approved Arabic slogan exactly.');
 assert.match(html, /class="entry-wordmark"[^>]*dir="ltr"[^>]*>[\s\S]*?<b>L<\/b>\s*<b>O<\/b>\s*<b>V<\/b>\s*<b>A<\/b>/, 'LOVA wordmark must be explicitly LTR and ordered L-O-V-A.');
@@ -37,3 +38,11 @@ assert.match(css, /\.specialty-directory-grid\{display:grid/, 'Specialty directo
 assert.match(css, /@media\(max-width:460px\)[\s\S]*?\.specialty-directory-grid/, 'Specialty cards must have phone layout rules.');
 
 console.log('PASS: LOVA entry branding and responsive homepage hero structure, actions and glass layers.');
+
+assert.match(html, /section\.hidden=!active/, 'Page router must hide every non-current page with the hidden attribute.');
+assert.match(html, /data-page-link="workspace"/, 'Homepage primary action must switch to the workspace page.');
+assert.match(html, /data-page-link="programs"/, 'Homepage programs action must switch to the programs page.');
+assert.match(html, /محركات نصممها ونطورها داخل LOVA|محرك نصممه ونطوره داخل LOVA/, 'Programs page must state that engines are built internally.');
+assert.match(app, /function initProgramDirectory\(\)/, 'A dedicated internal program catalogue renderer must exist.');
+assert.match(app, /الوظائف والقدرات الحالية والحدود/, 'Program cards must explain capabilities, not only names.');
+assert.match(sw, /lova-static-v61/, 'Service worker cache version must be bumped to refresh existing clients.');
