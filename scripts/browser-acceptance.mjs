@@ -180,7 +180,12 @@ try {
     ['BlenderBIM / Bonsai', async () => {
       await page.getByRole('button', { name: 'إضافة جدار', exact: true }).click();
       await page.getByRole('button', { name: 'إسناد بيانات BIM', exact: true }).click();
-      await expectDownload('تصدير BIM JSON', 'lova-bim-data.json');
+      const bim = JSON.parse(await expectDownload('تصدير BIM JSON', 'lova-bim-data.json'));
+      assert.equal(bim.schema, 'LOVA-BIM-JSON-1.0');
+      assert(bim.elements.some(item => item.ifcType === 'IfcWall'
+        && item.globalId.startsWith('LOVA-')
+        && item.storey === 'Ground Floor'),
+        'BIM JSON must preserve the assigned IFC type, GlobalId and storey');
     }],
     ['LibreCAD', async () => {
       await page.locator('.arch-suite-panel textarea').fill('0\nSECTION\n2\nENTITIES\n0\nLINE\n10\n1\n20\n2\n11\n5\n21\n6\n0\nENDSEC\n0\nEOF');
@@ -208,15 +213,27 @@ try {
         ] }))
       });
       await page.getByText('المعالم: 1 · المعروض: 1', { exact: true }).waitFor();
-      await expectDownload('تصدير GeoJSON', 'lova-qgis-layer.geojson');
+      const geojson = JSON.parse(await expectDownload('تصدير GeoJSON', 'lova-qgis-layer.geojson'));
+      assert.deepEqual(geojson.features[0].geometry.coordinates, [2, 48],
+        'QGIS GeoJSON export must preserve the imported point coordinates');
+      assert.equal(geojson.features[0].properties.name, 'Browser site',
+        'QGIS GeoJSON export must preserve feature properties');
     }],
     ['IfcOpenShell', async () => {
       await page.locator('.arch-suite-panel textarea').fill("ISO-10303-21;\nDATA;\n#1=IFCWALL('wall-guid','Wall A',$,$,$,$,$,$,$);\nENDSEC;\nEND-ISO-10303-21;");
       await page.getByRole('button', { name: 'تحليل نص IFC', exact: true }).click();
       await page.getByRole('button', { name: 'إضافة فهرس IFC إلى المشروع', exact: true }).click();
-      await expectDownload('تصدير JSON', 'lova-ifc-index.json');
+      const ifcIndex = JSON.parse(await expectDownload('تصدير JSON', 'lova-ifc-index.json'));
+      assert.equal(ifcIndex.schema, 'LOVA-IFC-INDEX-1.0');
+      assert(ifcIndex.records.some(record => record.id === '1' && record.type === 'IFCWALL'
+        && record.globalId === 'wall-guid' && record.name === 'Wall A'),
+        'IFC JSON export must preserve the parsed IFC entity identity and name');
     }],
-    ['Inkscape', async () => { await page.getByRole('button', { name: 'إضافة شكل', exact: true }).click(); await expectDownload('تصدير SVG', 'lova-vector-art.svg'); }],
+    ['Inkscape', async () => {
+      await page.getByRole('button', { name: 'إضافة شكل', exact: true }).click();
+      const svg = await expectDownload('تصدير SVG', 'lova-vector-art.svg');
+      assert.match(svg, /<rect\\b/, 'Inkscape SVG export must preserve the created rectangle');
+    }],
     ['OpenSCAD', async () => {
       await page.locator('#lovaScadSource').fill('square([40, 30]); translate([50, 0]) { circle(r=10); }');
       await page.getByRole('button', { name: 'تشغيل الشيفرة ورسم النموذج', exact: true }).click();
