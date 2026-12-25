@@ -31,8 +31,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Build Android APK
         run: |
-          npm run app:icons
           npm run android:init
+          npm run app:icons
           npm run build:web
           npm run check:native
           npm run android:apk
@@ -59,8 +59,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Generate iOS project and LOVA icons
         run: |
-          npm run app:icons
           npm run ios:init
+          npm run app:icons
           npm run build:web
           npm run check:native
       - name: Build unsigned iOS Simulator app
