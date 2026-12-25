@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 
 const html = fs.readFileSync('index.html', 'utf8');
 const css = fs.readFileSync('styles.css', 'utf8');
+const app = fs.readFileSync('app.js', 'utf8');
+const specialtySource = fs.readFileSync('specialties.js', 'utf8');
 
 assert.match(html, /معًا\.\.\. نصنع مستقبلًا أفضل/, 'Entry screen must show the approved Arabic slogan exactly.');
 assert.match(html, /class="entry-wordmark"[^>]*dir="ltr"[^>]*>[\s\S]*?<b>L<\/b>\s*<b>O<\/b>\s*<b>V<\/b>\s*<b>A<\/b>/, 'LOVA wordmark must be explicitly LTR and ordered L-O-V-A.');
@@ -22,4 +24,16 @@ assert.match(css, /\.hero-art-glass-one/, 'Homepage artwork must include the fir
 assert.match(css, /\.hero-art-glass-two/, 'Homepage artwork must include the second glass layer.');
 assert.match(css, /@media\\(max-width:850px\\)[\\s\\S]*?\.hero\\{[^}]*grid-template-columns:1fr/, 'Homepage hero must collapse to a single column on tablet/mobile.');
 assert.match(css, /@media\\(max-width:480px\\)[\\s\\S]*?\.hero-art/, 'Homepage hero must include phone-specific sizing.');
+
+assert.match(html, /href="#specialties">التخصصات/, 'Top navigation must link to the specialty directory.');
+assert.match(html, /id="specialties"/, 'The dedicated specialty directory section must exist.');
+assert.match(html, /id="specialtySearch"/, 'Specialty search input must exist.');
+assert.match(html, /id="specialtyDirectoryGrid"/, 'Specialty cards must render into a dedicated grid.');
+assert.match(app, /function initSpecialtyDirectory\(\)/, 'Specialty directory renderer must be implemented.');
+assert.match(app, /setSpecialtyAndProgram\(specialty\.name,firstProgram\)/, 'Specialty card action must select a real catalog specialty and program.');
+assert.match(app, /initCatalog\(\);initSpecialtyDirectory\(\);/, 'Specialty directory must initialize with the app.');
+assert.match(specialtySource, /window\.LOVA_CATALOG\s*=\s*\[/, 'Specialty directory source of truth must be the existing LOVA catalog.');
+assert.match(css, /\.specialty-directory-grid\{display:grid/, 'Specialty directory must have a responsive card grid.');
+assert.match(css, /@media\(max-width:460px\)[\s\S]*?\.specialty-directory-grid/, 'Specialty cards must have phone layout rules.');
+
 console.log('PASS: LOVA entry branding and responsive homepage hero structure, actions and glass layers.');
