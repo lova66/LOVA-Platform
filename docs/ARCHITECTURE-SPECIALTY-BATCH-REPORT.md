@@ -113,3 +113,16 @@ The sample plan was corrected:
 Browser acceptance now checks exact dimensions for the outer boundary and five named rooms, confirms the five sample rooms remain within the outer boundary, and verifies that the sample room rectangles do not overlap. The geometry assertion is intentionally scoped to the five sample rooms; a separate later “add room” action is tested independently and is not part of the sample-plan layout.
 
 The updated code and browser assertions passed both CI jobs on commit `b29137711f078c507bd39aada0616e037583d8dc`: [CI run 703](https://github.com/lova66/LOVA-Platform/actions/runs/51688834456). This is a deterministic 2D layout geometry check in LOVA drawing coordinates, not a licensed architectural drawing, building-code review, structural validation, or survey-grade measurement.
+
+## FreeCAD DXF coordinate acceptance — 2026-12-25
+
+The Architecture browser acceptance now creates a 600 × 400 mm FreeCAD-path rectangle at origin (100, 200), downloads the DXF R12 artifact, parses its group-code/value pairs, and asserts the four expected LINE segments:
+
+- (100, 200) → (700, 200)
+- (700, 200) → (700, 600)
+- (700, 600) → (100, 600)
+- (100, 600) → (100, 200)
+
+The first run exposed an over-escaped newline regular expression in the test parser, not a confirmed application export defect. The parser was corrected to split actual newline-delimited DXF group-code pairs, and the test now waits for the Sketch-created status before requesting export. [CI run 712](https://github.com/lova66/LOVA-Platform/actions/runs/51782024805) passed both `validate` and `browser-acceptance` on commit `6145936bf415fc5cd64e57803ed1cd16c4d21867`.
+
+This confirms the tested rectangle's exported 2D coordinates in this LOVA DXF path. It does not establish full DXF R12 conformance, broad entity coverage, CAD-kernel behavior, or engineering correctness.
