@@ -21,7 +21,7 @@ assert(mapped.every(g=>catalog.some(s=>s.id===g.lova_specialty_id)),'Mapped exte
 assert(unmapped.every(g=>['landscape','agriculture','game-development','transport-automotive'].includes(g.slug)),'Only known unmatched groups may remain unmapped');
 for(const required of ['./styles.css','./app.js','./manifest.webmanifest','./icons/lova.svg','./architecture-suite.js','./interior-suite.js','./landscape-suite.js'])assert(sw.includes(required),'Missing offline asset '+required);
 for(const file of ['architecture-suite.js','interior-suite.js','landscape-suite.js'])assert(html.includes(file),'Missing script include '+file);
-assert(sw.includes('lova-static-v60'),'Offline cache must be versioned for the three-specialty work');
+assert(sw.includes('lova-static-v61'),'Offline cache must be versioned for the three-specialty work');
 assert(app.includes('localStorage.setItem(projectsKey,JSON.stringify(all))'),'Project save must write the project collection to local device storage');
 assert(app.includes('function openProject(id)')&&app.includes('items=p.items'),'Saved projects must restore project items when opened');
 assert(app.includes("specialty.id === 'landscape' && programName && window.LOVA_LANDSCAPE_SUITE"),'Landscape suite must mount in the shared workbench');
@@ -151,3 +151,12 @@ const badGrassRuntime=makeRuntime('landscape-suite.js','LOVA_LANDSCAPE_SUITE'),b
  assert(bimBlob,'BIM export must serialize the assigned item metadata');
  console.log('PASS: ARCHITECT DXF LINE/CIRCLE import, IFC STEP entity indexing, BIM metadata assignment and JSON export.');
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
+const pwaManifest=JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));
+assert.equal(pwaManifest.display,'standalone','LOVA PWA must launch in standalone app mode');
+for(const [size,path] of [['192x192','icons/lova-192.svg'],['512x512','icons/lova-512.svg']]){
+  assert(pwaManifest.icons.some(icon=>icon.sizes===size&&icon.src===path&&icon.type==='image/svg+xml'),'PWA manifest must declare the '+size+' install icon');
+  assert(fs.existsSync(path),'PWA install icon asset must exist: '+path);
+  assert(sw.includes('./'+path),'PWA install icon must be included in the offline app shell: '+path);
+}
+assert(app.includes("beforeinstallprompt"),'LOVA must expose its native PWA install prompt when supported');
