@@ -246,3 +246,17 @@ button:focus-visible,a:focus-visible{outline:2px solid #e5a56c;outline-offset:3p
 .entry-copy small{margin-top:16px;color:#414b2b;font-size:13px;font-weight:500}
 #skipIntro{background:rgba(255,253,246,.55);border:1px solid rgba(65,75,43,.35);color:#414b2b;backdrop-filter:blur(14px)}
 @media(max-width:480px){.entry-logo{width:clamp(140px,48vw,190px)}.entry-wordmark{letter-spacing:.32em;padding-left:.32em}}
+
+
+/* LOVA entry wordmark: reveal English letters from left to right on every fresh app/site load. */
+.entry-wordmark{display:flex;flex-direction:row;direction:ltr;unicode-bidi:isolate;gap:.22em;letter-spacing:0;padding-left:0}
+.entry-wordmark b{display:inline-block;font:inherit;opacity:0;transform:translateY(.28em);animation:lovaLetterReveal .48s cubic-bezier(.2,.75,.25,1) forwards}
+.entry-wordmark b:nth-child(1){animation-delay:.15s}
+.entry-wordmark b:nth-child(2){animation-delay:.48s}
+.entry-wordmark b:nth-child(3){animation-delay:.81s}
+.entry-wordmark b:nth-child(4){animation-delay:1.14s}
+.entry-tagline{display:block;margin-top:18px;color:#414b2b;font-size:clamp(16px,2.4vw,21px);font-weight:700;letter-spacing:0}
+.entry-subtitle{display:block;margin-top:8px;color:#62694b;font-size:13px;font-weight:500}
+@keyframes lovaLetterReveal{to{opacity:1;transform:translateY(0)}}
+@media(max-width:480px){.entry-tagline{margin-top:14px;font-size:16px}}
+@media(prefers-reduced-motion:reduce){.entry-wordmark b{opacity:1;transform:none;animation:none}}
