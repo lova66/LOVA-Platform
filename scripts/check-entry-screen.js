@@ -17,10 +17,10 @@ assert.match(css, /@keyframes lovaLetterReveal/, 'Letter reveal animation must b
 assert.match(css, /prefers-reduced-motion\s*:\s*reduce[\s\S]*?\.entry-wordmark b[\s\S]*?animation\s*:\s*none/, 'Reduced-motion users must see the complete wordmark without animation.');
 
 assert.match(html, /class="hero" id="home"/, 'Homepage hero section must remain present.');
-assert.match(html, /ابدأ فكرتك،[\s\S]*?وابنِ مشروعك/, 'Homepage must use the approved project-first headline.');
+assert.match(html, /فكرتك تبدأ هنا،[\s\S]*?ومشروعك يكبر/, 'Homepage must use the concise project-first headline.');
 assert.match(html, /href="#workspace"/, 'Primary homepage action must lead to the real workspace section.');
-assert.match(html, /href="#programs"/, 'Secondary homepage action must lead to the actual programs catalog.');
-assert.match(html, /class="hero-highlights"/, 'Homepage must show the three grounded platform highlights.');
+assert.match(html, /href="#specialties"/, 'Secondary homepage action must lead to the specialty directory.');
+assert.doesNotMatch(html, /class="hero-highlights"/, 'Homepage must stay concise without the extra highlights row.');
 assert.match(css, /\.hero-art-glass-one/, 'Homepage artwork must include the first glass layer.');
 assert.match(css, /\.hero-art-glass-two/, 'Homepage artwork must include the second glass layer.');
 assert.match(css, /@media\(max-width:850px\)[\s\S]*?\.hero\{[^}]*grid-template-columns:1fr/, 'Homepage hero must collapse to a single column on tablet/mobile.');
@@ -45,4 +45,4 @@ assert.match(html, /data-page-link="programs"/, 'Homepage programs action must s
 assert.match(html, /محركات نصممها ونطورها داخل LOVA|محرك نصممه ونطوره داخل LOVA/, 'Programs page must state that engines are built internally.');
 assert.match(app, /function initProgramDirectory\(\)/, 'A dedicated internal program catalogue renderer must exist.');
 assert.match(app, /الوظائف والقدرات الحالية وحدود المحرك/, 'Program cards must explain capabilities, not only names.');
-assert.match(sw, /lova-static-v61/, 'Service worker cache version must be bumped to refresh existing clients.');
+assert.match(sw, /lova-static-v62/, 'Service worker cache version must be bumped to refresh existing clients.');
