@@ -5,7 +5,7 @@ import path from "node:path";
 const root = process.cwd();
 const web = path.join(root, "www");
 const html = readFileSync(path.join(web, "index.html"), "utf8");
-const config = JSON.parse(readFileSync(path.join(root, "tauri.conf.json"), "utf8"));
+const config = JSON.parse(readFileSync(path.join(root, "src-tauri", "tauri.conf.json"), "utf8"));
 const packageJson = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
 
 const scripts = [...html.matchAll(/src="([^"]+\.js)"/g)].map((match) => match[1]);
