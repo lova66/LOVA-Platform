@@ -260,3 +260,5 @@ button:focus-visible,a:focus-visible{outline:2px solid #e5a56c;outline-offset:3p
 @keyframes lovaLetterReveal{to{opacity:1;transform:translateY(0)}}
 @media(max-width:480px){.entry-tagline{margin-top:14px;font-size:16px}}
 @media(prefers-reduced-motion:reduce){.entry-wordmark b{opacity:1;transform:none;animation:none}}
+
+.entry-copy .entry-wordmark{color:#d47b3d;letter-spacing:0;margin:12px 0 0;padding:0}
