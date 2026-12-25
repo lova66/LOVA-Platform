@@ -12,10 +12,10 @@ const scripts = [...html.matchAll(/src="([^"]+\.js)"/g)].map((match) => match[1]
 const stylesheets = [...html.matchAll(/href="([^"]+\.css)"/g)].map((match) => match[1]);
 assert.ok(scripts.length > 0, "No frontend scripts were found in index.html");
 for (const src of scripts) {
-  assert.ok(existsSync(path.join(web, src.replace(/^\.\//, ""))), \`Missing script asset: \${src}\`);
+  assert.ok(existsSync(path.join(web, src.replace(/^\.\//, ""))), "Missing script asset: " + src);
 }
 for (const href of stylesheets) {
-  assert.ok(existsSync(path.join(web, href.replace(/^\.\//, ""))), \`Missing stylesheet: \${href}\`);
+  assert.ok(existsSync(path.join(web, href.replace(/^\.\//, ""))), "Missing stylesheet: " + href);
 }
 assert.ok(existsSync(path.join(web, "icons", "lova.svg")), "Missing LOVA web icon");
 assert.equal(config.identifier, "com.lova.platform");
@@ -24,4 +24,4 @@ assert.equal(config.app.windows[0].minWidth, 360);
 assert.ok(packageJson.scripts["android:apk"]);
 assert.ok(packageJson.scripts["ios:init"]);
 assert.ok(packageJson.scripts["desktop:build"]);
-console.log(\`LOVA native shell checks passed: \${scripts.length} scripts, \${stylesheets.length} stylesheets.\`);
+console.log("LOVA native shell checks passed: " + scripts.length + " scripts, " + stylesheets.length + " stylesheets.");
