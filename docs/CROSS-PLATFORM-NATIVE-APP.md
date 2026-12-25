@@ -33,9 +33,9 @@ Official references:
 
 ## Current boundary
 
-This commit introduces the native-shell source scaffold and build entrypoints. It does **not** mean an APK, IPA or desktop installer has already been built, signed, tested on physical devices, or published.
+This commit introduces the native-shell source scaffold and build entrypoints. It does **not** mean an APK, IPA or desktop installer has already been built, signed for release, tested on physical devices, or published. The automated Android artifact is a debug-signed APK for controlled testing; a distributable release APK requires a separately managed private signing key. The iOS simulator artifact is not an installable iPhone IPA.
 
-Android APK generation is the first automated build gate. The generated APK must then be installed on a real Android phone and tablet and checked for:
+Android debug APK and iOS Simulator builds are automated build gates. The Android debug APK is installable for device testing but is not the final release-signed APK. The generated APK must then be installed on a real Android phone and tablet and checked for:
 - cold start and app resume;
 - Arabic RTL and safe-area layout;
 - touch, keyboard and drawing-canvas behavior;
