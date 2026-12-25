@@ -1,13 +1,14 @@
 name: LOVA native app builds
 
 on:
-  push:
-    branches:
-      - native/tauri-multiplatform-shell
   pull_request:
     branches:
       - lova-development
   workflow_dispatch:
+
+concurrency:
+  group: lova-native-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
