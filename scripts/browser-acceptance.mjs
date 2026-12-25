@@ -171,7 +171,19 @@ try {
       await page.locator('.arch-suite-panel textarea').fill('0\nSECTION\n2\nENTITIES\n0\nLINE\n10\n1\n20\n2\n11\n5\n21\n6\n0\nENDSEC\n0\nEOF');
       await page.getByRole('button', { name: 'تحليل نص DXF', exact: true }).click();
       await page.getByText('استيراد 1 كيان LINE/CIRCLE.', { exact: true }).waitFor();
-      await expectDownload('تصدير DXF R12', 'lova-export.dxf');
+      const libreDxf = await expectDownload('تصدير DXF R12', 'lova-export.dxf');
+      const librePairs = libreDxf.replace(/\r/g, '').trim().split('\n');
+      const libreLines = [];
+      for (let i = 0; i + 1 < librePairs.length; i += 2) {
+        if (librePairs[i].trim() !== '0' || librePairs[i + 1].trim() !== 'LINE') continue;
+        const fields = {};
+        for (let j = i + 2; j + 1 < librePairs.length && librePairs[j].trim() !== '0'; j += 2) {
+          fields[librePairs[j].trim()] = librePairs[j + 1].trim();
+        }
+        libreLines.push(['10', '20', '11', '21'].map(code => Number(fields[code])));
+      }
+      assert.deepEqual(libreLines, [[1, 2, 5, 6]],
+        'LibreCAD DXF import/export must preserve the source LINE coordinates');
     }],
     ['QGIS', async () => {
       await page.locator('.arch-suite-panel input[type="file"]').setInputFiles({
