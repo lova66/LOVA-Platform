@@ -140,7 +140,7 @@ try {
       const obj = await expectDownload('تصدير OBJ', 'lova-scene.obj');
       const vertices = obj.split(/\\r?\\n/).filter(line => line.startsWith('v '));
       for (const vertex of ['v 2 3 4', 'v 4 3 4', 'v 4 5 4', 'v 2 5 4', 'v 2 3 6', 'v 4 3 6', 'v 4 5 6', 'v 2 5 6']) {
-        assert(vertices.includes(vertex), 'Blender OBJ must preserve expected XYZ vertex ' + vertex);
+        assert(vertices.includes(vertex), 'Blender OBJ must preserve expected XYZ vertex ' + vertex + '; actual vertices: ' + vertices.join(' | '));
       }
       const faces = obj.split(/\\r?\\n/).filter(line => line.startsWith('f '));
       assert.equal(vertices.length, 8, 'Blender box OBJ must export eight corner vertices');
