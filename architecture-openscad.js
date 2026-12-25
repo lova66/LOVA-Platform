@@ -47,8 +47,8 @@
           const a=argsOf(raw),v=vector(a[0]||'');const center=a.some(x=>/^center\s*=\s*true$/.test(x));
           const w=number(v[0])*SCALE,h=number(v[1])*SCALE;
           if(w<=0||h<=0)throw new Error('أبعاد square يجب أن تكون موجبة.');
-          const ox=center?-w/2:0,oy=center?-h/2:0,a=state.angle*Math.PI/180;
-          const pts=[[ox,oy],[ox+w,oy],[ox+w,oy+h],[ox,oy+h]].map(([px,py])=>[state.x+Math.cos(a)*px*state.sx-Math.sin(a)*py*state.sy,state.y+Math.sin(a)*px*state.sx+Math.cos(a)*py*state.sy]);
+          const ox=center?-w/2:0,oy=center?-h/2:0,angleRad=state.angle*Math.PI/180;
+          const pts=[[ox,oy],[ox+w,oy],[ox+w,oy+h],[ox,oy+h]].map(([px,py])=>[state.x+Math.cos(angleRad)*px*state.sx-Math.sin(angleRad)*py*state.sy,state.y+Math.sin(angleRad)*px*state.sx+Math.cos(angleRad)*py*state.sy]);
           const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),minX=Math.min(...xs),minY=Math.min(...ys),maxX=Math.max(...xs),maxY=Math.max(...ys);
           if(state.angle%360===0)out.push({x:minX,y:minY,w:maxX-minX,h:maxY-minY,name:'SCAD square',color:state.color,kind:'scad-square'});
           else out.push({x:minX,y:minY,w:maxX-minX,h:maxY-minY,points:pts,name:'SCAD rotated square',color:state.color,kind:'scad-polygon'});
