@@ -66,9 +66,9 @@ assert.match(css, /mobile-bottom-nav/, 'Responsive mobile navigation styles must
 console.log('PASS: redesigned LOVA visual system is loaded and cached.');
 
 
-assert.match(css, /@media\(max-width:850px\)[\s\S]*?header\.topbar\{display:none!important\}/, 'Phone breakpoint must hide desktop header.');
-assert.match(css, /@media\(max-width:850px\)[\s\S]*?\.mobile-bottom-nav\{display:grid!important/, 'Phone breakpoint must show the fixed bottom navigation.');
-assert.match(css, /@media\(min-width:851px\)[\s\S]*?\.mobile-bottom-nav\{display:none!important/, 'Desktop breakpoint must hide the mobile navigation.');
-assert.match(css, /@media\(max-width:560px\)[\s\S]*?\.project-bar\{grid-template-columns:minmax\(0,1fr\)\}/, 'Project controls must stack on narrow phones.');
+assert.match(redesign, /@media\(max-width:850px\)[\s\S]*?header\.topbar\{display:none!important\}/, 'Phone breakpoint must hide desktop header.');
+assert.match(redesign, /@media\(max-width:850px\)[\s\S]*?\.mobile-bottom-nav\{display:grid!important/, 'Phone breakpoint must show the fixed bottom navigation.');
+assert.match(redesign, /@media\(min-width:851px\)[\s\S]*?\.mobile-bottom-nav\{display:none!important/, 'Desktop breakpoint must hide the mobile navigation.');
+assert.match(redesign, /@media\(max-width:560px\)[\s\S]*?\.project-bar\{grid-template-columns:minmax\(0,1fr\)\}/, 'Project controls must stack on narrow phones.');
 assert.doesNotMatch(fs.readFileSync('styles.css','utf8'), /@import\s+url\(/, 'Core interface must not block on third-party font downloads.');
 console.log('PASS: responsive navigation, narrow-phone layout and offline font independence.');
