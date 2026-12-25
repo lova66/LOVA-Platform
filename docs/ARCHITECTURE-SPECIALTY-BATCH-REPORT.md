@@ -135,3 +135,11 @@ The browser acceptance imports an ASCII DXF containing a LINE from (1, 2) to (5,
 The first assertion incorrectly assumed the exported project file would contain only that imported LINE. Chromium showed that the same project DXF also retained pre-existing project geometry; the imported source tuple itself was present and correct. The test was refined to verify the imported tuple exactly once while allowing other project entities to remain, rather than treating preservation of existing geometry as a failure.
 
 The corrected test passed both validation and browser-acceptance in headless Chromium: [CI run 720](https://github.com/lova66/LOVA-Platform/actions/runs/51782469977). This verifies the tested LINE import/export coordinates and preservation alongside other project geometry. It does not establish full DXF R12 conformance, broad entity coverage, DWG compatibility, or CAD engineering correctness.
+
+
+## Blender OBJ coordinate acceptance — 2026-12-25
+
+- The browser acceptance check initially reported no OBJ vertex lines. Inspection showed the test split expression was over-escaped, so it searched for literal backslash sequences rather than line endings; this was a test-harness defect, not evidence of an OBJ exporter defect.
+- Corrected both vertex and face line parsing in scripts/browser-acceptance.mjs to use the actual CR/LF line-ending expression.
+- CI run 728: https://github.com/lova66/LOVA-Platform/actions/runs/51795827827 — both validate and browser-acceptance completed successfully in Chromium.
+- Scope: confirms the current LOVA Blender-labeled primitive scene route exports the tested box vertices/faces in OBJ and passes the existing browser journey. It does not establish Blender application parity, complete OBJ specification conformance, round-trip compatibility with Blender, or engineering-grade 3D modeling.
