@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 
 const html = fs.readFileSync('index.html', 'utf8');
 const css = fs.readFileSync('styles.css', 'utf8');
+const redesign = fs.readFileSync('redesign.css', 'utf8');
 const app = fs.readFileSync('app.js', 'utf8');
 const specialtySource = fs.readFileSync('specialties.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
