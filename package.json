@@ -11,7 +11,9 @@
     "android:apk": "npm run build:web && tauri android build --apk",
     "ios:init": "tauri ios init",
     "ios:build": "npm run build:web && tauri ios build",
-    "desktop:build": "npm run build:web && tauri build"
+    "desktop:build": "npm run build:web && tauri build",
+    "app:icons": "tauri icon icons/lova.svg",
+    "check:native": "node scripts/check-native-build.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.0.0",
