@@ -34,7 +34,7 @@
     if (specialty.id === 'architecture' && programName === 'OpenSCAD') {
       const panel=document.createElement('section');panel.className='scad-workspace';
       const heading=document.createElement('strong');heading.textContent='محرّك LOVA SCAD-2D · محرر بارامتري محدود';
-      const note=document.createElement('p');note.textContent='يدعم square وcircle وpolygon (3–100 نقطة) وtranslate وcolor في 2D. لا يدعم CSG difference/intersection أو المجسمات ثلاثية الأبعاد أو ملفات SCAD الأصلية المتوافقة بالكامل.';
+      const note=document.createElement('p');note.textContent='يدعم square وcircle وpolygon (3–100 نقطة) وtranslate وrotate حول Z وscale وcolor في 2D. لا يدعم CSG difference/intersection أو المجسمات ثلاثية الأبعاد أو ملفات SCAD الأصلية المتوافقة بالكامل.';
       const editor=document.createElement('textarea');editor.id='lovaScadSource';editor.setAttribute('aria-label','شيفرة LOVA SCAD-2D');editor.spellcheck=false;editor.value=window.LOVA_SCAD2D.defaultSource;
       const run=document.createElement('button');run.type='button';run.className='engine-action';run.textContent='تشغيل الشيفرة ورسم النموذج';
       const exportBtn=document.createElement('button');exportBtn.type='button';exportBtn.className='engine-action';exportBtn.textContent='تنزيل الشيفرة .scad';
@@ -1478,7 +1478,6 @@
     $('rateInput').value=pricing.rate;$('proMonthly').value=pricing.proMonthly;$('proYearly').value=pricing.proYearly;$('uniYearly').value=pricing.uniYearly;
     renderPlans();
   }
-  $('ownerToggle').onclick=()=>{$('ownerPanel').hidden=!$('ownerPanel').hidden;if(!$('ownerPanel').hidden){loadPricing();$('ownerPanel').scrollIntoView({behavior:'smooth',block:'start'});}};
   $('ownerClose').onclick=()=>{$('ownerPanel').hidden=true;};
   $('savePricing').onclick=()=>{
     const next={rate:Number($('rateInput').value),proMonthly:Number($('proMonthly').value),proYearly:Number($('proYearly').value),uniYearly:Number($('uniYearly').value)};
