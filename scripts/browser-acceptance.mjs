@@ -138,8 +138,9 @@ try {
       await fields.nth(2).fill('100');
       await fields.nth(3).fill('200');
       await page.getByRole('button', { name: 'إنشاء Sketch', exact: true }).click();
+      await page.locator('.arch-suite-panel .arch-suite-status').filter({ hasText: 'تم إنشاء Sketch وحفظ أبعاده' }).waitFor();
       const dxf = await expectDownload('تصدير Sketch إلى DXF R12', 'lova-parametric-sketch.dxf');
-      const lines = dxf.trim().split(/\\r?\\n/);
+      const lines = dxf.trim().split(/\r?\n/);
       const entities = [];
       let current = null;
       for (let i = 0; i + 1 < lines.length; i += 2) {
