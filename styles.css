@@ -333,3 +333,36 @@ button:focus-visible,a:focus-visible{outline:2px solid #e5a56c;outline-offset:3p
 @media(prefers-reduced-transparency:reduce){
  .hero-kicker,.hero-art-glass,.hero-art-caption{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,253,246,.9)}
 }
+
+
+/* LOVA specialty directory — generated from the authoritative 24-item catalog */
+.specialties-section{padding:clamp(52px,7vw,88px) clamp(20px,7vw,104px);background:linear-gradient(145deg,#26372b,#35452f 58%,#414b2b);color:#fffdf6;position:relative;overflow:hidden}
+.specialties-section:before{content:"";position:absolute;width:480px;height:480px;border:1px solid rgba(255,255,255,.08);border-radius:50%;inset:auto -160px -300px auto;box-shadow:0 0 0 45px rgba(255,255,255,.025),0 0 0 95px rgba(255,255,255,.02);pointer-events:none}
+.specialties-intro{display:flex;align-items:end;justify-content:space-between;gap:28px;position:relative;z-index:1}
+.specialties-intro h2{font-size:clamp(27px,3.8vw,42px);line-height:1.35;margin:10px 0;color:#fffdf6}
+.specialties-intro p{max-width:620px;color:#d9ddce;line-height:1.9;margin:0}
+.specialties-search{display:flex;flex-direction:column;gap:8px;min-width:min(100%,290px)}
+.specialties-search label{font-size:12px;color:#e8dfc7}
+.specialties-search input{width:100%;border:1px solid rgba(255,255,255,.22);border-radius:13px;padding:13px 15px;background:rgba(255,253,246,.1);color:#fffdf6;outline:none}
+.specialties-search input::placeholder{color:#d0d5c6}
+.specialties-search input:focus{border-color:#e5a56c;box-shadow:0 0 0 3px rgba(212,123,61,.2)}
+.specialty-directory-meta{display:flex;justify-content:space-between;gap:12px;margin:28px 0 14px;padding-top:16px;border-top:1px solid rgba(255,255,255,.16);color:#d9ddce;font-size:12px;position:relative;z-index:1}
+.specialty-directory-meta span:first-child{color:#f0bd8b;font-weight:700}
+.specialty-directory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;position:relative;z-index:1}
+.specialty-directory-card{min-width:0;display:flex;flex-direction:column;gap:12px;padding:19px;border:1px solid rgba(255,255,255,.14);border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.055));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.specialty-directory-card:hover{transform:translateY(-3px);border-color:rgba(229,165,108,.55);background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.075))}
+.specialty-card-top{display:flex;align-items:center;justify-content:space-between}
+.specialty-card-number{font:600 23px/1 Arial,sans-serif;color:#f0bd8b;letter-spacing:1px}
+.specialty-card-code{font:600 9px/1 Arial,sans-serif;letter-spacing:1.5px;color:#e1e6d4;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:7px 9px}
+.specialty-directory-card h3{font-size:17px;line-height:1.55;margin:0;color:#fffdf6;min-height:52px}
+.specialty-directory-card p{font-size:12px;color:#d1d8c6;margin:0}
+.specialty-card-modes{display:flex;flex-wrap:wrap;gap:6px;min-height:54px}
+.specialty-card-modes span{font-size:10px;color:#e7e8dc;border:1px solid rgba(255,255,255,.13);background:rgba(255,253,246,.07);border-radius:999px;padding:6px 8px}
+.specialty-card-action{margin-top:auto;border:1px solid rgba(229,165,108,.5);border-radius:11px;padding:10px;background:rgba(212,123,61,.14);color:#fff5e8;font-size:12px;font-weight:700;cursor:pointer}
+.specialty-card-action:hover,.specialty-card-action:focus-visible{background:rgba(212,123,61,.28);outline:2px solid #e5a56c;outline-offset:2px}
+.specialty-directory-empty{grid-column:1/-1;text-align:center;padding:35px;color:#f0e9d8}
+@media(max-width:1050px){.specialty-directory-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.specialties-intro{align-items:stretch;flex-direction:column}.specialties-search{min-width:0}.specialty-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.specialties-section{padding:42px 16px}.specialty-directory-grid{gap:9px}.specialty-directory-card{padding:13px;border-radius:15px;gap:9px}.specialty-directory-card h3{font-size:14px;min-height:48px}.specialty-directory-card p{font-size:10px}.specialty-card-modes{min-height:0}.specialty-card-modes span{font-size:9px}.specialty-card-action{font-size:10px;padding:9px 6px}.specialty-directory-meta{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.specialty-directory-card{transition:none}}
+@media(prefers-reduced-transparency:reduce){.specialty-directory-card{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,253,246,.12)}}
