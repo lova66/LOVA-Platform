@@ -22,8 +22,8 @@ assert.match(html, /href="#externalCatalog"/, 'Secondary homepage action must le
 assert.match(html, /class="hero-highlights"/, 'Homepage must show the three grounded platform highlights.');
 assert.match(css, /\.hero-art-glass-one/, 'Homepage artwork must include the first glass layer.');
 assert.match(css, /\.hero-art-glass-two/, 'Homepage artwork must include the second glass layer.');
-assert.match(css, /@media\\(max-width:850px\\)[\\s\\S]*?\.hero\\{[^}]*grid-template-columns:1fr/, 'Homepage hero must collapse to a single column on tablet/mobile.');
-assert.match(css, /@media\\(max-width:480px\\)[\\s\\S]*?\.hero-art/, 'Homepage hero must include phone-specific sizing.');
+assert.match(css, /@media\(max-width:850px\)[\s\S]*?\.hero\{[^}]*grid-template-columns:1fr/, 'Homepage hero must collapse to a single column on tablet/mobile.');
+assert.match(css, /@media\(max-width:480px\)[\s\S]*?\.hero-art/, 'Homepage hero must include phone-specific sizing.');
 
 assert.match(html, /href="#specialties">التخصصات/, 'Top navigation must link to the specialty directory.');
 assert.match(html, /id="specialties"/, 'The dedicated specialty directory section must exist.');
