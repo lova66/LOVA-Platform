@@ -221,8 +221,7 @@ try {
       await page.locator('#lovaScadSource').fill('square([40, 30]); translate([50, 0]) { circle(r=10); }');
       await page.getByRole('button', { name: 'تشغيل الشيفرة ورسم النموذج', exact: true }).click();
       await page.getByText('نجح التشغيل: 2 شكل/أشكال ثنائية الأبعاد.', { exact: true }).waitFor();
-      const [scadDownload] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'تنزيل الشيفرة .scad', exact: true }).click()]);
-      assert.equal(scadDownload.suggestedFilename(), 'Architecture-Acceptance.scad');
+      await expectDownload('تنزيل الشيفرة .scad', 'Architecture-Acceptance.scad');
     }],
     ['Krita', async () => {
       const canvas = page.locator('canvas[aria-label="لوحة الرسم النقطي"]');
@@ -233,8 +232,7 @@ try {
       await page.mouse.move(rect.x + 110, rect.y + 90, { steps: 5 });
       await page.mouse.up();
       await page.getByRole('button', { name: 'حفظ الرسم داخل المشروع', exact: true }).click();
-      const [pngDownload] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'تصدير PNG', exact: true }).click()]);
-      assert.equal(pngDownload.suggestedFilename(), 'lova-paint.png');
+      await expectDownload('تصدير PNG', 'lova-paint.png');
     }],
   ];
   for (const [program, exercise] of architecturePrograms) {
