@@ -1521,7 +1521,7 @@
         action.addEventListener('click',()=>{
           const firstProgram=(specialty.programs||[])[0]||'';
           setSpecialtyAndProgram(specialty.name,firstProgram);
-          $('workspace').scrollIntoView({behavior:'smooth',block:'start'});
+          if(window.LOVA_SHOW_PAGE)window.LOVA_SHOW_PAGE('workspace');else $('workspace').scrollIntoView({behavior:'smooth',block:'start'});
           $('specialtyName').focus({preventScroll:true});
         });
         card.append(top,title,summary,modes,action);grid.appendChild(card);
@@ -1534,56 +1534,31 @@
   }
 
   function initExternalToolsDirectory(){
-    const groups=Array.isArray(window.LOVA_EXTERNAL_TOOLS)?window.LOVA_EXTERNAL_TOOLS:[];
     const specialties=Array.isArray(window.LOVA_CATALOG)?window.LOVA_CATALOG:[];
-    const search=$('externalToolSearch'), filter=$('externalToolSpecialty'), list=$('externalToolsList'), count=$('externalToolCount');
+    const search=$('externalToolSearch'),filter=$('externalToolSpecialty'),list=$('externalToolsList'),count=$('externalToolCount');
     if(!search||!filter||!list||!count)return;
-    specialties.forEach(specialty=>{
-      const option=document.createElement('option');
-      option.value=specialty.id;
-      option.textContent=specialty.name+' · تخصص LOVA';
-      filter.appendChild(option);
-    });
-    groups.filter(group=>!group.lova_specialty_id).forEach(group=>{
-      const option=document.createElement('option');
-      option.value='db:'+group.slug;
-      option.textContent=group.name_ar+' · مجموعة قاعدة بيانات بلا مقابل';
-      filter.appendChild(option);
-    });
+    specialties.forEach(specialty=>{const option=document.createElement('option');option.value=specialty.id;option.textContent=specialty.name;filter.appendChild(option);});
     function render(){
-      const term=search.value.trim().toLocaleLowerCase();
-      const selected=filter.value;
-      list.replaceChildren();
-      let shown=0;
-      groups.filter(group=>!selected
-        || (selected.startsWith('db:') ? group.slug===selected.slice(3) : group.lova_specialty_id===selected)
-      ).forEach(group=>{
-        const tools=(group.tools||[]).filter(tool=>!term||[tool.name_ar,tool.name_en].some(value=>(value||'').toLocaleLowerCase().includes(term)));
-        if(!tools.length)return;
-        shown+=tools.length;
-        const specialty=specialties.find(item=>item.id===group.lova_specialty_id);
-        const card=document.createElement('article');card.className='external-tool-group';
-        const heading=document.createElement('div');heading.className='external-tool-group-head';
-        const title=document.createElement('strong');title.textContent=specialty?specialty.name:group.name_ar;
-        const subtitle=document.createElement('span');subtitle.textContent=(specialty?group.name_ar+' · ':'')+group.name_en+' · '+tools.length+' إدراجات خارجية';
-        heading.append(title,subtitle);card.appendChild(heading);
-        const items=document.createElement('ul');items.className='external-tool-items';
-        tools.forEach(tool=>{
-          const item=document.createElement('li');
-          const name=document.createElement('span');name.className='external-tool-name';name.textContent=tool.name_en;
-          const arabic=document.createElement('small');arabic.textContent=tool.name_ar&&tool.name_ar!==tool.name_en?tool.name_ar:'';
-          const state=document.createElement('em');state.className='external-tool-state';state.textContent=tool.type==='web_app'?'تطبيق ويب خارجي · غير مدمج':'برنامج خارجي · غير مدمج';
-          const label=document.createElement('div');label.className='external-tool-label';label.append(name,arabic);
-          item.append(label,state);items.appendChild(item);
+      const term=search.value.trim().toLocaleLowerCase(),selected=filter.value;list.replaceChildren();let shown=0;
+      specialties.filter(s=>!selected||s.id===selected).forEach(specialty=>{
+        (specialty.programInfo||[]).forEach(program=>{
+          if(term&&![program.name,program.status,program.detail].some(value=>(value||'').toLocaleLowerCase().includes(term)))return;
+          shown++;
+          const card=document.createElement('article');card.className='external-tool-group lova-program-card';
+          const heading=document.createElement('div');heading.className='external-tool-group-head';
+          const title=document.createElement('strong');title.textContent=program.name;
+          const subtitle=document.createElement('span');subtitle.textContent=specialty.name;
+          heading.append(title,subtitle);
+          const status=document.createElement('p');status.className='lova-program-status';status.textContent=program.status||'مسار تطوير داخلي في LOVA';
+          const detail=document.createElement('p');detail.className='lova-program-detail';detail.textContent=program.detail||'تفاصيل الوظائف قيد التوثيق.';
+          const modes=document.createElement('div');modes.className='specialty-card-modes';(specialty.workModes||[]).slice(0,3).forEach(mode=>{const chip=document.createElement('span');chip.textContent=mode;modes.appendChild(chip);});
+          card.append(heading,status,detail,modes);list.appendChild(card);
         });
-        card.appendChild(items);list.appendChild(card);
       });
-      count.textContent=shown+' إدراجات ظاهرة · 173 إدراجاً إجمالاً · 131 اسماً مختلفاً';
-      if(!shown){const empty=document.createElement('p');empty.className='external-tool-empty';empty.textContent='لا توجد إدراجات خارجية مرتبطة بهذا التخصص حتى الآن.';list.appendChild(empty);}
+      count.textContent=shown+' برنامجاً موثقاً ضمن التخصصات';
+      if(!shown){const empty=document.createElement('p');empty.className='external-tool-empty';empty.textContent='لا توجد نتائج مطابقة.';list.appendChild(empty);}
     }
-    search.addEventListener('input',render);
-    filter.addEventListener('change',render);
-    render();
+    search.addEventListener('input',render);filter.addEventListener('change',render);render();
   }
   initCatalog();initSpecialtyDirectory();initExternalToolsDirectory();initEntryCinema();loadSaved();renderProjects();loadPricing();resize();window.addEventListener('resize',resize);updateHistoryButtons();
 })();
