@@ -412,17 +412,21 @@
         else{ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);ctx.beginPath();ctx.moveTo(it.x,it.y);ctx.lineTo(it.x+it.w*.25,it.y-it.h*.2);ctx.lineTo(it.x+it.w*1.25,it.y-it.h*.2);ctx.lineTo(it.x+it.w,it.y);ctx.moveTo(it.x+it.w,it.y);ctx.lineTo(it.x+it.w*1.25,it.y-it.h*.2);ctx.lineTo(it.x+it.w*1.25,it.y+it.h*.8);ctx.lineTo(it.x+it.w,it.y+it.h);ctx.stroke();}
         ctx.restore();return;
       }
-      if(it.kind==='freecad-rect'||it.kind==='freecad-circle'||it.kind==='dxf-circle'||it.kind==='dxf-line'){
+      if(['freecad-rect','freecad-circle','freecad-line','freecad-polygon','dxf-circle','dxf-line'].includes(it.kind)){
         ctx.save();ctx.strokeStyle=i===selected?'#d47b3d':(it.color||'#687342');ctx.fillStyle=(it.color||'#687342')+'22';ctx.lineWidth=2;
         if(it.kind==='freecad-circle'||it.kind==='dxf-circle'){ctx.beginPath();ctx.ellipse(it.x+it.w/2,it.y+it.h/2,Math.abs(it.w/2),Math.abs(it.h/2),0,0,Math.PI*2);ctx.fill();ctx.stroke();}
-        else if(it.kind==='dxf-line'){ctx.beginPath();ctx.moveTo(it.x,it.y);ctx.lineTo(it.x+it.w,it.y+it.h);ctx.stroke();}
+        else if(it.kind==='freecad-line'||it.kind==='freecad-polygon'){
+          const pts=it.cad?.points||[];if(pts.length>1){ctx.beginPath();ctx.moveTo(pts[0][0]*10,pts[0][1]*10);for(let n=1;n<pts.length;n++)ctx.lineTo(pts[n][0]*10,pts[n][1]*10);if(it.kind==='freecad-polygon')ctx.closePath();if(it.kind==='freecad-polygon')ctx.fill();ctx.stroke();}
+        }else if(it.kind==='dxf-line'){ctx.beginPath();ctx.moveTo(it.x,it.y);ctx.lineTo(it.x+it.w,it.y+it.h);ctx.stroke();}
         else{ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);}
         ctx.restore();return;
       }
-      if(it.kind==='freecad-rect'||it.kind==='freecad-circle'||it.kind==='dxf-circle'||it.kind==='dxf-line'){
+      if(['freecad-rect','freecad-circle','freecad-line','freecad-polygon','dxf-circle','dxf-line'].includes(it.kind)){
         ctx.save();ctx.strokeStyle=i===selected?'#d47b3d':(it.color||'#687342');ctx.fillStyle=(it.color||'#687342')+'22';ctx.lineWidth=2;
         if(it.kind==='freecad-circle'||it.kind==='dxf-circle'){ctx.beginPath();ctx.ellipse(it.x+it.w/2,it.y+it.h/2,Math.abs(it.w/2),Math.abs(it.h/2),0,0,Math.PI*2);ctx.fill();ctx.stroke();}
-        else if(it.kind==='dxf-line'){ctx.beginPath();ctx.moveTo(it.x,it.y);ctx.lineTo(it.x+it.w,it.y+it.h);ctx.stroke();}
+        else if(it.kind==='freecad-line'||it.kind==='freecad-polygon'){
+          const pts=it.cad?.points||[];if(pts.length>1){ctx.beginPath();ctx.moveTo(pts[0][0]*10,pts[0][1]*10);for(let n=1;n<pts.length;n++)ctx.lineTo(pts[n][0]*10,pts[n][1]*10);if(it.kind==='freecad-polygon')ctx.closePath();if(it.kind==='freecad-polygon')ctx.fill();ctx.stroke();}
+        }else if(it.kind==='dxf-line'){ctx.beginPath();ctx.moveTo(it.x,it.y);ctx.lineTo(it.x+it.w,it.y+it.h);ctx.stroke();}
         else{ctx.fillRect(it.x,it.y,it.w,it.h);ctx.strokeRect(it.x,it.y,it.w,it.h);}
         ctx.restore();return;
       }
