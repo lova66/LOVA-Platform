@@ -34,29 +34,34 @@
         const m=/^[A-Za-z_][A-Za-z0-9_]*/.exec(clean.slice(i));if(!m)throw new Error('تعليمة غير معروفة عند الموضع '+i);
         const fn=m[0];i+=fn.length;skip();const raw=balanced('(',')');skip();
         const hasBlock=clean[i]==='{';
-        if(fn==='translate'||fn==='color'){
+        if(fn==='translate'||fn==='color'||fn==='rotate'||fn==='scale'){
           if(!hasBlock)throw new Error(fn+' يجب أن تتبعها كتلة { ... }.');
           i++;let next={...state};
-          if(fn==='translate'){const v=vector(argsOf(raw)[0]||'');if(v[2]!==0)throw new Error('محرك LOVA الحالي ثنائي الأبعاد ولا يقبل إزاحة Z.');next.x+=v[0]*SCALE;next.y+=v[1]*SCALE;}
+          if(fn==='translate'){const v=vector(argsOf(raw)[0]||'');if(v[2]!==0)throw new Error('محرك LOVA الحالي ثنائي الأبعاد ولا يقبل إزاحة Z.');const a=state.angle*Math.PI/180;next.x+=(Math.cos(a)*v[0]*state.sx-Math.sin(a)*v[1]*state.sy)*SCALE;next.y+=(Math.sin(a)*v[0]*state.sx+Math.cos(a)*v[1]*state.sy)*SCALE;}
           if(fn==='color'){const v=vector(argsOf(raw)[0]||'');next.color='#'+v.slice(0,3).map(x=>Math.round(Math.max(0,Math.min(1,x))*255).toString(16).padStart(2,'0')).join('');}
+          if(fn==='rotate'){const a=argsOf(raw);let angle;if(a.length===1&&!a[0].trim().startsWith('['))angle=number(a[0]);else{const v=vector(a[0]||'');if(v[0]!==0||v[1]!==0)throw new Error('محرك LOVA ثنائي الأبعاد: الدوران حول محور Z فقط.');angle=v[2];}next.angle=(state.angle+angle)%360;}
+          if(fn==='scale'){const v=vector(argsOf(raw)[0]||'');if(v[2]!==0&&v[2]!==1)throw new Error('مقياس Z غير مدعوم في محرك LOVA ثنائي الأبعاد.');if(v[0]<=0||v[1]<=0||v[0]>1000||v[1]>1000)throw new Error('قيم scale يجب أن تكون موجبة وألا تتجاوز 1000.');next.sx*=v[0];next.sy*=v[1];}
           const children=parse(next,true);out.push(...children);continue;
         }
         if(fn==='square'){
           const a=argsOf(raw),v=vector(a[0]||'');const center=a.some(x=>/^center\s*=\s*true$/.test(x));
-          let x=state.x,y=state.y,w=number(v[0])*SCALE,h=number(v[1])*SCALE;
+          const w=number(v[0])*SCALE,h=number(v[1])*SCALE;
           if(w<=0||h<=0)throw new Error('أبعاد square يجب أن تكون موجبة.');
-          if(center){x-=w/2;y-=h/2;}
-          out.push({x,y,w,h,name:'SCAD square',color:state.color,kind:'scad-square'});
+          const ox=center?-w/2:0,oy=center?-h/2:0,a=state.angle*Math.PI/180;
+          const pts=[[ox,oy],[ox+w,oy],[ox+w,oy+h],[ox,oy+h]].map(([px,py])=>[state.x+Math.cos(a)*px*state.sx-Math.sin(a)*py*state.sy,state.y+Math.sin(a)*px*state.sx+Math.cos(a)*py*state.sy]);
+          const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),minX=Math.min(...xs),minY=Math.min(...ys),maxX=Math.max(...xs),maxY=Math.max(...ys);
+          if(state.angle%360===0)out.push({x:minX,y:minY,w:maxX-minX,h:maxY-minY,name:'SCAD square',color:state.color,kind:'scad-square'});
+          else out.push({x:minX,y:minY,w:maxX-minX,h:maxY-minY,points:pts,name:'SCAD rotated square',color:state.color,kind:'scad-polygon'});
         }else if(fn==='circle'){
           const a=argsOf(raw),r=a.find(x=>/^r\s*=/.test(x)),d=a.find(x=>/^d\s*=/.test(x));
           const radius=number(r?r.split('=').slice(1).join('=').trim():d?d.split('=').slice(1).join('=').trim()/2:a[0]);
           if(radius<=0)throw new Error('نصف قطر الدائرة يجب أن يكون موجباً.');
-          const size=radius*2*SCALE;out.push({x:state.x-size/2,y:state.y-size/2,w:size,h:size,name:'SCAD circle',color:state.color,kind:'scad-circle'});
+          const rx=radius*state.sx*SCALE,ry=radius*state.sy*SCALE;out.push({x:state.x-rx,y:state.y-ry,w:rx*2,h:ry*2,name:'SCAD circle',color:state.color,kind:'scad-circle'});
         }else if(fn==='polygon'){
           const src=raw.replace(/^\s*points\s*=\s*/,'').trim(),matches=[...src.matchAll(/\[\s*(-?(?:\d+\.?\d*|\.\d+))\s*,\s*(-?(?:\d+\.?\d*|\.\d+))\s*\]/g)];
           if(!/^points\s*=/.test(raw.trim())||matches.length<3||matches.length>100)throw new Error('polygon يتطلب points=[ [x,y], ... ] من 3 إلى 100 نقطة.');
           const residue=src.replace(/\[\s*-?(?:\d+\.?\d*|\.\d+)\s*,\s*-?(?:\d+\.?\d*|\.\d+)\s*\]/g,'').replace(/[\[\],\s]/g,'');if(residue)throw new Error('نقاط polygon تحتوي صياغة غير مدعومة.');
-          const pts=matches.map(m=>[state.x+number(m[1])*SCALE,state.y+number(m[2])*SCALE]),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),minX=Math.min(...xs),minY=Math.min(...ys),maxX=Math.max(...xs),maxY=Math.max(...ys);
+          const a=state.angle*Math.PI/180,pts=matches.map(m=>{const x=number(m[1])*state.sx*SCALE,y=number(m[2])*state.sy*SCALE;return[state.x+Math.cos(a)*x-Math.sin(a)*y,state.y+Math.sin(a)*x+Math.cos(a)*y];}),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),minX=Math.min(...xs),minY=Math.min(...ys),maxX=Math.max(...xs),maxY=Math.max(...ys);
           if(maxX-minX<=0||maxY-minY<=0)throw new Error('مضلع polygon يجب أن يمتد على محورَي X وY.');
           out.push({x:minX,y:minY,w:maxX-minX,h:maxY-minY,points:pts,name:'SCAD polygon',color:state.color,kind:'scad-polygon'});
         }else throw new Error('التعليمة '+fn+' غير مدعومة في محرك LOVA SCAD-2D.');
@@ -66,7 +71,7 @@
       if(stopAtBrace)throw new Error('كتلة { ... } غير مغلقة.');
       return out;
     };
-    const result=parse({x:0,y:0,color:'#687342'});
+    const result=parse({x:0,y:0,sx:1,sy:1,angle:0,color:'#687342'});
     if(!result.length)throw new Error('لم يتم العثور على أشكال قابلة للرسم.');
     if(result.some(s=>![s.x,s.y,s.w,s.h].every(Number.isFinite)||Math.abs(s.x)>100000||Math.abs(s.y)>100000||s.w>100000||s.h>100000))throw new Error('النموذج خارج حدود مساحة العمل.');
     return result;
