@@ -68,8 +68,10 @@ jobs:
         run: |
           PROJECT="$(find src-tauri/gen/apple -maxdepth 1 -name '*.xcodeproj' -print -quit)"
           test -n "$PROJECT"
-          xcodebuild -resolvePackageDependencies -project "$PROJECT" -scheme LOVA
-          xcodebuild -project "$PROJECT" -scheme LOVA -sdk iphonesimulator -configuration Debug -derivedDataPath "$RUNNER_TEMP/lova-ios-build" CODE_SIGNING_ALLOWED=NO build
+          SCHEME="$(xcodebuild -list -json -project "$PROJECT" | python3 -c 'import json,sys; data=json.load(sys.stdin); schemes=data.get("project",{}).get("schemes",[]); assert schemes, "No Xcode schemes found"; print(schemes[0])')"
+          echo "Building generated Xcode scheme: $SCHEME"
+          xcodebuild -resolvePackageDependencies -project "$PROJECT" -scheme "$SCHEME"
+          xcodebuild -project "$PROJECT" -scheme "$SCHEME" -sdk iphonesimulator -configuration Debug -derivedDataPath "$RUNNER_TEMP/lova-ios-build" CODE_SIGNING_ALLOWED=NO build
       - name: Upload iOS Simulator app
         uses: actions/upload-artifact@v4
         with:
