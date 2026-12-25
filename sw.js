@@ -1,5 +1,5 @@
-const CACHE_NAME = 'lova-static-v60';
-const APP_FILES = ['./', './index.html', './styles.css', './app.js', './specialties.js', './architecture-openscad.js', './architecture-suite.js', './interior-suite.js', './landscape-suite.js', './civil-suite.js', './graphic-suite.js', './branding-suite.js', './programming-suite.js', './webapp-suite.js', './health-suite.js', './science-suite.js', './mechanical-suite.js', './electrical-suite.js', './industrial-suite.js', './environment-suite.js', './product-suite.js', './furniture-suite.js', './fashion-suite.js', './photo-suite.js', './film-suite.js', './education-suite.js', './business-suite.js', './urban-suite.js', './arts-suite.js', './survey-suite.js', './agriculture-suite.js', './external-tools.js', './manifest.webmanifest', './icons/lova.svg'];
+const CACHE_NAME = 'lova-static-v61';
+const APP_FILES = ['./', './index.html', './styles.css', './app.js', './specialties.js', './architecture-openscad.js', './architecture-suite.js', './interior-suite.js', './landscape-suite.js', './civil-suite.js', './graphic-suite.js', './branding-suite.js', './programming-suite.js', './webapp-suite.js', './health-suite.js', './science-suite.js', './mechanical-suite.js', './electrical-suite.js', './industrial-suite.js', './environment-suite.js', './product-suite.js', './furniture-suite.js', './fashion-suite.js', './photo-suite.js', './film-suite.js', './education-suite.js', './business-suite.js', './urban-suite.js', './arts-suite.js', './survey-suite.js', './agriculture-suite.js', './manifest.webmanifest', './icons/lova.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
   self.skipWaiting();
@@ -12,11 +12,27 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
-  event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
+  event.respondWith((async () => {
+    const isPage = event.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
+    if (isPage) {
+      try {
+        const fresh = await fetch(event.request, {cache: 'no-store'});
+        if (fresh.ok && fresh.type === 'basic') {
+          const copy = fresh.clone();
+          await caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+        }
+        return fresh;
+      } catch {
+        return (await caches.match(event.request)) || caches.match('./index.html');
+      }
+    }
+    const cached = await caches.match(event.request);
+    if (cached) return cached;
+    const response = await fetch(event.request);
     if (response.ok && response.type === 'basic') {
       const copy = response.clone();
       caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
     }
     return response;
-  })));
+  })());
 });
