@@ -1486,8 +1486,10 @@
   $('resetPricing').onclick=()=>{pricing={...pricingDefaults};localStorage.removeItem('lova-pricing-v1');loadPricing();$('pricingStatus').textContent='تمت استعادة القيم الأصلية.';};
 
 
+  const isNativeLOVAApp=Boolean(window.__TAURI_INTERNALS__);
   let deferredInstallPrompt=null;
-  window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;$('installApp').hidden=false;});
+  if(isNativeLOVAApp){$('installApp').hidden=true;}
+  else window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;$('installApp').hidden=false;});
   $('installApp').onclick=async()=>{
     if(!deferredInstallPrompt){$('saveStatus').textContent='التثبيت غير متاح حالياً في هذا المتصفح.';return;}
     deferredInstallPrompt.prompt();
@@ -1496,6 +1498,40 @@
     deferredInstallPrompt=null;$('installApp').hidden=true;
   };
   window.addEventListener('appinstalled',()=>{$('installApp').hidden=true;$('saveStatus').textContent='تم تثبيت LOVA على الجهاز.';});
+
+  function initSpecialtyDirectory(){
+    const grid=$('specialtyDirectoryGrid'),search=$('specialtySearch'),count=$('specialtyDirectoryCount');
+    if(!grid||!search||!count)return;
+    const ordinal=value=>String(value).padStart(2,'0');
+    function render(){
+      const term=search.value.trim().toLocaleLowerCase();
+      const matches=catalog.filter(item=>[item.name,item.id,...(item.programs||[])].some(value=>(value||'').toLocaleLowerCase().includes(term)));
+      grid.replaceChildren();
+      matches.forEach((specialty,index)=>{
+        const card=document.createElement('article');card.className='specialty-directory-card';
+        const top=document.createElement('div');top.className='specialty-card-top';
+        const number=document.createElement('span');number.className='specialty-card-number';number.textContent=ordinal(catalog.indexOf(specialty)+1);
+        const code=document.createElement('span');code.className='specialty-card-code';code.textContent=specialty.id.toUpperCase();
+        top.append(number,code);
+        const title=document.createElement('h3');title.textContent=specialty.name;
+        const summary=document.createElement('p');summary.textContent=(specialty.programs||[]).length+' مسارات مسجلة في دليل هذا التخصص';
+        const modes=document.createElement('div');modes.className='specialty-card-modes';
+        (specialty.workModes||[]).slice(0,3).forEach(mode=>{const chip=document.createElement('span');chip.textContent=mode;modes.appendChild(chip);});
+        const action=document.createElement('button');action.type='button';action.className='specialty-card-action';action.textContent='افتح مساحة التخصص';
+        action.addEventListener('click',()=>{
+          const firstProgram=(specialty.programs||[])[0]||'';
+          setSpecialtyAndProgram(specialty.name,firstProgram);
+          $('workspace').scrollIntoView({behavior:'smooth',block:'start'});
+          $('specialtyName').focus({preventScroll:true});
+        });
+        card.append(top,title,summary,modes,action);grid.appendChild(card);
+      });
+      count.textContent=matches.length+' من '+catalog.length+' تخصصاً';
+      if(!matches.length){const empty=document.createElement('p');empty.className='specialty-directory-empty';empty.textContent='لم نعثر على تخصص يطابق بحثك.';grid.appendChild(empty);}
+    }
+    search.addEventListener('input',render);
+    render();
+  }
 
   function initExternalToolsDirectory(){
     const groups=Array.isArray(window.LOVA_EXTERNAL_TOOLS)?window.LOVA_EXTERNAL_TOOLS:[];
@@ -1549,5 +1585,5 @@
     filter.addEventListener('change',render);
     render();
   }
-  initCatalog();initExternalToolsDirectory();initEntryCinema();loadSaved();renderProjects();loadPricing();resize();window.addEventListener('resize',resize);updateHistoryButtons();
+  initCatalog();initSpecialtyDirectory();initExternalToolsDirectory();initEntryCinema();loadSaved();renderProjects();loadPricing();resize();window.addEventListener('resize',resize);updateHistoryButtons();
 })();
