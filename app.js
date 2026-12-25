@@ -291,7 +291,7 @@
     if (!intro) return;
     const close = () => intro.classList.add('is-leaving');
     $('skipIntro')?.addEventListener('click', close);
-    window.setTimeout(close, 4200);
+    window.setTimeout(close, 2600);
   }
   let items = [], selected = -1, tool = 'select', zoom = 1, pointer = null, dragOffset = null;
   let mode = 'مساعد';
