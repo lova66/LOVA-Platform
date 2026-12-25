@@ -1533,32 +1533,43 @@
     render();
   }
 
-  function initExternalToolsDirectory(){
+  function initProgramDirectory(){
     const specialties=Array.isArray(window.LOVA_CATALOG)?window.LOVA_CATALOG:[];
-    const search=$('externalToolSearch'),filter=$('externalToolSpecialty'),list=$('externalToolsList'),count=$('externalToolCount');
+    const search=$('programSearch'),filter=$('programSpecialtyFilter'),list=$('lovaProgramsList'),count=$('lovaProgramCount');
     if(!search||!filter||!list||!count)return;
-    specialties.forEach(specialty=>{const option=document.createElement('option');option.value=specialty.id;option.textContent=specialty.name;filter.appendChild(option);});
+    specialties.forEach(specialty=>{
+      const option=document.createElement('option');
+      option.value=specialty.id;option.textContent=specialty.name;filter.appendChild(option);
+    });
     function render(){
-      const term=search.value.trim().toLocaleLowerCase(),selected=filter.value;list.replaceChildren();let shown=0;
+      const term=search.value.trim().toLocaleLowerCase(),selected=filter.value;
+      list.replaceChildren();let shown=0;
       specialties.filter(s=>!selected||s.id===selected).forEach(specialty=>{
         (specialty.programInfo||[]).forEach(program=>{
-          if(term&&![program.name,program.status,program.detail].some(value=>(value||'').toLocaleLowerCase().includes(term)))return;
+          const searchable=[program.name,program.status,program.detail,specialty.name,...(specialty.workModes||[]),...(specialty.tools||[])];
+          if(term&&!searchable.some(value=>(value||'').toLocaleLowerCase().includes(term)))return;
           shown++;
           const card=document.createElement('article');card.className='external-tool-group lova-program-card';
           const heading=document.createElement('div');heading.className='external-tool-group-head';
           const title=document.createElement('strong');title.textContent=program.name;
           const subtitle=document.createElement('span');subtitle.textContent=specialty.name;
           heading.append(title,subtitle);
-          const status=document.createElement('p');status.className='lova-program-status';status.textContent=program.status||'مسار تطوير داخلي في LOVA';
-          const detail=document.createElement('p');detail.className='lova-program-detail';detail.textContent=program.detail||'تفاصيل الوظائف قيد التوثيق.';
-          const modes=document.createElement('div');modes.className='specialty-card-modes';(specialty.workModes||[]).slice(0,3).forEach(mode=>{const chip=document.createElement('span');chip.textContent=mode;modes.appendChild(chip);});
-          card.append(heading,status,detail,modes);list.appendChild(card);
+          const origin=document.createElement('span');origin.className='lova-program-origin';origin.textContent='محرك LOVA داخلي · تطوير مستقل';
+          const statusTitle=document.createElement('h4');statusTitle.className='lova-program-section-title';statusTitle.textContent='حالة المحرك';
+          const status=document.createElement('p');status.className='lova-program-status';status.textContent=program.status||'قيد التطوير داخل LOVA';
+          const detailTitle=document.createElement('h4');detailTitle.className='lova-program-section-title';detailTitle.textContent='الوظائف والقدرات الحالية والحدود';
+          const detail=document.createElement('p');detail.className='lova-program-detail';detail.textContent=program.detail||'يجري توثيق الوظائف المنفذة واختبارها قبل إعلان اكتمال المحرك.';
+          const modesTitle=document.createElement('h4');modesTitle.className='lova-program-section-title';modesTitle.textContent='مسارات العمل المرتبطة';
+          const modes=document.createElement('div');modes.className='specialty-card-modes';
+          (specialty.workModes||[]).forEach(mode=>{const chip=document.createElement('span');chip.textContent=mode;modes.appendChild(chip);});
+          card.append(heading,origin,statusTitle,status,detailTitle,detail,modesTitle,modes);
+          list.appendChild(card);
         });
       });
-      count.textContent=shown+' برنامجاً موثقاً ضمن التخصصات';
+      count.textContent=shown+' محركًا موثقًا ضمن LOVA';
       if(!shown){const empty=document.createElement('p');empty.className='external-tool-empty';empty.textContent='لا توجد نتائج مطابقة.';list.appendChild(empty);}
     }
     search.addEventListener('input',render);filter.addEventListener('change',render);render();
   }
-  initCatalog();initSpecialtyDirectory();initExternalToolsDirectory();initEntryCinema();loadSaved();renderProjects();loadPricing();resize();window.addEventListener('resize',resize);updateHistoryButtons();
+  initCatalog();initSpecialtyDirectory();initProgramDirectory();initEntryCinema();loadSaved();renderProjects();loadPricing();resize();window.addEventListener('resize',resize);updateHistoryButtons();
 })();
