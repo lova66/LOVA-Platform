@@ -143,3 +143,11 @@ The corrected test passed both validation and browser-acceptance in headless Chr
 - Corrected both vertex and face line parsing in scripts/browser-acceptance.mjs to use the actual CR/LF line-ending expression.
 - CI run 728: https://github.com/lova66/LOVA-Platform/actions/runs/51795827827 — both validate and browser-acceptance completed successfully in Chromium.
 - Scope: confirms the current LOVA Blender-labeled primitive scene route exports the tested box vertices/faces in OBJ and passes the existing browser journey. It does not establish Blender application parity, complete OBJ specification conformance, round-trip compatibility with Blender, or engineering-grade 3D modeling.
+
+
+## OpenSCAD and Krita export-content acceptance — 2026-12-25
+
+- OpenSCAD browser acceptance now reads the downloaded SCAD file and asserts that both the square and circle source geometries are present, rather than checking only the download name.
+- Krita browser acceptance now reads the downloaded PNG and verifies the eight-byte PNG signature, rather than checking only the download name.
+- CI run 732: https://github.com/lova66/LOVA-Platform/actions/runs/51796101744 — both validate and browser-acceptance completed successfully in headless Chromium after these stronger checks.
+- Scope: validates the tested OpenSCAD 2D source preservation and that Krita emits a structurally recognizable PNG file. It does not establish full OpenSCAD language compatibility, full Krita format compatibility, image pixel correctness, or application parity.
