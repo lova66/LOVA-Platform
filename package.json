@@ -1,0 +1,24 @@
+{
+  "name": "lova-platform",
+  "private": true,
+  "version": "0.1.0",
+  "description": "LOVA cross-platform application shell",
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "dev:web": "node scripts/serve-web.mjs",
+    "tauri": "tauri",
+    "android:init": "tauri android init --ci",
+    "android:apk": "npm run build:web && tauri android build --apk --debug",
+    "ios:init": "tauri ios init --ci",
+    "ios:build": "npm run build:web && tauri ios build",
+    "desktop:build": "npm run build:web && tauri build",
+    "app:icons": "tauri icon icons/lova.svg",
+    "check:native": "node scripts/check-native-build.mjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.0.0"
+  }
+}

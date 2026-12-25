@@ -1486,8 +1486,10 @@
   $('resetPricing').onclick=()=>{pricing={...pricingDefaults};localStorage.removeItem('lova-pricing-v1');loadPricing();$('pricingStatus').textContent='تمت استعادة القيم الأصلية.';};
 
 
+  const isNativeLOVAApp=Boolean(window.__TAURI_INTERNALS__);
   let deferredInstallPrompt=null;
-  window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;$('installApp').hidden=false;});
+  if(isNativeLOVAApp){$('installApp').hidden=true;}
+  else window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;$('installApp').hidden=false;});
   $('installApp').onclick=async()=>{
     if(!deferredInstallPrompt){$('saveStatus').textContent='التثبيت غير متاح حالياً في هذا المتصفح.';return;}
     deferredInstallPrompt.prompt();
