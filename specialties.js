@@ -6,7 +6,7 @@ window.LOVA_CATALOG = [
     {name:"Blender",status:"محرك LOVA ثلاثي الأبعاد قيد التطوير",detail:"إنشاء مجسمات هندسية أساسية بإحداثيات XYZ ومعاينة إسقاطية وتصدير OBJ. لا يشغّل Blender ولا يفتح BLEND أو يوفر محاكاة وخامات وتحريكاً كاملاً."},
     {name:"LibreCAD",status:"محرر وتبادل DXF محدود",detail:"إنشاء وتحرير عناصر CAD المدعومة واستيراد DXF ASCII لخطوط ودوائر وتصدير DXF R12. لا يقرأ DWG أو جميع كيانات DXF ولا يشغّل LibreCAD."},
     {name:"OpenSCAD",status:"محرك LOVA SCAD-2D محدود",detail:"محرر ومفسر آمن لمجموعة موثقة من أوامر square/circle/translate/color ثنائية الأبعاد. لا يدعم CSG أو النمذجة ثلاثية الأبعاد أو لغة SCAD كاملة."},
-    {name:"QGIS",status:"محرر طبقات جغرافية LOVA أولي",detail:"استيراد GeoJSON والتحقق من المعالم وعرض سجل الطبقات وإضافة نقاط جغرافية وتصدير GeoJSON/CSV. لا يشغّل QGIS ولا يقدم نظام إسقاطات أو تحليلات GIS متقدمة."},
+    {name:"QGIS",status:"محرر طبقات جغرافية LOVA أولي",detail:"استيراد GeoJSON والتحقق من الإحداثيات، إضافة نقاط جغرافية يدوياً، البحث في المعالم وحفظها ضمن المشروع وتصدير GeoJSON/CSV. لا يشغّل QGIS ولا يقدم نظام إسقاطات أو تحليلات GIS متقدمة."},
     {name:"IfcOpenShell",status:"قارئ بيانات IFC من LOVA",detail:"قراءة كيانات IFC STEP النصية وفهرستها حسب النوع والمعرّف والاسم وتصدير JSON/CSV. لا يشغّل مكتبة IfcOpenShell ولا يحلل المجسمات أو العلاقات الهندسية كاملة."},
     {name:"BlenderBIM / Bonsai",status:"مدير بيانات BIM من LOVA",detail:"إسناد نوع IFC والطابق والمادة وتصنيف الحريق وخصائص العنصر وتصدير سجل BIM JSON. لا يشغّل Bonsai ولا ينتج IFC STEP معتمداً."},
     {name:"Inkscape",status:"استوديو متجهي LOVA",detail:"إنشاء أشكال متجهية أساسية وتحرير خصائصها وتصدير SVG. لا يفتح ملفات SVG المعقدة بكامل خصائصها ولا يشغّل Inkscape."},
