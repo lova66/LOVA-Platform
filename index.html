@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <title>LOVA | University Projects</title>
   <link rel="stylesheet" href="styles.css">
-  <style>main>section:not(.is-current){display:none!important}.program-catalog.is-current{display:block!important}.topbar nav a[aria-current="page"]{color:var(--orange);font-weight:700}</style>
+  <style>main>section:not(.is-current),main>section[hidden],[hidden]{display:none!important}.program-catalog.is-current{display:block!important}.topbar nav a[aria-current="page"]{color:var(--orange);font-weight:700}</style>
 </head>
 <body>
   <div class="entry-cinema" id="entryCinema" role="dialog" aria-modal="true" aria-label="شعار لوفا"><div class="entry-glow"></div><div class="entry-copy"><svg class="entry-logo" viewBox="0 0 240 190" role="img" aria-labelledby="entryLogoTitle"><title id="entryLogoTitle">شعار لوفا: قبعة تخرج فوق كتاب مفتوح</title><path d="M25 67 120 25 215 67 120 109 25 67Z" fill="#d47b3d" stroke="#f4f0e5" stroke-width="4" stroke-linejoin="round"/><path d="M183 82v35c-35 22-91 22-126 0V82" fill="none" stroke="#f4f0e5" stroke-width="5" stroke-linecap="round"/><path d="M215 68v48" stroke="#d47b3d" stroke-width="5" stroke-linecap="round"/><circle cx="215" cy="122" r="7" fill="#d47b3d"/><path d="M34 118c28-9 58-5 86 13v37c-28-18-58-22-86-13V118Z" fill="#f4f0e5" stroke="#89936a" stroke-width="4" stroke-linejoin="round"/><path d="M206 118c-28-9-58-5-86 13v37c28-18 58-22 86-13V118Z" fill="#e8dfc7" stroke="#89936a" stroke-width="4" stroke-linejoin="round"/><path d="M120 131v38" stroke="#d47b3d" stroke-width="4" stroke-linecap="round"/></svg><strong class="entry-arabic">لوفا</strong><span class="entry-wordmark" dir="ltr" lang="en" aria-label="LOVA"><b>L</b><b>O</b><b>V</b><b>A</b></span><small class="entry-tagline" dir="rtl">معًا... نصنع مستقبلًا أفضل</small><small class="entry-subtitle">من الفكرة إلى المشروع</small></div><button id="skipIntro" type="button">تخطي</button></div>
@@ -27,8 +27,8 @@
         <h1>ابدأ فكرتك،<br><em>وابنِ مشروعك</em> بثقة.</h1>
         <p>مساحة عربية تجمع التخصصات ومسارات العمل وأدوات إنشاء المشاريع الجامعية في مكان واحد.</p>
         <div class="hero-actions">
-          <a class="primary" href="#workspace">ابدأ مشروعك <span aria-hidden="true">←</span></a>
-          <a class="hero-secondary" href="#programs">استكشف دليل البرامج</a>
+          <a class="primary" href="#workspace" data-page-link="workspace">ابدأ مشروعك <span aria-hidden="true">←</span></a>
+          <a class="hero-secondary" href="#programs" data-page-link="programs">استكشف برامج LOVA</a>
         </div>
         <div class="hero-highlights" aria-label="مزايا منصة لوفا">
           <div class="hero-highlight"><strong>24</strong><span>تخصصاً</span></div>
@@ -61,10 +61,10 @@
     </section>
 
       <section class="external-catalog program-catalog" id="programs" aria-labelledby="externalCatalogTitle">
-        <div class="section-heading"><div><span class="eyebrow">LOVA BUILT-IN PROGRAMS</span><h2 id="externalCatalogTitle">برامج وأدوات LOVA الداخلية</h2></div><span class="external-catalog-total" id="externalToolCount" role="status">برامج التخصصات</span></div>
-        <p class="external-catalog-note">هذه برامج وأدوات نصممها ونطورها داخل LOVA. تعرض كل بطاقة دور البرنامج ووظائفه الحالية وحدود ما تم تنفيذه بوضوح.</p>
-        <div class="external-catalog-controls"><label for="externalToolSearch">بحث بالاسم</label><input id="externalToolSearch" type="search" placeholder="ابحث عن برنامج أو وظيفة"><label for="externalToolSpecialty">التخصص</label><select id="externalToolSpecialty"><option value="">كل التخصصات</option></select></div>
-        <div id="externalToolsList" class="external-tools-grid" aria-live="polite"></div>
+        <div class="section-heading"><div><span class="eyebrow">LOVA BUILT-IN PROGRAMS</span><h2 id="externalCatalogTitle">برامج LOVA المصممة داخليًا</h2></div><span class="external-catalog-total" id="lovaProgramCount" role="status">برامج التخصصات</span></div>
+        <p class="external-catalog-note">كل برنامج هنا محرك نصممه ونطوره داخل LOVA. لا نربط برامج خارجية ولا نرسل المستخدم إلى مواقعها. تعرض البطاقة وظيفة المحرك وقدراته المنفذة حاليًا وما لم يكتمل بعد.</p>
+        <div class="external-catalog-controls"><label for="programSearch">ابحث عن برنامج أو وظيفة</label><input id="programSearch" type="search" placeholder="اكتب اسم البرنامج أو إحدى وظائفه"><label for="programSpecialtyFilter">التخصص</label><select id="programSpecialtyFilter"><option value="">كل التخصصات</option></select></div>
+        <div id="lovaProgramsList" class="external-tools-grid" aria-live="polite"></div>
       </section>
 
     <section class="workspace-section" id="workspace">
@@ -178,15 +178,26 @@
     const pages=['home','specialties','programs','workspace','plans','about'];
     function showPage(id,updateHash=true){
       if(!pages.includes(id))id='home';
-      document.querySelectorAll('main>section').forEach(section=>section.classList.toggle('is-current',section.id===id));
-      document.querySelectorAll('[data-page-link]').forEach(link=>{if(link.dataset.pageLink===id)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
+      document.querySelectorAll('main>section').forEach(section=>{
+        const active=section.id===id;
+        section.classList.toggle('is-current',active);
+        section.hidden=!active;
+      });
+      document.querySelectorAll('[data-page-link]').forEach(link=>{
+        if(link.dataset.pageLink===id)link.setAttribute('aria-current','page');
+        else link.removeAttribute('aria-current');
+      });
       document.body.dataset.view=id;
       if(updateHash&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);
-      window.scrollTo({top:0,behavior:'smooth'});
+      window.scrollTo({top:0,behavior:'auto'});
     }
     window.LOVA_SHOW_PAGE=showPage;
-    document.querySelectorAll('[data-page-link]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();showPage(link.dataset.pageLink);}));
-    const initial=location.hash.slice(1);showPage(pages.includes(initial)?initial:'home',false);
+    document.querySelectorAll('[data-page-link]').forEach(link=>link.addEventListener('click',event=>{
+      event.preventDefault();showPage(link.dataset.pageLink);
+    }));
+    window.addEventListener('hashchange',()=>showPage(location.hash.slice(1),false));
+    const initial=location.hash.slice(1);
+    showPage(pages.includes(initial)?initial:'home',false);
   })();
   </script>
   <script>if ("serviceWorker" in navigator && location.protocol !== "file:") { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }</script>
