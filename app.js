@@ -1545,28 +1545,31 @@
       const term=search.value.trim().toLocaleLowerCase(),selected=filter.value;
       list.replaceChildren();let shown=0;
       specialties.filter(s=>!selected||s.id===selected).forEach(specialty=>{
-        (specialty.programInfo||[]).forEach(program=>{
-          const searchable=[program.name,program.status,program.detail,specialty.name,...(specialty.workModes||[]),...(specialty.tools||[])];
+        (specialty.programs||[]).forEach(programName=>{
+          const program=(specialty.programInfo||[]).find(item=>item.name===programName);
+          const statusText=program?.status||'قيد التصميم داخل LOVA — لم تُوثق وظائف منفذة لهذا المسار بعد';
+          const detailText=program?.detail||'هذا المسار ضمن خطة بناء أدوات LOVA الداخلية. لم نعلن محركًا مكتملًا أو وظائف تنفيذية له بعد، ولا يوجد ربط ببرنامج خارجي.';
+          const searchable=[programName,statusText,detailText,specialty.name,...(specialty.workModes||[]),...(specialty.tools||[])];
           if(term&&!searchable.some(value=>(value||'').toLocaleLowerCase().includes(term)))return;
           shown++;
           const card=document.createElement('article');card.className='external-tool-group lova-program-card';
           const heading=document.createElement('div');heading.className='external-tool-group-head';
-          const title=document.createElement('strong');title.textContent=program.name;
+          const title=document.createElement('strong');title.textContent=programName;
           const subtitle=document.createElement('span');subtitle.textContent=specialty.name;
           heading.append(title,subtitle);
-          const origin=document.createElement('span');origin.className='lova-program-origin';origin.textContent='محرك LOVA داخلي · تطوير مستقل';
-          const statusTitle=document.createElement('h4');statusTitle.className='lova-program-section-title';statusTitle.textContent='حالة المحرك';
-          const status=document.createElement('p');status.className='lova-program-status';status.textContent=program.status||'قيد التطوير داخل LOVA';
-          const detailTitle=document.createElement('h4');detailTitle.className='lova-program-section-title';detailTitle.textContent='الوظائف والقدرات الحالية والحدود';
-          const detail=document.createElement('p');detail.className='lova-program-detail';detail.textContent=program.detail||'يجري توثيق الوظائف المنفذة واختبارها قبل إعلان اكتمال المحرك.';
-          const modesTitle=document.createElement('h4');modesTitle.className='lova-program-section-title';modesTitle.textContent='مسارات العمل المرتبطة';
+          const origin=document.createElement('span');origin.className='lova-program-origin';origin.textContent='تطوير داخلي في LOVA · دون ربط خارجي';
+          const statusTitle=document.createElement('h4');statusTitle.className='lova-program-section-title';statusTitle.textContent='حالة التطوير';
+          const status=document.createElement('p');status.className='lova-program-status';status.textContent=statusText;
+          const detailTitle=document.createElement('h4');detailTitle.className='lova-program-section-title';detailTitle.textContent=program?'الوظائف والقدرات الحالية وحدود المحرك':'وصف مسار التطوير';
+          const detail=document.createElement('p');detail.className='lova-program-detail';detail.textContent=detailText;
+          const modesTitle=document.createElement('h4');modesTitle.className='lova-program-section-title';modesTitle.textContent='مجالات العمل في التخصص';
           const modes=document.createElement('div');modes.className='specialty-card-modes';
           (specialty.workModes||[]).forEach(mode=>{const chip=document.createElement('span');chip.textContent=mode;modes.appendChild(chip);});
           card.append(heading,origin,statusTitle,status,detailTitle,detail,modesTitle,modes);
           list.appendChild(card);
         });
       });
-      count.textContent=shown+' محركًا موثقًا ضمن LOVA';
+      count.textContent=shown+' مسارًا وبرنامجًا ضمن كتالوج LOVA';
       if(!shown){const empty=document.createElement('p');empty.className='external-tool-empty';empty.textContent='لا توجد نتائج مطابقة.';list.appendChild(empty);}
     }
     search.addEventListener('input',render);filter.addEventListener('change',render);render();
