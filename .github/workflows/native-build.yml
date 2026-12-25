@@ -107,6 +107,7 @@ jobs:
       - name: Build desktop installer
         run: |
           npm run app:icons
+          npm run build:web
           npm run check:native
           npm run desktop:build
       - name: Upload desktop bundles
