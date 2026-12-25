@@ -320,10 +320,10 @@
     if(showAxes){ctx.save();ctx.strokeStyle='#9da38b';ctx.lineWidth=1;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#687342';ctx.font='10px sans-serif';ctx.fillText('X',w-14,h/2-7);ctx.fillText('Y',w/2+8,12);ctx.restore();}
     syncItemProperties();
     items.forEach((it,i)=>{
-      if(it.kind==='interior-room'||it.kind==='interior-wall'||it.kind==='interior-sofa'||it.kind==='interior-bed'||it.kind==='interior-table'||it.kind==='interior-storage'||it.kind==='interior-light'||it.kind==='interior-material-board'||it.kind==='interior-material'||it.kind==='interior-sketch-rect'||it.kind==='interior-sketch-circle'||it.kind==='interior-vector'||it.kind==='interior-image-layer'||it.kind==='interior-krita-raster'||it.kind==='interior-furniture'){
+      if(it.kind==='interior-room'||it.kind==='interior-wall'||it.kind==='interior-sofa'||it.kind==='interior-bed'||it.kind==='interior-table'||it.kind==='interior-storage'||it.kind==='interior-light'||it.kind==='interior-material-board'||it.kind==='interior-material'||it.kind==='interior-sketch-rect'||it.kind==='interior-sketch-circle'||it.kind==='interior-vector'||it.kind==='interior-image-layer'||it.kind==='interior-krita-raster'||it.kind==='krita-raster'||it.kind==='interior-furniture'){
         ctx.save();
         const selectedStroke=i===selected?'#d47b3d':'#59663c';
-        if((it.kind==='interior-krita-raster'&&it.raster)||(it.kind==='interior-material'&&it.material?.textureData)){const im=new Image();im.onload=()=>ctx.drawImage(im,it.x,it.y,it.w,it.h);im.src=it.raster||it.material.textureData;ctx.strokeStyle=selectedStroke;ctx.strokeRect(it.x,it.y,it.w,it.h);}
+        if(((it.kind==='interior-krita-raster'||it.kind==='krita-raster')&&it.raster)||(it.kind==='interior-material'&&it.material?.textureData)){const im=new Image();im.onload=()=>ctx.drawImage(im,it.x,it.y,it.w,it.h);im.src=it.raster||it.material.textureData;ctx.strokeStyle=selectedStroke;ctx.strokeRect(it.x,it.y,it.w,it.h);}
         else if(it.kind==='interior-sketch-circle'){ctx.beginPath();ctx.ellipse(it.x+it.w/2,it.y+it.h/2,Math.abs(it.w/2),Math.abs(it.h/2),0,0,Math.PI*2);ctx.fillStyle=(it.color||'#87936a')+'33';ctx.fill();ctx.strokeStyle=selectedStroke;ctx.stroke();}
         else if(it.kind==='interior-vector'&&it.interior?.vector?.shape==='circle'){ctx.beginPath();ctx.arc(it.x+it.w/2,it.y+it.h/2,Math.max(1,it.interior.vector.radius||it.w/2),0,Math.PI*2);ctx.fillStyle=it.interior.vector.fill||it.color;ctx.fill();ctx.strokeStyle=selectedStroke;ctx.stroke();}
         else if(it.kind==='interior-vector'&&it.interior?.vector?.shape==='line'){ctx.beginPath();ctx.moveTo(it.x,it.y);ctx.lineTo(it.x+it.w,it.y+it.h);ctx.strokeStyle=it.color||'#687342';ctx.stroke();}
@@ -755,11 +755,11 @@
       ];
     }else if(action==='arch-plan'){
       batch=[
-        add(startX,startY,560,390,'حدود المخطط · 14 × 10 م','#eee7d7','arch-room'),
+        add(startX,startY,560,400,'حدود المخطط · 14 × 10 م','#eee7d7','arch-room'),
         add(startX,startY,560,12,'جدار خارجي شمالي','#687342','arch-wall'),
-        add(startX,startY+378,560,12,'جدار خارجي جنوبي','#687342','arch-wall'),
-        add(startX,startY,12,390,'جدار خارجي غربي','#687342','arch-wall'),
-        add(startX+548,startY,12,390,'جدار خارجي شرقي','#687342','arch-wall'),
+        add(startX,startY+388,560,12,'جدار خارجي جنوبي','#687342','arch-wall'),
+        add(startX,startY,12,400,'جدار خارجي غربي','#687342','arch-wall'),
+        add(startX+548,startY,12,400,'جدار خارجي شرقي','#687342','arch-wall'),
         add(startX+250,startY+12,10,170,'فاصل داخلي 1','#687342','arch-wall'),
         add(startX+12,startY+180,536,10,'فاصل داخلي 2','#687342','arch-wall'),
         add(startX+390,startY+190,10,188,'فاصل داخلي 3','#687342','arch-wall'),
@@ -767,13 +767,13 @@
         add(startX+30,startY+45,190,110,'معيشة · 4.75 × 2.75 م','#d7dfc5','arch-room'),
         add(startX+280,startY+45,220,110,'غرفة نوم · 5.5 × 2.75 م','#eee7d7','arch-room'),
         add(startX+30,startY+215,190,130,'مطبخ · 4.75 × 3.25 م','#e7d6bd','arch-room'),
-        add(startX+280,startY+215,95,130,'حمام · 2.4 × 3.25 م','#d9e4df','arch-room'),
+        add(startX+280,startY+215,96,130,'حمام · 2.4 × 3.25 م','#d9e4df','arch-room'),
         add(startX+410,startY+215,110,130,'غرفة · 2.75 × 3.25 م','#d7dfc5','arch-room'),
         add(startX+245,startY+180,52,10,'باب مدخل','#d47b3d','arch-door'),
         add(startX+250,startY+95,10,48,'باب داخلي','#d47b3d','arch-door'),
         add(startX+70,startY,100,12,'نافذة شمالية','#3d8290','arch-window'),
         add(startX+548,startY+250,12,80,'نافذة شرقية','#3d8290','arch-window'),
-        add(startX+20,startY+402,250,24,'مقياس تخطيطي توضيحي · الأبعاد بالمتر','#9a9b83','arch-note')
+        add(startX+20,startY+412,250,24,'مقياس تخطيطي توضيحي · الأبعاد بالمتر','#9a9b83','arch-note')
       ];
     }else if(action==='arch-room'){
       batch=[add(startX,startY,180,120,'مساحة جديدة · أدخل الاسم والأبعاد','#d7dfc5','arch-room')];
