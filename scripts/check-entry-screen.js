@@ -10,6 +10,14 @@ const sw = fs.readFileSync('sw.js', 'utf8');
 assert.match(html, /معًا\.\.\. نصنع مستقبلًا أفضل/, 'Entry screen must show the approved Arabic slogan exactly.');
 assert.match(html, /class="entry-wordmark"[^>]*dir="ltr"[^>]*>[\s\S]*?<b>L<\/b>\s*<b>O<\/b>\s*<b>V<\/b>\s*<b>A<\/b>/, 'LOVA wordmark must be explicitly LTR and ordered L-O-V-A.');
 assert.match(html, /id="entryCinema"/, 'Entry screen must exist in the app shell.');
+assert.match(html, /class="entry-logo"/, 'The full LOVA logo must remain on the entry screen.');
+assert.doesNotMatch(html, /<a class="brand"/, 'The logo/brand must not remain in the persistent header.');
+assert.match(html, /class="mobile-bottom-nav"/, 'Phones must have a dedicated bottom navigation bar.');
+assert.match(html, /aria-label="التنقل الرئيسي"/, 'Desktop must retain its top navigation.');
+assert.match(html, /data-page-link="workspace" href="#workspace"/, 'Mobile navigation must link to the real workspace section.');
+assert.match(css, /header\.topbar\{display:none!important\}/, 'Phone layout must replace the top header with bottom navigation.');
+assert.match(css, /\.mobile-bottom-nav\{[\s\S]*?position:fixed/, 'Phone bottom navigation must stay fixed.');
+
 assert.match(html, /id="skipIntro"/, 'Entry screen must retain an accessible skip control.');
 assert.match(css, /\.entry-wordmark\s*\{[^}]*direction\s*:\s*ltr/s, 'Wordmark container must use LTR direction.');
 assert.match(css, /\.entry-wordmark b:nth-child\(1\)[\s\S]*?animation-delay\s*:\s*\.15s[\s\S]*?\.entry-wordmark b:nth-child\(4\)[\s\S]*?animation-delay\s*:\s*1\.14s/, 'Letters must reveal sequentially from L to A.');
@@ -45,4 +53,4 @@ assert.match(html, /data-page-link="programs"/, 'Homepage programs action must s
 assert.match(html, /محركات نصممها ونطورها داخل LOVA|محرك نصممه ونطوره داخل LOVA/, 'Programs page must state that engines are built internally.');
 assert.match(app, /function initProgramDirectory\(\)/, 'A dedicated internal program catalogue renderer must exist.');
 assert.match(app, /الوظائف والقدرات الحالية وحدود المحرك/, 'Program cards must explain capabilities, not only names.');
-assert.match(sw, /lova-static-v62/, 'Service worker cache version must be bumped to refresh existing clients.');
+assert.match(sw, /lova-static-v63/, 'Service worker cache version must be bumped to refresh existing clients.');
