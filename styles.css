@@ -546,3 +546,18 @@ main>section.is-current{animation:pageReveal .28s ease both}
 .lova-program-status,.lova-program-detail{margin:0;color:#f4f0e5;font-size:12px;line-height:1.9}
 .lova-program-detail{padding:9px 11px;border:1px solid var(--glass-border);border-radius:9px;background:rgba(255,253,246,.06)}
 @media(max-width:850px){.topbar nav a{flex:0 0 auto}.top-actions .outline{padding:8px 9px;font-size:11px}}
+
+
+/* Compact LOVA homepage: concise first screen, logo intro then home */
+.hero{min-height:0;padding:clamp(28px,4vw,52px) clamp(20px,7vw,100px);gap:clamp(22px,4vw,52px)}
+.hero h1{margin:14px 0 10px;font-size:clamp(36px,4.7vw,58px);line-height:1.2}
+.hero-copy>p{max-width:390px;margin:0 0 18px;font-size:15px;line-height:1.75}
+.hero-art{min-height:280px;height:clamp(280px,31vw,360px);border-radius:24px}
+.hero-actions{gap:14px}
+.hero-actions .primary{padding:12px 19px}
+.hero-secondary{font-size:13px}
+.entry-cinema{transition:opacity .55s ease,visibility .55s ease}
+.entry-copy strong{font-size:clamp(44px,7vw,76px)}
+.entry-copy small{margin-top:12px}
+@media(max-width:850px){.hero{padding:34px 22px;gap:22px}.hero-art{height:250px;min-height:250px}}
+@media(max-width:480px){.hero{padding:30px 18px 34px;gap:18px}.hero h1{font-size:36px;margin:12px 0 9px}.hero-copy>p{font-size:14px;line-height:1.65;margin-bottom:15px}.hero-art{height:205px;min-height:205px;border-radius:18px}.hero-actions{gap:12px}.hero-actions .primary{padding:11px 15px}}
