@@ -538,3 +538,11 @@ button:focus-visible,a:focus-visible{outline:2px solid #c8753f!important;outline
 main>section.is-current{animation:pageReveal .28s ease both}
 @keyframes pageReveal{from{opacity:.55;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){main>section.is-current{animation:none}}
+
+/* LOVA internal program catalogue: clear function, status and capability hierarchy */
+.lova-program-card{display:flex;flex-direction:column;gap:8px}
+.lova-program-origin{align-self:flex-start;border:1px solid rgba(212,123,61,.45);border-radius:999px;padding:5px 9px;color:#f2c08f;font-size:10px}
+.lova-program-section-title{margin:5px 0 0;color:#e5b27b;font-size:11px}
+.lova-program-status,.lova-program-detail{margin:0;color:#f4f0e5;font-size:12px;line-height:1.9}
+.lova-program-detail{padding:9px 11px;border:1px solid var(--glass-border);border-radius:9px;background:rgba(255,253,246,.06)}
+@media(max-width:850px){.topbar nav a{flex:0 0 auto}.top-actions .outline{padding:8px 9px;font-size:11px}}
