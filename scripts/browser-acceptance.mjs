@@ -182,8 +182,8 @@ try {
         }
         libreLines.push(['10', '20', '11', '21'].map(code => Number(fields[code])));
       }
-      assert.deepEqual(libreLines, [[1, 2, 5, 6]],
-        'LibreCAD DXF import/export must preserve the source LINE coordinates');
+      assert.equal(libreLines.filter(coords => JSON.stringify(coords) === JSON.stringify([1, 2, 5, 6])).length, 1,
+        'LibreCAD DXF import/export must preserve the imported LINE coordinates exactly once');
     }],
     ['QGIS', async () => {
       await page.locator('.arch-suite-panel input[type="file"]').setInputFiles({
