@@ -5,7 +5,7 @@ for(const key of ['LOVA_GEOMETRY','LOVA_MESH','LOVA_MATERIALS','LOVA_PROJECT_COR
 const Registry=require('../program-engine-registry.js');
 const cad=Registry.resolve('architecture','FreeCAD');assert.equal(cad.ready,true);assert.deepEqual(cad.engineNames,['cad','geometry','project','file']);assert.equal(cad.engines.cad.name,'LOVA_CAD_CORE');
 const blender=Registry.resolve('architecture','Blender');assert.ok(blender.engineNames.includes('modeling'));assert.equal(blender.engines.modeling.name,'LOVA_MODELING');
-const graphic=Registry.resolve('graphic','Figma');assert.ok(graphic.engineNames.includes('image'));assert.ok(graphic.engineNames.includes('typography'));const photo=Registry.resolve('photo','');
+const graphic=Registry.resolve('graphic','Figma');assert.ok(graphic.engineNames.includes('image'));assert.ok(graphic.engineNames.includes('typography'));
 const qgis=Registry.resolve('architecture','QGIS');assert.deepEqual(qgis.engineNames,['gis','project','file']);
 const etabs=Registry.resolve('civil','ETABS');assert.deepEqual(etabs.engineNames,['structural','project','file']);
 const fallback=Registry.resolve('unknown','Custom Program');assert.deepEqual(fallback.engineNames,['project','file']);
