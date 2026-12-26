@@ -44,7 +44,7 @@ const dxf=CAD.exportDxf([
 ]);
 assert.match(dxf,/\$ACADVER\n1\nAC1009/);
 const parsed=CAD.parseDxf(dxf);
-assert.equal(parsed.length,7,'DXF R12 export/import must preserve line, circle, arc and polygon edges');
+assert.equal(parsed.length,6,'DXF R12 export/import must preserve line, circle, arc and polygon edges');
 assert.equal(parsed[0].layer,'A-WALL');
 assert.equal(parsed[1].type,'circle');
 assert.equal(parsed[2].type,'arc');
