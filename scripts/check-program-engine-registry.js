@@ -23,7 +23,7 @@ const survey=Registry.resolve('survey','مخطط المسح الموقعي');ass
 const civil3d=Registry.resolve('civil','AutoCAD Civil 3D');assert.ok(civil3d.engineNames.includes('roadAlignment'));
 const electrical=Registry.resolve('electrical','توزيع الأحمال');assert.ok(electrical.engineNames.includes('circuit'));assert.ok(electrical.engineNames.includes('structuralAnalysis'));assert.ok(electrical.engineNames.includes('units'));
 assert.ok(blender.engineNames.includes('rendering'));
-assert.equal(Registry.report().length,15);console.log('PASS: LOVA exact catalog names resolve to declared engine dependencies and report missing runtimes.');
+assert.equal(Registry.report().length,16);console.log('PASS: LOVA exact catalog names resolve to declared engine dependencies and report missing runtimes.');
 
 const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
 const app=fs.readFileSync(require('node:path').join(__dirname,'../app.js'),'utf8');
