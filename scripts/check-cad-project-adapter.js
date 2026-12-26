@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict');
 require('../engines/cad-core.js');
 const Adapter=require('../engines/cad-project-adapter.js');
+const CAD=global.LOVA_CAD_CORE;
 assert.equal(typeof Adapter.toCanvasItem,'function');
 assert.equal(typeof Adapter.toCanvasItems,'function');
 assert.equal(typeof Adapter.fromCanvasItem,'function');
@@ -19,9 +20,9 @@ assert.equal(item.y,150);
 assert.equal(item.w,100);
 assert.equal(item.h,100);
 
-const line={id:'line-1',type:'line',start:{x:0,y:0},end:{x:30,y:40},layer:'A-LINE'};
-const arc={id:'arc-1',type:'arc',center:{x:0,y:0},radius:10,startAngle:0,endAngle:90,layer:'A-ARC'};
-const polyline={id:'poly-1',type:'polyline',points:[{x:0,y:0},{x:20,y:0},{x:20,y:10},{x:0,y:10}],closed:true,layer:'A-BOUNDARY'};
+const line=CAD.normalizeEntity({id:'line-1',type:'line',start:{x:0,y:0},end:{x:30,y:40},layer:'A-LINE'});
+const arc=CAD.normalizeEntity({id:'arc-1',type:'arc',center:{x:0,y:0},radius:10,startAngle:0,endAngle:90,layer:'A-ARC'});
+const polyline=CAD.normalizeEntity({id:'poly-1',type:'polyline',points:[{x:0,y:0},{x:20,y:0},{x:20,y:10},{x:0,y:10}],closed:true,layer:'A-BOUNDARY'});
 const items=Adapter.toCanvasItems([line,circle,arc,polyline]);
 assert.equal(items.length,4);
 assert.deepEqual(Adapter.collectEntities([{kind:'other',x:0,y:0,w:1,h:1},...items]),[line,circle,arc,polyline]);
