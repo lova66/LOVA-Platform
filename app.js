@@ -1163,7 +1163,7 @@
     const idx=hit(p);
     if(tool==='erase'){if(idx>=0){recordHistory();items.splice(idx,1);}selected=-1;draw();return;}
     selected=idx;
-    if(idx>=0){recordHistory();dragOffset={x:p.x-items[idx].x,y:p.y-items[idx].y};}
+    if(idx>=0){recordHistory();dragOffset={x:p.x-items[idx].x,y:p.y-items[idx].y,originalX:items[idx].x,originalY:items[idx].y};}
     draw();
   });
   canvas.addEventListener('pointermove',e=>{
@@ -1196,7 +1196,12 @@
     }
     pointer=null;dragOffset=null;draw();
   }
-  canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);
+  function cancelPointer(){
+    if(dragOffset&&selected>=0&&items[selected]){items[selected].x=dragOffset.originalX;items[selected].y=dragOffset.originalY;}
+    pointer=null;dragOffset=null;draw();
+  }
+  canvas.addEventListener('pointerup',endPointer);
+  canvas.addEventListener('pointercancel',cancelPointer);
   document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{
     document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===btn));
     const assistant=btn.dataset.tab==='assistant';
