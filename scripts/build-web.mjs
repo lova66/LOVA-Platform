@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = path.join(root, "www");
-const fixedFiles = ["index.html", "styles.css", "manifest.webmanifest", "sw.js"];
+const fixedFiles = ["index.html", "entry.html", "styles.css", "redesign.css", "manifest.webmanifest", "sw.js"];
 const rootEntries = await readdir(root, { withFileTypes: true });
 const scripts = rootEntries
   .filter((entry) => entry.isFile() && entry.name.endsWith(".js"))
@@ -27,5 +27,6 @@ for (const name of files) {
   await stat(path.join(out, name));
 }
 await stat(path.join(out, "icons/lova.svg"));
+await stat(path.join(out, "icons/lova-symbol.svg"));
 
 console.log(`LOVA web bundle ready: ${files.length} files + icons -> www/`);
