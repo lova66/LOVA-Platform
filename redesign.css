@@ -373,17 +373,17 @@ footer{background:#3F4A22!important}
  text-align:center;text-shadow:none!important;animation:entryText 1s ease both;
 }
 .entry-logo{display:block;width:clamp(112px,20vw,168px);height:auto;object-fit:contain;margin:0 auto 2px}
-.entry-wordmark,.lova-brand-script{
+.entry-copy .entry-wordmark,.lova-brand-script{
  display:block;color:#3F4A22!important;
  font-family:"Yellowtail","URW Chancery L","Brush Script MT","Segoe Script",cursive!important;
  font-size:clamp(48px,8vw,72px)!important;
  font-weight:400!important;line-height:1!important;letter-spacing:0!important;
 }
-.entry-tagline{
+.entry-copy .entry-tagline{
  max-width:540px;margin-top:8px!important;color:#3F4A22!important;
  font:600 14px/1.6 "IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif!important;
 }
-.entry-subtitle{
+.entry-copy .entry-subtitle{
  max-width:540px;margin-top:0!important;color:#3F4A22!important;
  font:500 14px/1.8 "IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif!important;
 }
