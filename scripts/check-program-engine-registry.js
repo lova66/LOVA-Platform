@@ -32,5 +32,6 @@ assert.ok(html.includes('program-engine-registry.js'),'Runtime must load program
 assert.ok(app.includes('window.LOVA_PROGRAM_ENGINE_REGISTRY.resolve'),'Workbench must resolve selected program dependencies');
 assert.ok(app.includes('engines:window.LOVA_ACTIVE_ENGINE_CONTEXT'),'Suite mounts must receive active engine context');
 
-for(const file of ['acoustics-core','lighting-core','power-systems-core','cost-estimation-core'])assert.ok(html.includes('engines/'+file+'.js'),'Runtime must load '+file);\nassert.ok(html.includes('program-engine-panel.js'),'Runtime must load specialty engine panel');
+for(const file of ['acoustics-core','lighting-core','power-systems-core','cost-estimation-core'])assert.ok(html.includes('engines/'+file+'.js'),'Runtime must load '+file);
+assert.ok(html.includes('program-engine-panel.js'),'Runtime must load specialty engine panel');
 assert.ok(app.includes('window.LOVA_ENGINE_PANEL.mount'),'Workbench must mount active specialty engine panel');
