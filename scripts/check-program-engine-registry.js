@@ -1,7 +1,7 @@
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
 global.LOVA_CATALOG=[{id:'architecture',programs:['FreeCAD','Blender','QGIS']},{id:'civil',programs:['ETABS','Revit']},{id:'unknown',programs:['Custom Program']}];
-for(const key of ['LOVA_GEOMETRY','LOVA_MESH','LOVA_MATERIALS','LOVA_PROJECT_CORE','LOVA_SCENE','LOVA_FILE_FORMAT','LOVA_CAD_CORE','LOVA_GIS','LOVA_BIM','LOVA_STRUCTURAL'])global[key]={name:key};
+for(const key of ['LOVA_GEOMETRY','LOVA_MESH','LOVA_MATERIALS','LOVA_PROJECT_CORE','LOVA_SCENE','LOVA_FILE_FORMAT','LOVA_CAD_CORE','LOVA_GIS','LOVA_BIM','LOVA_STRUCTURAL','LOVA_MODELING'])global[key]={name:key};
 const Registry=require('../program-engine-registry.js');
 const cad=Registry.resolve('architecture','FreeCAD');assert.equal(cad.ready,true);assert.deepEqual(cad.engineNames,['cad','geometry','project','file']);assert.equal(cad.engines.cad.name,'LOVA_CAD_CORE');
 const qgis=Registry.resolve('architecture','QGIS');assert.deepEqual(qgis.engineNames,['gis','project','file']);
@@ -14,6 +14,7 @@ assert.equal(Registry.report().length,6);console.log('PASS: LOVA exact catalog n
 const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
 const app=fs.readFileSync(require('node:path').join(__dirname,'../app.js'),'utf8');
 for(const file of ['geometry-kernel','mesh-core','materials-core','project-core','vector-core','file-format-core','scene-core','workflow-core','collaboration-core','identity-permissions-core','storage-core','compute-scheduler-core','bim-core','parametric-core','gis-core','structural-model-core'])assert.ok(html.includes('engines/'+file+'.js'),'Runtime must load '+file);
+assert.ok(html.includes('engines/modeling-core.js'),'Runtime must load 3D modeling engine');
 assert.ok(html.includes('program-engine-registry.js'),'Runtime must load program registry');
 assert.ok(app.includes('window.LOVA_PROGRAM_ENGINE_REGISTRY.resolve'),'Workbench must resolve selected program dependencies');
 assert.ok(app.includes('engines:window.LOVA_ACTIVE_ENGINE_CONTEXT'),'Suite mounts must receive active engine context');
