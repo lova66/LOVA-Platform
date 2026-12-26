@@ -37,6 +37,10 @@ jobs:
           node --check engines/gis-core.js
           node --check engines/structural-model-core.js
           node --check engines/modeling-core.js
+          node --check engines/rendering-core.js
+          node --check engines/structural-analysis-core.js
+          node --check engines/mechanical-sim-core.js
+          node --check engines/circuit-core.js
           node --check sw.js
       - name: Check LOVA CAD Core geometry and DXF engine
         run: node scripts/check-cad-core.js
@@ -50,6 +54,8 @@ jobs:
         run: node scripts/check-engine-group-4.js
       - name: Check fifth specialty engine group
         run: node scripts/check-engine-group-5.js
+      - name: Check sixth specialty engine group
+        run: node scripts/check-engine-group-6.js
       - name: Check program engine registry
         run: node scripts/check-program-engine-registry.js
       - name: Check LOVA CAD project adapter integration
