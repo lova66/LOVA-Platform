@@ -12,7 +12,9 @@ const etabs=Registry.resolve('civil','ETABS');assert.deepEqual(etabs.engineNames
 const fallback=Registry.resolve('unknown','Custom Program');assert.deepEqual(fallback.engineNames,['project','file']);
 assert.throws(()=>Registry.resolve('architecture','AutoCAD'),/not present/);
 assert.ok(Registry.resolve('science','Thermal Science').engineNames.includes('chemistry'));
-assert.ok(Registry.resolve('civil','ETABS').engineNames.includes('geotechnical'));\nassert.ok(Registry.resolve('electrical','توزيع الأحمال').engineNames.includes('powerSystems'));\nassert.ok(Registry.resolve('architecture','Blender').engineNames.includes('acoustics')===false);
+assert.ok(Registry.resolve('civil','ETABS').engineNames.includes('geotechnical'));
+assert.ok(Registry.resolve('electrical','توزيع الأحمال').engineNames.includes('powerSystems'));
+assert.ok(Registry.resolve('architecture','Blender').engineNames.includes('acoustics')===false);
 assert.ok(Registry.resolve('industrial','Industrial Process').engineNames.includes('controlSystems'));
 assert.ok(Registry.resolve('business','Business Analytics').engineNames.includes('statistics'));
 delete global.LOVA_GIS;const partial=Registry.resolve('architecture','QGIS');assert.equal(partial.ready,false);assert.deepEqual(partial.missing.map(x=>x.key),['gis']);
