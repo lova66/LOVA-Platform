@@ -105,6 +105,10 @@ jobs:
           node --check engines/fatigue-life-core.js
           node --check engines/fracture-mechanics-core.js
           node --check engines/thermal-stress-core.js
+          node --check engines/kinetics-core.js
+          node --check engines/titration-core.js
+          node --check engines/equilibrium-core.js
+          node --check engines/electrochemistry-core.js
           node --check sw.js
       - name: Check LOVA CAD Core geometry and DXF engine
         run: node scripts/check-cad-core.js
@@ -152,6 +156,8 @@ jobs:
         run: node scripts/check-engine-group-21.js
       - name: Check twenty-second material integrity engine group
         run: node scripts/check-engine-group-22.js
+      - name: Check twenty-third chemical analysis engine group
+        run: node scripts/check-engine-group-23.js
       - name: Check program engine registry
         run: node scripts/check-program-engine-registry.js
       - name: Check LOVA CAD project adapter integration
