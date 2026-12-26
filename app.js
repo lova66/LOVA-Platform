@@ -239,6 +239,7 @@
         getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
+    if (engineContext && window.LOVA_ENGINE_PANEL) window.LOVA_ENGINE_PANEL.mount({tools,context:engineContext,programName});
   }
   function fillPrograms(selectedProgram) {
     const specialty = catalog.find(item => item.name === $('specialtyName').value);
