@@ -37,6 +37,16 @@ act('حساب الإجهاد المحوري الأولي',()=>{const Fv=Number(f
 act('حساب عزم الدوران من القدرة',()=>{const P=Number(power.input.value),N=Number(rpm.input.value);if(!Number.isFinite(P)||!Number.isFinite(N)||P<0||N<=0)throw Error('القدرة غير سالبة والسرعة أكبر من صفر.');const T=P*60/(2*Math.PI*N);add('mechanical-note','عزم دوران أولي',{w:300,h:100,calculation:{type:'torque',powerW:P,speedRPM:N,torqueNm:T,formula:'T = P·60 / (2πn)',unit:'N·m',notForCertification:true}});status.textContent='عزم الدوران = '+T.toFixed(3)+' N·m (دون احتساب الفواقد).';});
 act('تصدير سجل الحسابات CSV',()=>D('lova-mechanical-calculations.csv',csv([['Type','Force N','Area mm2','Stress MPa','Power W','Speed rpm','Torque Nm'],...items().filter(o=>o.mechanical.calculation).map(o=>{const c=o.mechanical.calculation;return[c.type,c.forceN||'',c.areaMm2||'',c.stressMPa||'',c.powerW||'',c.speedRPM||'',c.torqueNm||''];})]),'text/csv'));
 }
+if(programName==='حسابات هندسية أولية'&&window.LOVA_SHAFT_DESIGN&&window.LOVA_SPUR_GEAR&&window.LOVA_BEARING_LIFE&&window.LOVA_TOLERANCE_STACK){
+const calc=E('section',{class:'arch-suite-panel'}),head=E('h4',{},'محركات التصميم الميكانيكي المتقدم · المجموعة 18'),mode=E('select',{class:'arch-select'}),input=E('textarea',{class:'arch-textarea',rows:'8','aria-label':'مدخلات الحساب بصيغة JSON'}),result=E('pre',{class:'arch-suite-status','aria-live':'polite'},'أدخل البيانات ثم نفّذ الحساب.');
+[['shaft','تصميم عمود ومحاكاة الإجهاد'],['gear','تصميم تروس مستقيمة'],['bearing','عمر المحامل L10'],['tolerance','تحليل تراكم السماحات']].forEach(([v,t])=>mode.add(new Option(t,v)));
+const samples={shaft:{diameterMm:30,bendingMomentNmm:80000,torqueNmm:45000,axialForceN:1000,yieldStrengthMPa:250,Kb:1.5,Kt:1.3},gear:{moduleMm:2,teethPinion:20,teethGear:40,faceWidthMm:20,pressureAngleDeg:20,torqueNm:10},bearing:{dynamicRatingN:18000,equivalentDynamicLoadN:2500,speedRpm:1450,exponent:3},tolerance:[{name:'Housing',nominal:80,tolerancePlus:.05,toleranceMinus:.05},{name:'Shaft',nominal:30,tolerancePlus:.02,toleranceMinus:.02,sign:-1}]};
+input.value=JSON.stringify(samples.shaft,null,2);
+mode.addEventListener('change',()=>{input.value=JSON.stringify(samples[mode.value],null,2);result.textContent='راجع المدخلات ثم نفّذ الحساب.';});
+const run=()=>{const d=JSON.parse(input.value);let v;if(mode.value==='shaft')v=window.LOVA_SHAFT_DESIGN.analyse(d);else if(mode.value==='gear')v=window.LOVA_SPUR_GEAR.design(d);else if(mode.value==='bearing')v=window.LOVA_BEARING_LIFE.life(d);else v=window.LOVA_TOLERANCE_STACK.calculate(d);result.textContent=JSON.stringify(v,null,2);};
+const runButton=B('تنفيذ الحساب الهندسي',()=>{try{run();}catch(e){result.textContent='خطأ في المدخلات: '+e.message;}});
+calc.append(head,E('p',{class:'arch-suite-note'},'أدوات حساب قابلة لإعادة الاستخدام مع مدخلات JSON واضحة ووحدات موثقة في النتائج.'),mode,input,runButton,result);p.appendChild(calc);
+}
 act('تصدير معاينة SVG',exportSVG);
 act('تصدير بيانات المشروع JSON',json);p.appendChild(status);tools.appendChild(p);
 }
