@@ -45,6 +45,10 @@ jobs:
           node --check engines/audio-processing-core.js
           node --check engines/video-timeline-core.js
           node --check engines/typography-layout-core.js
+          node --check engines/units-core.js
+          node --check engines/numerical-core.js
+          node --check engines/fem-triangle-core.js
+          node --check engines/pipe-flow-core.js
           node --check sw.js
       - name: Check LOVA CAD Core geometry and DXF engine
         run: node scripts/check-cad-core.js
@@ -62,6 +66,8 @@ jobs:
         run: node scripts/check-engine-group-6.js
       - name: Check seventh creative media engine group
         run: node scripts/check-engine-group-7.js
+      - name: Check eighth engineering standards engine group
+        run: node scripts/check-engine-group-8.js
       - name: Check program engine registry
         run: node scripts/check-program-engine-registry.js
       - name: Check LOVA CAD project adapter integration
