@@ -25,7 +25,7 @@
   }
   function fromCanvasItem(item){
     if(!item||item.kind!=='cad-core-entity'||!item.cad||item.cad.schema!==SCHEMA)throw new TypeError('Invalid LOVA CAD project item.');
-    const entity=CAD.normalizeEntity(clone(item.cad.entity));
+    const entity=CAD.normalizeEntity({...clone(item.cad.entity),color:item.color||item.cad.entity.color});
     const factor=scaleValue(item.cad.scale),box=CAD.bounds(entity);
     const baseWidth=Math.max((box.maxX-box.minX)*factor,1),baseHeight=Math.max((box.maxY-box.minY)*factor,1);
     const sx=Number(item.w)/baseWidth,sy=Number(item.h)/baseHeight;
