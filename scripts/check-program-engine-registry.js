@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 global.LOVA_CATALOG=[{id:'architecture',programs:['FreeCAD','Blender','QGIS']},{id:'civil',programs:['ETABS','Revit']},{id:'unknown',programs:['Custom Program']}];
-for(const key of ['LOVA_GEOMETRY','LOVA_MESH','LOVA_MATERIALS','LOVA_PROJECT','LOVA_SCENE','LOVA_FILE_FORMAT','LOVA_CAD_CORE','LOVA_GIS','LOVA_BIM','LOVA_STRUCTURAL'])global[key]={name:key};
+for(const key of ['LOVA_GEOMETRY','LOVA_MESH','LOVA_MATERIALS','LOVA_PROJECT_CORE','LOVA_SCENE','LOVA_FILE_FORMAT','LOVA_CAD_CORE','LOVA_GIS','LOVA_BIM','LOVA_STRUCTURAL'])global[key]={name:key};
 const Registry=require('../program-engine-registry.js');
 const cad=Registry.resolve('architecture','FreeCAD');assert.equal(cad.ready,true);assert.deepEqual(cad.engineNames,['cad','geometry','project','file']);assert.equal(cad.engines.cad.name,'LOVA_CAD_CORE');
 const qgis=Registry.resolve('architecture','QGIS');assert.deepEqual(qgis.engineNames,['gis','project','file']);
