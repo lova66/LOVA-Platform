@@ -334,3 +334,70 @@ footer{padding-inline:var(--lova-gutter)}
  html{scroll-behavior:auto}
  *,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+
+/* LOVA identity refresh — bulb, growing project bars, and the approved olive/orange palette */
+:root{
+ --olive:#3F4A22;
+ --olive-dark:#303918;
+ --olive-soft:#E9EBD9;
+ --beige:#F6F1E6;
+ --paper:#FFFCF5;
+ --orange:#E4761F;
+ --ink:#24291C;
+ --muted:#70745F;
+ --line:#DED9C9;
+ --surface:#FFFCF5;
+ --surface-strong:#F6F1E6;
+}
+body{background:#F6F1E6!important}
+.topbar{background:#3F4A22!important}
+.brand-mark,.primary,.hero-actions .primary,.specialty-card-action{background:#3F4A22!important;border-color:#3F4A22!important}
+.hero{background:#F6F1E6!important}
+.hero h1,.section-heading h2,.about h2,.specialties-intro h2{color:#3F4A22!important}
+.hero h1 em,.eyebrow,.specialty-card-number{color:#E4761F!important}
+.hero-kicker{background:#ECEBDD!important;border-color:#D9D5C2!important;color:#3F4A22!important}
+.mobile-bottom-nav{background:rgba(63,74,34,.97)!important}
+.mobile-bottom-nav .mobile-nav-icon{color:#E4761F!important}
+footer{background:#3F4A22!important}
+.brand-mini{color:#E4761F!important}
+.entry-cinema{
+ background:#F6F1E6!important;
+ color:#3F4A22!important;
+ text-shadow:none!important;
+}
+.entry-glow{display:none!important}
+.entry-copy{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ width:min(92vw,620px);gap:10px;padding:24px;
+ text-align:center;text-shadow:none!important;animation:entryText 1s ease both;
+}
+.entry-logo{display:block;width:clamp(112px,20vw,168px);height:auto;object-fit:contain;margin:0 auto 2px}
+.entry-wordmark,.lova-brand-script{
+ display:block;color:#3F4A22!important;
+ font-family:"Yellowtail","URW Chancery L","Brush Script MT","Segoe Script",cursive!important;
+ font-size:clamp(48px,8vw,72px)!important;
+ font-weight:400!important;line-height:1!important;letter-spacing:0!important;
+}
+.entry-tagline{
+ max-width:540px;margin-top:8px!important;color:#3F4A22!important;
+ font:600 14px/1.6 "IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif!important;
+}
+.entry-subtitle{
+ max-width:540px;margin-top:0!important;color:#3F4A22!important;
+ font:500 14px/1.8 "IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif!important;
+}
+.entry-cinema button{
+ color:#3F4A22!important;background:transparent!important;
+ border:1px solid #3F4A22!important;backdrop-filter:none!important;
+}
+.lova-brand-inline{display:flex;align-items:center;gap:10px;margin-bottom:12px;width:max-content}
+.lova-brand-inline img{width:42px;height:42px;object-fit:contain}
+.lova-brand-script{font-size:38px!important}
+footer .brand-mini{font-family:"Yellowtail","URW Chancery L","Brush Script MT","Segoe Script",cursive!important;font-size:30px;letter-spacing:0}
+@media(max-width:600px){
+ .entry-logo{width:112px}
+ .entry-tagline,.entry-subtitle{font-size:12px!important}
+ .lova-brand-inline img{width:34px;height:34px}
+ .lova-brand-script{font-size:32px!important}
+}
