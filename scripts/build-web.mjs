@@ -35,4 +35,8 @@ for (const name of ["geometry-kernel.js", "mesh-core.js", "materials-core.js", "
   await stat(path.join(out, "engines", name));
 }
 
+for (const name of ["bim-core.js", "parametric-core.js", "gis-core.js", "structural-model-core.js"]) {
+  await stat(path.join(out, "engines", name));
+}
+
 console.log(`LOVA web bundle ready: ${files.length} files + icons -> www/`);
