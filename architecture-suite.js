@@ -65,10 +65,7 @@ if(['LibreCAD','FreeCAD'].includes(programName)){
  const deleteSelected=()=>{const selectedItem=getSelectedItem&&getSelectedItem();if(!selectedItem||selectedItem.kind!=='cad-core-entity'){status.textContent='حدد عنصراً من CAD في مساحة الرسم أولاً.';return;}const index=getItems().indexOf(selectedItem);if(index<0)return;recordHistory();getItems().splice(index,1);refresh();drawPreview();status.textContent='تم حذف العنصر المحدد من مشروع CAD.';};
  const updateVisibility=()=>{const isPoly=kind.value==='polyline',isLine=kind.value==='line',isCircle=kind.value==='circle',isArc=kind.value==='arc';poly.wrap.hidden=!isPoly;x2.wrap.hidden=!isLine;y2.wrap.hidden=!isLine;radius.wrap.hidden=!(isCircle||isArc);startAngle.wrap.hidden=!isArc;endAngle.wrap.hidden=!isArc;};
  kind.addEventListener('change',updateVisibility);updateVisibility();
- p.append(kind,x1.wrap,y1.wrap,x2.wrap,y2.wrap,radius.wrap,startAngle.wrap,endAngle.wrap,poly.wrap,layer.wrap,color,B('إضافة إلى الرسم',addEntity),B('حذف العنصر المحدد',deleteSelected),B('استيراد DXF R12',()=>{}),B('استيراد مشروع CAD JSON',()=>{}),B('تصدير DXF R12',exportDXF),B('حفظ مشروع CAD JSON',saveJSON),preview,list,status);
- const dxfButton=p.querySelectorAll('button')[2],jsonButton=p.querySelectorAll('button')[3];
- dxfButton.replaceWith(pick('.dxf,.txt,text/plain,application/dxf',importDXF));
- jsonButton.replaceWith(pick('.json,application/json',importJSON));
+ p.append(kind,x1.wrap,y1.wrap,x2.wrap,y2.wrap,radius.wrap,startAngle.wrap,endAngle.wrap,poly.wrap,layer.wrap,color,B('إضافة إلى الرسم',addEntity),B('حذف العنصر المحدد',deleteSelected),pick('.dxf,.txt,text/plain,application/dxf',importDXF),pick('.json,application/json',importJSON),B('تصدير DXF R12',exportDXF),B('حفظ مشروع CAD JSON',saveJSON),preview,list,status);
  drawPreview();tools.append(p);return;
 }
 if(programName==='FreeCAD'){
