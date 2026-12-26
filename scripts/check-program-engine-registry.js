@@ -8,7 +8,7 @@ const cad=Registry.resolve('architecture','FreeCAD');assert.equal(cad.ready,true
 const blender=Registry.resolve('architecture','Blender');assert.ok(blender.engineNames.includes('modeling'));assert.equal(blender.engines.modeling.name,'LOVA_MODELING');
 const graphic=Registry.resolve('graphic','Generic Layout');assert.ok(graphic.engineNames.includes('image'));assert.ok(graphic.engineNames.includes('typography'));
 const qgis=Registry.resolve('architecture','QGIS');assert.deepEqual(qgis.engineNames,['gis','project','file']);
-const etabs=Registry.resolve('civil','ETABS');assert.deepEqual(etabs.engineNames,['geotechnical','structural','structuralAnalysis','fem','beamAnalysis','concreteDesign','steelDesign','foundationDesign','seismicLoad','windLoad','responseSpectrum','newmarkDynamics','units','numerical','project','file']);
+const etabs=Registry.resolve('civil','ETABS');assert.deepEqual(etabs.engineNames,['geotechnical','structural','structuralAnalysis','fem','beamAnalysis','concreteDesign','steelDesign','foundationDesign','seismicLoad','windLoad','responseSpectrum','newmarkDynamics','materialTest','fatigueLife','fractureMechanics','thermalStress','units','numerical','project','file']);
 const fallback=Registry.resolve('unknown','Custom Program');assert.deepEqual(fallback.engineNames,['project','file']);
 assert.throws(()=>Registry.resolve('architecture','AutoCAD'),/not present/);
 assert.ok(Registry.resolve('science','Thermal Science').engineNames.includes('chemistry'));
@@ -25,7 +25,7 @@ const electrical=Registry.resolve('electrical','توزيع الأحمال');asse
 assert.ok(blender.engineNames.includes('rendering'));
 assert.equal(Registry.report().length,19);
 global.LOVA_GIS={name:'LOVA_GIS'};const impact=Registry.resolve('environment','تقييم الأثر البيئي');assert.ok(impact.engineNames.includes('hydrology'));assert.ok(impact.engineNames.includes('wastewater'));assert.equal(impact.ready,true);
-const civilFlow=Registry.resolve('civil','AutoCAD Civil 3D');assert.ok(civilFlow.engineNames.includes('openChannel'));assert.ok(civilFlow.engineNames.includes('waterNetwork'));assert.ok(civilFlow.engineNames.includes('beamAnalysis'));assert.ok(civilFlow.engineNames.includes('concreteDesign'));for(const key of ['pavementDesign','trafficFlow','signalTiming','sightDistance'])assert.ok(civilFlow.engineNames.includes(key));console.log('PASS: LOVA exact catalog names resolve to declared engine dependencies and report missing runtimes.');
+const civilFlow=Registry.resolve('civil','AutoCAD Civil 3D');assert.ok(civilFlow.engineNames.includes('openChannel'));assert.ok(civilFlow.engineNames.includes('waterNetwork'));assert.ok(civilFlow.engineNames.includes('beamAnalysis'));assert.ok(civilFlow.engineNames.includes('concreteDesign'));for(const key of ['pavementDesign','trafficFlow','signalTiming','sightDistance','seismicLoad','windLoad','responseSpectrum','newmarkDynamics','materialTest','fatigueLife','fractureMechanics','thermalStress'])assert.ok(civilFlow.engineNames.includes(key));console.log('PASS: LOVA exact catalog names resolve to declared engine dependencies and report missing runtimes.');
 
 const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
 const app=fs.readFileSync(require('node:path').join(__dirname,'../app.js'),'utf8');
