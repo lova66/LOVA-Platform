@@ -1,6 +1,6 @@
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
-global.LOVA_CATALOG=[{id:'architecture',programs:['FreeCAD','Blender','QGIS']},{id:'civil',programs:['ETABS','Revit']},{id:'mechanical',programs:['حسابات هندسية أولية']},{id:'graphic',programs:['Generic Layout']},{id:'photo',programs:['Photoshop']},{id:'film',programs:['Timeline']},{id:'electrical',programs:['توزيع الأحمال']},{id:'survey',programs:['مخطط المسح الموقعي','طبقات GIS المبسطة']},{id:'unknown',programs:['Custom Program']}];
+global.LOVA_CATALOG=[{id:'architecture',programs:['FreeCAD','Blender','QGIS']},{id:'civil',programs:['ETABS','Revit','AutoCAD Civil 3D']},{id:'mechanical',programs:['حسابات هندسية أولية']},{id:'graphic',programs:['Generic Layout']},{id:'photo',programs:['Photoshop']},{id:'film',programs:['Timeline']},{id:'electrical',programs:['توزيع الأحمال']},{id:'survey',programs:['مخطط المسح الموقعي','طبقات GIS المبسطة']},{id:'unknown',programs:['Custom Program']}];
 for(const key of ['LOVA_GEOMETRY','LOVA_MESH','LOVA_MATERIALS','LOVA_PROJECT_CORE','LOVA_SCENE','LOVA_FILE_FORMAT','LOVA_CAD_CORE','LOVA_GIS','LOVA_BIM','LOVA_STRUCTURAL','LOVA_MODELING','LOVA_RENDERING','LOVA_STRUCTURAL_ANALYSIS','LOVA_MECHANICAL_SIM','LOVA_CIRCUIT','LOVA_IMAGE_PROCESSING','LOVA_AUDIO_PROCESSING','LOVA_VIDEO_TIMELINE','LOVA_TYPOGRAPHY','LOVA_UNITS','LOVA_NUMERICAL','LOVA_FEM_TRIANGLE','LOVA_PIPE_FLOW','LOVA_GEODESY','LOVA_SURVEY_ADJUSTMENT','LOVA_TERRAIN','LOVA_ROAD_ALIGNMENT'])global[key]={name:key};
 const Registry=require('../program-engine-registry.js');
 const cad=Registry.resolve('architecture','FreeCAD');assert.equal(cad.ready,true);assert.deepEqual(cad.engineNames,['cad','geometry','project','file']);assert.equal(cad.engines.cad.name,'LOVA_CAD_CORE');
@@ -16,7 +16,7 @@ const survey=Registry.resolve('survey','مخطط المسح الموقعي');ass
 const civil3d=Registry.resolve('civil','AutoCAD Civil 3D');assert.ok(civil3d.engineNames.includes('roadAlignment'));
 const electrical=Registry.resolve('electrical','توزيع الأحمال');assert.ok(electrical.engineNames.includes('circuit'));assert.ok(electrical.engineNames.includes('structuralAnalysis'));assert.ok(electrical.engineNames.includes('units'));
 assert.ok(blender.engineNames.includes('rendering'));
-assert.equal(Registry.report().length,13);console.log('PASS: LOVA exact catalog names resolve to declared engine dependencies and report missing runtimes.');
+assert.equal(Registry.report().length,14);console.log('PASS: LOVA exact catalog names resolve to declared engine dependencies and report missing runtimes.');
 
 const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
 const app=fs.readFileSync(require('node:path').join(__dirname,'../app.js'),'utf8');
