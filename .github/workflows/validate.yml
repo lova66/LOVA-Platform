@@ -21,3 +21,5 @@ jobs:
         run: node scripts/check.js
       - name: Check LOVA entry screen branding and animation
         run: node scripts/check-entry-screen.js
+      - name: Build and verify native app web assets
+        run: npm run build:web && npm run check:native
