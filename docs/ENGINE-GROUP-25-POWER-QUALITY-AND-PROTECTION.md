@@ -5,3 +5,4 @@
 - IEC inverse-time relay curves, instantaneous element and primary/backup time-margin comparison.
 Validation: `node scripts/check-engine-group-25.js`.
 All ratings and curve settings are supplied by the user. The relay curves are standard inverse, very inverse and extremely inverse approximations; protection coordination must include CT/VT performance, breaker clearing times, tolerances, grounding and actual system fault levels. Capacitor switching/resonance and harmonic compliance need a full network study. Motor starting results are estimates, not manufacturer-specific dynamic simulations.
+Runtime integration: the four calculation modules are included in the web entry point and offline asset cache, resolved through the electrical program registry, and mounted in the workspace panel. Validation includes analytical checks and invalid-input handling.
