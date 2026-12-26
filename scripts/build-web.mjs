@@ -22,11 +22,14 @@ for (const name of files) {
 }
 
 await cp(path.join(root, "icons"), path.join(out, "icons"), { recursive: true });
+await cp(path.join(root, "engines"), path.join(out, "engines"), { recursive: true });
 
 for (const name of files) {
   await stat(path.join(out, name));
 }
 await stat(path.join(out, "icons/lova.svg"));
 await stat(path.join(out, "icons/lova-symbol.svg"));
+await stat(path.join(out, "engines/cad-core.js"));
+await stat(path.join(out, "engines/cad-project-adapter.js"));
 
 console.log(`LOVA web bundle ready: ${files.length} files + icons -> www/`);
