@@ -1,6 +1,6 @@
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
-global.LOVA_CATALOG=[{id:'architecture',programs:['FreeCAD','Blender','QGIS']},{id:'civil',programs:['ETABS','Revit']},{id:'unknown',programs:['Custom Program']}];
+global.LOVA_CATALOG=[{id:'architecture',programs:['FreeCAD','Blender','QGIS']},{id:'civil',programs:['ETABS','Revit']},{id:'mechanical',programs:['حسابات هندسية أولية']},{id:'electrical',programs:['توزيع الأحمال']},{id:'unknown',programs:['Custom Program']}];
 for(const key of ['LOVA_GEOMETRY','LOVA_MESH','LOVA_MATERIALS','LOVA_PROJECT_CORE','LOVA_SCENE','LOVA_FILE_FORMAT','LOVA_CAD_CORE','LOVA_GIS','LOVA_BIM','LOVA_STRUCTURAL','LOVA_MODELING','LOVA_RENDERING','LOVA_STRUCTURAL_ANALYSIS','LOVA_MECHANICAL_SIM','LOVA_CIRCUIT'])global[key]={name:key};
 const Registry=require('../program-engine-registry.js');
 const cad=Registry.resolve('architecture','FreeCAD');assert.equal(cad.ready,true);assert.deepEqual(cad.engineNames,['cad','geometry','project','file']);assert.equal(cad.engines.cad.name,'LOVA_CAD_CORE');
@@ -10,7 +10,10 @@ const etabs=Registry.resolve('civil','ETABS');assert.deepEqual(etabs.engineNames
 const fallback=Registry.resolve('unknown','Custom Program');assert.deepEqual(fallback.engineNames,['project','file']);
 assert.throws(()=>Registry.resolve('architecture','AutoCAD'),/not present/);
 delete global.LOVA_GIS;const partial=Registry.resolve('architecture','QGIS');assert.equal(partial.ready,false);assert.deepEqual(partial.missing.map(x=>x.key),['gis']);
-assert.equal(Registry.report().length,6);console.log('PASS: LOVA exact catalog names resolve to declared engine dependencies and report missing runtimes.');
+const mechanical=Registry.resolve('mechanical','حسابات هندسية أولية');assert.ok(mechanical.engineNames.includes('mechanicalSim'));assert.ok(mechanical.engineNames.includes('structuralAnalysis'));
+const electrical=Registry.resolve('electrical','توزيع الأحمال');assert.ok(electrical.engineNames.includes('circuit'));assert.ok(electrical.engineNames.includes('structuralAnalysis'));
+assert.ok(blender.engineNames.includes('rendering'));
+assert.equal(Registry.report().length,8);console.log('PASS: LOVA exact catalog names resolve to declared engine dependencies and report missing runtimes.');
 
 const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
 const app=fs.readFileSync(require('node:path').join(__dirname,'../app.js'),'utf8');
