@@ -15,6 +15,8 @@ const circle={id:'circle-1',type:'circle',center:{x:10,y:20},radius:5,layer:'A-W
 const item=Adapter.toCanvasItem(circle);
 assert.equal(item.kind,'cad-core-entity');
 assert.deepEqual(Adapter.fromCanvasItem(item),circle);
+const movedItem={...item,x:item.x+20,y:item.y-10};
+assert.deepEqual(Adapter.fromCanvasItem(movedItem),CAD.transform(circle,{dx:2,dy:-1}));
 assert.equal(item.x,50);
 assert.equal(item.y,150);
 assert.equal(item.w,100);
