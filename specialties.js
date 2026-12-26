@@ -2,9 +2,9 @@
    These are in-platform work modes, not claims of compatibility with commercial software. */
 window.LOVA_CATALOG = [
   {id:"architecture",name:"الهندسة المعمارية",programs:["FreeCAD","Blender","LibreCAD","OpenSCAD","QGIS","IfcOpenShell","BlenderBIM / Bonsai","Inkscape","Krita"],workModes:["مخططات معمارية 2D","تخطيط الكتل والواجهات","دراسة المساحات والوظائف"],programInfo:[
-    {name:"FreeCAD",status:"محرك LOVA Parametric Sketch قيد التطوير",detail:"إنشاء وتحرير أشكال هندسية بارامترية ثنائية الأبعاد بوحدات mm وتصدير DXF/SVG. لا يشغّل نواة FreeCAD ولا يفتح FCStd أو يحل جميع القيود الهندسية."},
+    {name:"FreeCAD",status:"مساحة LOVA CAD Core مشتركة",detail:"رسم خطوط ودوائر وأقواس ومتعددات الخطوط بوحدة mm، وإدارة الطبقات والقياسات، واستيراد وتصدير DXF R12 ومشروع CAD JSON. لا يشغّل نواة FreeCAD الأصلية ولا يفتح FCStd أو يدعم جميع القيود الهندسية."},
     {name:"Blender",status:"محرك LOVA ثلاثي الأبعاد قيد التطوير",detail:"إنشاء مجسمات هندسية أساسية بإحداثيات XYZ ومعاينة إسقاطية وتصدير OBJ. لا يشغّل Blender ولا يفتح BLEND أو يوفر محاكاة وخامات وتحريكاً كاملاً."},
-    {name:"LibreCAD",status:"محرر وتبادل DXF محدود",detail:"إنشاء وتحرير عناصر CAD المدعومة واستيراد DXF ASCII لخطوط ودوائر وتصدير DXF R12. لا يقرأ DWG أو جميع كيانات DXF ولا يشغّل LibreCAD."},
+    {name:"LibreCAD",status:"مساحة LOVA CAD Core وتبادل DXF R12",detail:"مساحة رسم مشتركة للخطوط والدوائر والأقواس ومتعددات الخطوط مع طبقات وقياسات واستيراد وتصدير مجموعة DXF R12 المدعومة ومشروع CAD JSON. لا يقرأ DWG أو كل كيانات DXF ولا يشغّل تطبيق LibreCAD الأصلي."},
     {name:"OpenSCAD",status:"محرك LOVA SCAD-2D محدود",detail:"محرر ومفسر آمن لمجموعة موثقة من أوامر square/circle/translate/color ثنائية الأبعاد. لا يدعم CSG أو النمذجة ثلاثية الأبعاد أو لغة SCAD كاملة."},
     {name:"QGIS",status:"محرر طبقات جغرافية LOVA أولي",detail:"استيراد GeoJSON والتحقق من الإحداثيات، إضافة نقاط جغرافية يدوياً، البحث في المعالم وحفظها ضمن المشروع وتصدير GeoJSON/CSV. لا يشغّل QGIS ولا يقدم نظام إسقاطات أو تحليلات GIS متقدمة."},
     {name:"IfcOpenShell",status:"قارئ بيانات IFC من LOVA",detail:"قراءة كيانات IFC STEP النصية وفهرستها حسب النوع والمعرّف والاسم وتصدير JSON/CSV. لا يشغّل مكتبة IfcOpenShell ولا يحلل المجسمات أو العلاقات الهندسية كاملة."},
