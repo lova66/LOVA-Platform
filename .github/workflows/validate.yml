@@ -89,6 +89,10 @@ jobs:
           node --check engines/spur-gear-core.js
           node --check engines/bearing-life-core.js
           node --check engines/tolerance-stack-core.js
+          node --check engines/machining-core.js
+          node --check engines/cnc-toolpath-core.js
+          node --check engines/sheet-metal-core.js
+          node --check engines/welding-core.js
           node --check sw.js
       - name: Check LOVA CAD Core geometry and DXF engine
         run: node scripts/check-cad-core.js
@@ -128,6 +132,8 @@ jobs:
         run: node scripts/check-engine-group-17.js
       - name: Check eighteenth mechanical design engine group
         run: node scripts/check-engine-group-18.js
+      - name: Check nineteenth manufacturing engine group
+        run: node scripts/check-engine-group-19.js
       - name: Check program engine registry
         run: node scripts/check-program-engine-registry.js
       - name: Check LOVA CAD project adapter integration

@@ -60,7 +60,7 @@ assert.match(html, /data-page-link="programs"/, 'Homepage programs action must s
 assert.match(html, /محركات نصممها ونطورها داخل LOVA|محرك نصممه ونطوره داخل LOVA/, 'Programs page must state that engines are built internally.');
 assert.match(app, /function initProgramDirectory\(\)/, 'A dedicated internal program catalogue renderer must exist.');
 assert.match(app, /الوظائف والقدرات الحالية وحدود المحرك/, 'Program cards must explain capabilities, not only names.');
-assert.match(sw, /lova-static-v91/, 'Service worker cache version must be bumped to refresh existing clients.');
+assert.match(sw, /lova-static-v92/, 'Service worker cache version must be bumped to refresh existing clients.');
 for(const asset of ['hydrology-core.js','open-channel-core.js','water-network-core.js','wastewater-core.js','beam-analysis-core.js','concrete-design-core.js','steel-design-core.js','foundation-design-core.js'])assert(sw.includes('./engines/'+asset),'Offline cache must include '+asset);
 
 assert.doesNotMatch(html, /id="ownerToggle"|لوحة إدارة الأسعار/, 'Owner controls must not be exposed in the public navigation.');
