@@ -35,5 +35,5 @@ const saved=Adapter.exportJSON(items);
 const restored=Adapter.importJSON(saved);
 assert.deepEqual(Adapter.collectEntities(restored),[line,circle,arc,polyline]);
 assert.throws(()=>Adapter.importJSON('{"schema":"wrong","entities":[]}'),/schema/);
-assert.throws(()=>Adapter.fromCanvasItem({kind:'cad-core-entity',cad:{entity:{type:'unknown'}}}),/Unsupported/);
+assert.throws(()=>Adapter.fromCanvasItem({kind:'cad-core-entity',cad:{schema:Adapter.schema,entity:{id:'bad',type:'unknown'}}}),/Unsupported/);
 console.log('PASS: LOVA CAD project adapter maps geometry, preserves project entities, and round-trips DXF/JSON.');
