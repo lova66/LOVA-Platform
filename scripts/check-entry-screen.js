@@ -18,10 +18,11 @@ assert(entry.includes('معًا... نصنع مستقبلًا أفضل'), 'Entry 
 assert(entry.includes('id="skipIntro"'), 'Standalone entry page must provide a skip control.');
 assert(entry.includes('window.setTimeout(enter,7500)'), 'Standalone entry page must redirect within 7.5 seconds.');
 assert(entry.includes("sessionStorage.setItem('lova-entry-passed','1')"), 'Entry page must mark this tab as entered before redirecting.');
-assert(html.includes("sessionStorage.getItem('lova-entry-passed')"), 'Main app must check the entry completion marker.');
+assert(html.includes("sessionStorage.getItem('lova-entry-passed')") && html.includes("get('lova-entry-passed')==='1'"), 'Main app must check the entry completion marker.');
 assert(html.includes("location.replace('./entry.html')"), 'A fresh tab must navigate to the standalone entry document first.');
 assert(!/entryCinema|entry-logo|entry-cinema|skipIntro/.test(html), 'The main application document must not contain the logo overlay.');
-assert(!/entry-logo|entry-cinema|<svg|<img|class="brand"/.test(html.match(/<header class="topbar">[\\s\\S]*?<\\/header>/)?.[0] || ''), 'The large logo must not appear in the persistent header.');
+const header = html.split('<header class="topbar">')[1]?.split('</header>')[0] || '';
+assert(!/entry-logo|entry-cinema|<svg|<img|class="brand"/.test(header), 'The large logo must not appear in the persistent header.');
 assert(entry.includes('href="styles.css"'), 'Standalone entry page must load the LOVA identity styles.');
 assert(html.includes('class="mobile-bottom-nav"'), 'Phones must have a dedicated bottom navigation bar.');
 assert(html.includes('aria-label="التنقل الرئيسي"'), 'Desktop must retain its top navigation.');
