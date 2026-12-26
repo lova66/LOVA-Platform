@@ -109,6 +109,10 @@ jobs:
           node --check engines/titration-core.js
           node --check engines/equilibrium-core.js
           node --check engines/electrochemistry-core.js
+          node --check engines/cable-sizing-core.js
+          node --check engines/short-circuit-core.js
+          node --check engines/radial-loadflow-core.js
+          node --check engines/grounding-core.js
           node --check sw.js
       - name: Check LOVA CAD Core geometry and DXF engine
         run: node scripts/check-cad-core.js
@@ -158,6 +162,8 @@ jobs:
         run: node scripts/check-engine-group-22.js
       - name: Check twenty-third chemical analysis engine group
         run: node scripts/check-engine-group-23.js
+      - name: Check twenty-fourth electrical power engine group
+        run: node scripts/check-engine-group-24.js
       - name: Check program engine registry
         run: node scripts/check-program-engine-registry.js
       - name: Check LOVA CAD project adapter integration
