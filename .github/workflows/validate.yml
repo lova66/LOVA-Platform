@@ -93,6 +93,10 @@ jobs:
           node --check engines/cnc-toolpath-core.js
           node --check engines/sheet-metal-core.js
           node --check engines/welding-core.js
+          node --check engines/pavement-design-core.js
+          node --check engines/traffic-flow-core.js
+          node --check engines/signal-timing-core.js
+          node --check engines/sight-distance-core.js
           node --check sw.js
       - name: Check LOVA CAD Core geometry and DXF engine
         run: node scripts/check-cad-core.js
@@ -134,6 +138,8 @@ jobs:
         run: node scripts/check-engine-group-18.js
       - name: Check nineteenth manufacturing engine group
         run: node scripts/check-engine-group-19.js
+      - name: Check twentieth highway and traffic engine group
+        run: node scripts/check-engine-group-20.js
       - name: Check program engine registry
         run: node scripts/check-program-engine-registry.js
       - name: Check LOVA CAD project adapter integration
