@@ -35,7 +35,7 @@ for (const name of ["geometry-kernel.js", "mesh-core.js", "materials-core.js", "
   await stat(path.join(out, "engines", name));
 }
 
-for (const name of ["bim-core.js", "parametric-core.js", "gis-core.js", "structural-model-core.js", "modeling-core.js", "rendering-core.js", "structural-analysis-core.js", "mechanical-sim-core.js", "circuit-core.js", "units-core.js", "numerical-core.js", "fem-triangle-core.js", "pipe-flow-core.js", "geodesy-core.js", "survey-adjustment-core.js", "terrain-core.js", "road-alignment-core.js", "psychrometrics-core.js", "heat-transfer-core.js", "hvac-loads-core.js", "pv-system-core.js", "chemistry-core.js", "control-systems-core.js", "geotechnical-core.js", "statistics-core.js", "acoustics-core.js", "lighting-core.js", "power-systems-core.js", "cost-estimation-core.js"]) {
+for (const name of ["bim-core.js", "parametric-core.js", "gis-core.js", "structural-model-core.js", "modeling-core.js", "rendering-core.js", "structural-analysis-core.js", "mechanical-sim-core.js", "circuit-core.js", "units-core.js", "numerical-core.js", "fem-triangle-core.js", "pipe-flow-core.js", "geodesy-core.js", "survey-adjustment-core.js", "terrain-core.js", "road-alignment-core.js", "psychrometrics-core.js", "heat-transfer-core.js", "hvac-loads-core.js", "pv-system-core.js", "chemistry-core.js", "control-systems-core.js", "geotechnical-core.js", "statistics-core.js", "acoustics-core.js", "lighting-core.js", "power-systems-core.js", "cost-estimation-core.js", "hydrology-core.js", "open-channel-core.js", "water-network-core.js", "wastewater-core.js"]) {
   await stat(path.join(out, "engines", name));
 }
 

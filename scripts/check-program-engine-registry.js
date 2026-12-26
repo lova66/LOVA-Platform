@@ -23,7 +23,9 @@ const survey=Registry.resolve('survey','مخطط المسح الموقعي');ass
 const civil3d=Registry.resolve('civil','AutoCAD Civil 3D');assert.ok(civil3d.engineNames.includes('roadAlignment'));
 const electrical=Registry.resolve('electrical','توزيع الأحمال');assert.ok(electrical.engineNames.includes('circuit'));assert.ok(electrical.engineNames.includes('structuralAnalysis'));assert.ok(electrical.engineNames.includes('units'));
 assert.ok(blender.engineNames.includes('rendering'));
-assert.equal(Registry.report().length,17);console.log('PASS: LOVA exact catalog names resolve to declared engine dependencies and report missing runtimes.');
+assert.equal(Registry.report().length,17);
+const impact=Registry.resolve('environment','تقييم الأثر البيئي');assert.ok(impact.engineNames.includes('hydrology'));assert.ok(impact.engineNames.includes('wastewater'));assert.equal(impact.ready,true);
+const civilFlow=Registry.resolve('civil','AutoCAD Civil 3D');assert.ok(civilFlow.engineNames.includes('openChannel'));assert.ok(civilFlow.engineNames.includes('waterNetwork'));console.log('PASS: LOVA exact catalog names resolve to declared engine dependencies and report missing runtimes.');
 
 const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
 const app=fs.readFileSync(require('node:path').join(__dirname,'../app.js'),'utf8');
