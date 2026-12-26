@@ -6,6 +6,7 @@ import path from "node:path";
 const root = process.cwd();
 const web = path.join(root, "www");
 const html = readFileSync(path.join(web, "index.html"), "utf8");
+const entry = readFileSync(path.join(web, "entry.html"), "utf8");
 const appJs = readFileSync(path.join(web, "app.js"), "utf8");
 const css = readFileSync(path.join(web, "styles.css"), "utf8");
 const config = JSON.parse(readFileSync(path.join(root, "src-tauri", "tauri.conf.json"), "utf8"));
@@ -32,7 +33,11 @@ for (const src of scripts) {
 for (const href of stylesheets) {
   assert.ok(existsSync(path.join(web, href.replace(/^\.\//, ""))), "Missing stylesheet: " + href);
 }
-assert.ok(existsSync(path.join(web, "icons", "lova.svg")), "Missing LOVA web icon");
+assert.ok(existsSync(path.join(web, "icons", "lova.svg")), "Missing Lova app icon");
+assert.ok(existsSync(path.join(web, "icons", "lova-symbol.svg")), "Missing shared Lova brand symbol");
+assert.ok(entry.includes("icons/lova-symbol.svg"), "Native app entry screen must load the shared Lova brand symbol");
+assert.ok(entry.includes("منصة وتطبيق لإنشاء المشاريع الجامعية والمهنية"), "Native app entry screen must include the approved Arabic descriptor");
+assert.ok(packageJson.scripts["app:icons"].includes("icons/lova.svg"), "Native icon generation must use the approved Lova app icon source");
 assert.equal(config.identifier, "com.lova.platform");
 assert.equal(config.build.frontendDist, "../www");
 assert.equal(config.app.windows[0].minWidth, 360);
