@@ -17,7 +17,7 @@ if(programName==='Blender'){
  });if(!vs.length){status.textContent='أضف مجسماً قبل التصدير.';return;}D('lova-scene.obj','# LOVA OBJ\n'+vs.join('\n')+'\n'+fs.join('\n')+'\n','text/plain');status.textContent='تم تصدير '+scene().length+' مجسمات إلى OBJ.';};
  p.append(name.wrap,kind,x.wrap,y.wrap,z.wrap,sz.wrap,B('إضافة للمشهد',addPrimitive),B('تصدير OBJ',exportOBJ),view,status);draw();tools.append(p);return;
 }
-if(['AutoCAD','LibreCAD','FreeCAD'].includes(programName)){
+if(['LibreCAD','FreeCAD'].includes(programName)){
  const CAD=window.LOVA_CAD_CORE,PROJECT=window.LOVA_CAD_PROJECT;
  if(!CAD||!PROJECT){const warning=P('محرك CAD غير محمّل','تعذر تحميل CAD Core أو موائم مشروع LOVA. أعد تحميل الصفحة بعد تحديث ملفات التطبيق.');tools.append(warning);return;}
  const p=P('LOVA CAD Core · مساحة الرسم الهندسي','نواة هندسية مشتركة داخل LOVA: خطوط ودوائر وأقواس ومتعددات الخطوط، طبقات، قياسات، شبكة، استيراد وتصدير DXF R12 وملف مشروع CAD JSON. لا يعني ذلك تشغيل AutoCAD أو FreeCAD المكتبي أو دعم DWG.');
