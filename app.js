@@ -16,6 +16,8 @@
     }
     title.textContent = specialty.name + (programName ? ' · ' + programName : '');
     const program = (specialty.programInfo || []).find(item => item.name === programName);
+    const engineContext = specialty && programName && window.LOVA_PROGRAM_ENGINE_REGISTRY ? window.LOVA_PROGRAM_ENGINE_REGISTRY.resolve(specialty.id, programName) : null;
+    window.LOVA_ACTIVE_ENGINE_CONTEXT = engineContext;
     description.textContent = 'أدوات LOVA الأصلية لهذا التخصص. اختيار اسم برنامج خارجي لا يعني أن محركه مدمج.';
     if (status) {
       status.hidden = !program;
@@ -47,7 +49,7 @@
       panel.append(heading,note,editor,run,exportBtn,result);tools.appendChild(panel);
     }
     if (specialty.id === 'architecture' && programName && programName !== 'OpenSCAD' && window.LOVA_ARCH_SUITE) {
-      window.LOVA_ARCH_SUITE.mount({
+      window.LOVA_ARCH_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,
         tools, programName,
         addItems: batch => { if (!Array.isArray(batch) || !batch.length) return; recordHistory(); items.push(...batch); selected=items.length-1; draw(); $('canvasMessage').textContent='تمت إضافة '+batch.length+' عنصر/عناصر إلى مشروع العمارة.'; },
         getItems: () => items,
@@ -57,25 +59,25 @@
       });
     }
     if (specialty.id === 'landscape' && programName && window.LOVA_LANDSCAPE_SUITE) {
-      window.LOVA_LANDSCAPE_SUITE.mount({tools,programName,
+      window.LOVA_LANDSCAPE_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر تنسيق الموقع إلى المشروع.';},
         getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'interior' && programName && window.LOVA_INTERIOR_SUITE) {
-      window.LOVA_INTERIOR_SUITE.mount({tools,programName,
+      window.LOVA_INTERIOR_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر مسار التصميم الداخلي إلى المشروع.';},
         getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'graphic' && programName && window.LOVA_GRAPHIC_SUITE) {
-      window.LOVA_GRAPHIC_SUITE.mount({tools,programName,
+      window.LOVA_GRAPHIC_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر التصميم الغرافيكي إلى المشروع.';},
         getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'civil' && programName && window.LOVA_CIVIL_SUITE) {
-      window.LOVA_CIVIL_SUITE.mount({tools,programName,
+      window.LOVA_CIVIL_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر الهندسة المدنية والإنشائية إلى المشروع.';},
         getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
@@ -99,25 +101,25 @@
       });
     }
     if (specialty.id === 'webapp' && programName && window.LOVA_WEBAPP_SUITE) {
-      window.LOVA_WEBAPP_SUITE.mount({tools,programName,
+      window.LOVA_WEBAPP_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر واجهات وتطوير التطبيقات إلى المشروع.';},
         getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'programming' && programName && window.LOVA_PROGRAMMING_SUITE) {
-      window.LOVA_PROGRAMMING_SUITE.mount({tools,programName,
+      window.LOVA_PROGRAMMING_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر البرمجة إلى المشروع.';},
         getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'industrial' && programName && window.LOVA_INDUSTRIAL_SUITE) {
-      window.LOVA_INDUSTRIAL_SUITE.mount({tools,programName,
+      window.LOVA_INDUSTRIAL_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر الهندسة الصناعية إلى المشروع.';},
         getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'fashion' && programName && window.LOVA_FASHION_SUITE) {
-      window.LOVA_FASHION_SUITE.mount({tools,programName,
+      window.LOVA_FASHION_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت تصاميم الأزياء والإطلالات إلى المشروع.';},
         getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
@@ -141,98 +143,98 @@
       });
     }
     if (specialty.id === 'urban' && programName && window.LOVA_URBAN_SUITE) {
-      window.LOVA_URBAN_SUITE.mount({tools,programName,
+      window.LOVA_URBAN_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر التخطيط العمراني إلى المشروع.';},
         getItems:()=>items
       });
     }
     if (specialty.id === 'arts' && programName && window.LOVA_ARTS_SUITE) {
-      window.LOVA_ARTS_SUITE.mount({tools,programName,
+      window.LOVA_ARTS_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر الرسم والتكوين إلى المشروع.';},
         getItems:()=>items
       });
     }
     if (specialty.id === 'survey' && programName && window.LOVA_SURVEY_SUITE) {
-      window.LOVA_SURVEY_SUITE.mount({tools,programName,
+      window.LOVA_SURVEY_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر المسح وGIS إلى المشروع.';},
         getItems:()=>items,
         updateItem:(previous,next)=>{const index=items.indexOf(previous);if(index<0)return;recordHistory();items[index]=next;selected=index;draw();$('canvasMessage').textContent='تم تحديث سمات عنصر GIS وتسجيل التعديل.';}
       });
     }
     if (specialty.id === 'agriculture' && programName && window.LOVA_AGRICULTURE_SUITE) {
-      window.LOVA_AGRICULTURE_SUITE.mount({tools,programName,
+      window.LOVA_AGRICULTURE_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر تخطيط الحقول والري والمحاصيل إلى المشروع.';},
         getItems:()=>items
       });
     }
     if (specialty.id === 'business' && programName && window.LOVA_BUSINESS_SUITE) {
-      window.LOVA_BUSINESS_SUITE.mount({tools,programName,
+      window.LOVA_BUSINESS_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت بيانات الأعمال والتسويق إلى المشروع.';},
         getItems:()=>items
       });
     }
     if (specialty.id === 'education' && programName && window.LOVA_EDUCATION_SUITE) {
-      window.LOVA_EDUCATION_SUITE.mount({tools,programName,
+      window.LOVA_EDUCATION_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر الخطة التعليمية إلى المشروع.';},
         getItems:()=>items
       });
     }
     if (specialty.id === 'film' && programName && window.LOVA_FILM_SUITE) {
-      window.LOVA_FILM_SUITE.mount({tools,programName,
+      window.LOVA_FILM_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت بيانات المشاهد والإنتاج إلى المشروع.';},
         getItems:()=>items
       });
     }
     if (specialty.id === 'photo' && programName && window.LOVA_PHOTO_SUITE) {
-      window.LOVA_PHOTO_SUITE.mount({tools,programName,
+      window.LOVA_PHOTO_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت خطة التصوير وإطارات القصة إلى المشروع.';},
         getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'furniture' && programName && window.LOVA_FURNITURE_SUITE) {
-      window.LOVA_FURNITURE_SUITE.mount({tools,programName,
+      window.LOVA_FURNITURE_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت أجزاء الأثاث وقوائم القص إلى المشروع.';},
         getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'product' && programName && window.LOVA_PRODUCT_SUITE) {
-      window.LOVA_PRODUCT_SUITE.mount({tools,programName,
+      window.LOVA_PRODUCT_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر تصميم المنتج ومواصفاته إلى المشروع.';},
         getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'environment' && programName && window.LOVA_ENVIRONMENT_SUITE) {
-      window.LOVA_ENVIRONMENT_SUITE.mount({tools,programName,
+      window.LOVA_ENVIRONMENT_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر البيئة والطاقة إلى المشروع.';},
         getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'electrical' && programName && window.LOVA_ELECTRICAL_SUITE) {
-      window.LOVA_ELECTRICAL_SUITE.mount({tools,programName,
+      window.LOVA_ELECTRICAL_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر الدوائر والأحمال والتوصيلات إلى المشروع.';},
         getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'mechanical' && programName && window.LOVA_MECHANICAL_SUITE) {
-      window.LOVA_MECHANICAL_SUITE.mount({tools,programName,
+      window.LOVA_MECHANICAL_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر الرسم والتجميع والحساب الميكانيكي إلى المشروع.';},
         getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'science' && programName && window.LOVA_SCIENCE_SUITE) {
-      window.LOVA_SCIENCE_SUITE.mount({tools,programName,
+      window.LOVA_SCIENCE_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر التجربة والقياسات والرسم العلمي إلى المشروع.';},
         getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'health' && programName && window.LOVA_HEALTH_SUITE) {
-      window.LOVA_HEALTH_SUITE.mount({tools,programName,
+      window.LOVA_HEALTH_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر تخطيط الرعاية والعيادة والتوعية إلى المشروع.';},
         getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
     }
     if (specialty.id === 'branding' && programName && window.LOVA_BRAND_SUITE) {
-      window.LOVA_BRAND_SUITE.mount({tools,programName,
+      window.LOVA_BRAND_SUITE.mount({engines:window.LOVA_ACTIVE_ENGINE_CONTEXT,tools,programName,
         addItems: batch => {if(!Array.isArray(batch)||!batch.length)return;recordHistory();items.push(...batch);selected=items.length-1;draw();$('canvasMessage').textContent='أضيفت عناصر الهوية البصرية إلى المشروع.';},
         getItems:()=>items,getSelectedItem:()=>items[selected]||null,recordHistory:()=>recordHistory(),refresh:()=>draw()
       });
