@@ -11,10 +11,12 @@ const sw = fs.readFileSync('sw.js', 'utf8');
 const entry = fs.readFileSync('entry.html', 'utf8');
 
 assert(entry.includes('class="entry-cinema" id="entryCinema"'), 'The logo must live on its own standalone entry page.');
-assert(entry.includes('class="entry-logo"'), 'The standalone entry page must contain the complete LOVA logo.');
+assert(entry.includes('class="entry-logo" src="icons/lova-symbol.svg"'), 'The standalone entry page must use the approved lightbulb logo.');
 assert(entry.includes('class="entry-wordmark" dir="ltr"'), 'LOVA wordmark must be explicitly LTR.');
 assert(entry.includes('<b>L</b><b>O</b><b>V</b><b>A</b>'), 'LOVA wordmark must be ordered L-O-V-A.');
 assert(entry.includes('معًا... نصنع مستقبلًا أفضل'), 'Entry page must show the approved Arabic slogan.');
+assert(entry.includes('Platform &amp; app for university and professional projects'), 'Entry page must show the approved English descriptor.');
+assert(entry.includes('منصة وتطبيق لإنشاء المشاريع الجامعية والمهنية'), 'Entry page must show the approved Arabic descriptor.');
 assert(entry.includes('id="skipIntro"'), 'Standalone entry page must provide a skip control.');
 assert(entry.includes('window.setTimeout(enter,7500)'), 'Standalone entry page must redirect within 7.5 seconds.');
 assert(entry.includes("sessionStorage.setItem('lova-entry-passed','1')"), 'Entry page must mark this tab as entered before redirecting.');
@@ -58,7 +60,7 @@ assert.match(html, /data-page-link="programs"/, 'Homepage programs action must s
 assert.match(html, /محركات نصممها ونطورها داخل LOVA|محرك نصممه ونطوره داخل LOVA/, 'Programs page must state that engines are built internally.');
 assert.match(app, /function initProgramDirectory\(\)/, 'A dedicated internal program catalogue renderer must exist.');
 assert.match(app, /الوظائف والقدرات الحالية وحدود المحرك/, 'Program cards must explain capabilities, not only names.');
-assert.match(sw, /lova-static-v80/, 'Service worker cache version must be bumped to refresh existing clients.');
+assert.match(sw, /lova-static-v81/, 'Service worker cache version must be bumped to refresh existing clients.');
 
 assert.doesNotMatch(html, /id="ownerToggle"|لوحة إدارة الأسعار/, 'Owner controls must not be exposed in the public navigation.');
 assert.match(html, /id="ownerPanel" hidden/, 'Owner panel must remain hidden from ordinary visitors.');
