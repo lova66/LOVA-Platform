@@ -44,4 +44,7 @@ assert.equal(config.app.windows[0].minWidth, 360);
 assert.ok(packageJson.scripts["android:apk"]);
 assert.ok(packageJson.scripts["ios:init"]);
 assert.ok(packageJson.scripts["desktop:build"]);
+for (const target of ["android:apk", "ios:build", "desktop:build"]) {
+  assert.ok(packageJson.scripts[target].includes("npm run app:icons"), target + " must regenerate the Lova app icons before packaging");
+}
 console.log("LOVA native shell checks passed: " + scripts.length + " scripts, " + stylesheets.length + " stylesheets.");
