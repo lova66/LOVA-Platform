@@ -289,9 +289,16 @@
   function initEntryCinema() {
     const intro = $('entryCinema');
     if (!intro) return;
-    const close = () => intro.classList.add('is-leaving');
+    let closed = false;
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      intro.classList.add('is-leaving');
+      window.setTimeout(() => intro.remove(), 700);
+    };
     $('skipIntro')?.addEventListener('click', close);
-    window.setTimeout(close, 2600);
+    // The entry screen is shown once at launch and is always dismissed within 8 seconds.
+    window.setTimeout(close, 8000);
   }
   let items = [], selected = -1, tool = 'select', zoom = 1, pointer = null, dragOffset = null;
   let mode = 'مساعد';
