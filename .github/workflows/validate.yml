@@ -14,6 +14,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check program-engine-registry.js
+          node --check program-engine-panel.js
           node --check app.js
           node --check architecture-suite.js
           node --check architecture-openscad.js
