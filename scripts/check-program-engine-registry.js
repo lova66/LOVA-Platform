@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');
+global.LOVA_CATALOG=[{id:'architecture',programs:['FreeCAD','Blender','QGIS']},{id:'civil',programs:['ETABS','Revit']},{id:'unknown',programs:['Custom Program']}];
+for(const key of ['LOVA_GEOMETRY','LOVA_MESH','LOVA_MATERIALS','LOVA_PROJECT','LOVA_SCENE','LOVA_FILE_FORMAT','LOVA_CAD_CORE','LOVA_GIS','LOVA_BIM','LOVA_STRUCTURAL'])global[key]={name:key};
+const Registry=require('../program-engine-registry.js');
+const cad=Registry.resolve('architecture','FreeCAD');assert.equal(cad.ready,true);assert.deepEqual(cad.engineNames,['cad','geometry','project','file']);assert.equal(cad.engines.cad.name,'LOVA_CAD_CORE');
+const qgis=Registry.resolve('architecture','QGIS');assert.deepEqual(qgis.engineNames,['gis','project','file']);
+const etabs=Registry.resolve('civil','ETABS');assert.deepEqual(etabs.engineNames,['structural','project','file']);
+const fallback=Registry.resolve('unknown','Custom Program');assert.deepEqual(fallback.engineNames,['project','file']);
+assert.throws(()=>Registry.resolve('architecture','AutoCAD'),/not present/);
+delete global.LOVA_GIS;const partial=Registry.resolve('architecture','QGIS');assert.equal(partial.ready,false);assert.deepEqual(partial.missing.map(x=>x.key),['gis']);
+assert.equal(Registry.report().length,6);console.log('PASS: LOVA exact catalog names resolve to declared engine dependencies and report missing runtimes.');
