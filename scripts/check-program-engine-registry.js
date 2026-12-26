@@ -24,7 +24,7 @@ const civil3d=Registry.resolve('civil','AutoCAD Civil 3D');assert.ok(civil3d.eng
 const electrical=Registry.resolve('electrical','توزيع الأحمال');assert.ok(electrical.engineNames.includes('circuit'));assert.ok(electrical.engineNames.includes('structuralAnalysis'));assert.ok(electrical.engineNames.includes('units'));
 assert.ok(blender.engineNames.includes('rendering'));
 assert.equal(Registry.report().length,19);
-const impact=Registry.resolve('environment','تقييم الأثر البيئي');assert.ok(impact.engineNames.includes('hydrology'));assert.ok(impact.engineNames.includes('wastewater'));assert.equal(impact.ready,true);
+global.LOVA_GIS={name:'LOVA_GIS'};const impact=Registry.resolve('environment','تقييم الأثر البيئي');assert.ok(impact.engineNames.includes('hydrology'));assert.ok(impact.engineNames.includes('wastewater'));assert.equal(impact.ready,true);
 const civilFlow=Registry.resolve('civil','AutoCAD Civil 3D');assert.ok(civilFlow.engineNames.includes('openChannel'));assert.ok(civilFlow.engineNames.includes('waterNetwork'));console.log('PASS: LOVA exact catalog names resolve to declared engine dependencies and report missing runtimes.');
 
 const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
