@@ -11,7 +11,11 @@ const qgis=Registry.resolve('architecture','QGIS');assert.deepEqual(qgis.engineN
 const etabs=Registry.resolve('civil','ETABS');assert.deepEqual(etabs.engineNames,['structural','structuralAnalysis','fem','units','numerical','project','file']);
 const fallback=Registry.resolve('unknown','Custom Program');assert.deepEqual(fallback.engineNames,['project','file']);
 assert.throws(()=>Registry.resolve('architecture','AutoCAD'),/not present/);
-assert.ok(Registry.resolve('science','Thermal Science').engineNames.includes('chemistry'));\nassert.ok(Registry.resolve('civil','ETABS').engineNames.includes('geotechnical'));\nassert.ok(Registry.resolve('industrial','Industrial Process').engineNames.includes('controlSystems'));\nassert.ok(Registry.resolve('business','Business Analytics').engineNames.includes('statistics'));\ndelete global.LOVA_GIS;const partial=Registry.resolve('architecture','QGIS');assert.equal(partial.ready,false);assert.deepEqual(partial.missing.map(x=>x.key),['gis']);
+assert.ok(Registry.resolve('science','Thermal Science').engineNames.includes('chemistry'));
+assert.ok(Registry.resolve('civil','ETABS').engineNames.includes('geotechnical'));
+assert.ok(Registry.resolve('industrial','Industrial Process').engineNames.includes('controlSystems'));
+assert.ok(Registry.resolve('business','Business Analytics').engineNames.includes('statistics'));
+delete global.LOVA_GIS;const partial=Registry.resolve('architecture','QGIS');assert.equal(partial.ready,false);assert.deepEqual(partial.missing.map(x=>x.key),['gis']);
 const mechanical=Registry.resolve('mechanical','حسابات هندسية أولية');assert.ok(mechanical.engineNames.includes('mechanicalSim'));assert.ok(mechanical.engineNames.includes('structuralAnalysis'));assert.ok(mechanical.engineNames.includes('fem'));assert.ok(mechanical.engineNames.includes('pipeFlow'));
 const survey=Registry.resolve('survey','مخطط المسح الموقعي');assert.ok(survey.engineNames.includes('geodesy'));assert.ok(survey.engineNames.includes('surveyAdjustment'));assert.ok(survey.engineNames.includes('terrain'));assert.ok(survey.engineNames.includes('roadAlignment'));
 const civil3d=Registry.resolve('civil','AutoCAD Civil 3D');assert.ok(civil3d.engineNames.includes('roadAlignment'));
