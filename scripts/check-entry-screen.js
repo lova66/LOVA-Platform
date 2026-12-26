@@ -54,7 +54,7 @@ assert.match(html, /data-page-link="programs"/, 'Homepage programs action must s
 assert.match(html, /محركات نصممها ونطورها داخل LOVA|محرك نصممه ونطوره داخل LOVA/, 'Programs page must state that engines are built internally.');
 assert.match(app, /function initProgramDirectory\(\)/, 'A dedicated internal program catalogue renderer must exist.');
 assert.match(app, /الوظائف والقدرات الحالية وحدود المحرك/, 'Program cards must explain capabilities, not only names.');
-assert.match(sw, /lova-static-v74/, 'Service worker cache version must be bumped to refresh existing clients.');
+assert.match(sw, /lova-static-v75/, 'Service worker cache version must be bumped to refresh existing clients.');
 
 assert.doesNotMatch(html, /id="ownerToggle"|لوحة إدارة الأسعار/, 'Owner controls must not be exposed in the public navigation.');
 assert.match(html, /id="ownerPanel" hidden/, 'Owner panel must remain hidden from ordinary visitors.');
@@ -72,3 +72,8 @@ assert.match(redesign, /@media\(min-width:851px\)[\s\S]*?\.mobile-bottom-nav\{di
 assert.match(redesign, /@media\(max-width:560px\)[\s\S]*?\.project-bar\{grid-template-columns:minmax\(0,1fr\)\}/, 'Project controls must stack on narrow phones.');
 assert.doesNotMatch(fs.readFileSync('styles.css','utf8'), /@import\s+url\(/, 'Core interface must not block on third-party font downloads.');
 console.log('PASS: responsive navigation, narrow-phone layout and offline font independence.');
+
+assert.doesNotMatch(css, /^500;600;700&display=swap'\);/m, 'Stylesheet must not contain a broken font-import fragment.');
+assert.match(css, /font-family:[^;]*Noto Sans Arabic/, 'Core UI must keep a local Arabic-capable font fallback.');
+assert.match(app, /new ResizeObserver\(\(\)=>resize\(\)\)/, 'Canvas must resize when its layout container changes, including device rotation.');
+console.log('PASS: stylesheet cleanup, Arabic font fallback and responsive canvas observer.');
