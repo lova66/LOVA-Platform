@@ -21,8 +21,9 @@ assert(mapped.every(g=>catalog.some(s=>s.id===g.lova_specialty_id)),'Mapped exte
 assert(unmapped.every(g=>['landscape','agriculture','game-development','transport-automotive'].includes(g.slug)),'Only known unmatched groups may remain unmapped');
 for(const required of ['./styles.css','./app.js','./manifest.webmanifest','./icons/lova.svg','./architecture-suite.js','./interior-suite.js','./landscape-suite.js'])assert(sw.includes(required),'Missing offline asset '+required);
 for(const file of ['architecture-suite.js','interior-suite.js','landscape-suite.js'])assert(html.includes(file),'Missing script include '+file);
-assert(sw.includes('lova-static-v76'),'Offline cache must be versioned for the three-specialty work');
+assert(sw.includes('lova-static-v77'),'Offline cache must be versioned for the three-specialty work');
 assert(app.includes('localStorage.setItem(projectsKey,JSON.stringify(all))'),'Project save must write the project collection to local device storage');
+assert(app.includes('items=data.items.map(it=>({...it,x:Number(it.x)'),'JSON import must preserve program-specific item metadata such as GIS, BIM and mesh fields');
 assert(app.includes('function openProject(id)')&&app.includes('items=p.items'),'Saved projects must restore project items when opened');
 assert(app.includes("specialty.id === 'landscape' && programName && window.LOVA_LANDSCAPE_SUITE"),'Landscape suite must mount in the shared workbench');
 function makeRuntime(file,key){const blobs=[];const sandbox={window:{},document:{createElement:t=>new TestElement(t),body:new TestElement('body')},Option:function(text,value){this.text=text;this.value=value;},Blob:function(parts,options){this.parts=parts;this.type=options?.type||'';blobs.push(this);},URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},alert(){},setTimeout(){}};vm.runInNewContext(fs.readFileSync(file,'utf8'),sandbox);return{suite:sandbox.window[key],blobs};}
