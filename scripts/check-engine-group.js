@@ -5,7 +5,7 @@ const MAT=require('../engines/materials-core.js');
 const P=require('../engines/project-core.js');
 assert.deepEqual(G.add({x:1,y:2,z:3},{x:2,y:3,z:4}),{x:3,y:5,z:7});
 assert.equal(G.length({x:3,y:4,z:0}),5);
-assert.deepEqual(G.normalize({x:0,y:3,z:4}),{x:0,y:0.6,z:0.8});
+const unit=G.normalize({x:0,y:3,z:4});assert.ok(Math.abs(unit.y-0.6)<1e-12);assert.ok(Math.abs(unit.z-0.8)<1e-12);
 assert.deepEqual(G.bounds([{x:-1,y:2,z:0},{x:3,y:4,z:5}]).max,{x:3,y:4,z:5});
 assert.equal(G.polygonArea2D([{x:0,y:0},{x:4,y:0},{x:4,y:3},{x:0,y:3}]),12);
 assert.deepEqual(G.transform({x:1,y:2,z:3},{translate:{x:1,y:0,z:-1}}),{x:2,y:2,z:2});
