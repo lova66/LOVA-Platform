@@ -622,6 +622,15 @@
       if(it.kind==='ui-flow-link'){
         ctx.save();ctx.strokeStyle=it.color||'#d47b3d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(it.x,it.y);ctx.lineTo(it.w,it.h);ctx.stroke();ctx.fillStyle=it.color||'#d47b3d';ctx.beginPath();ctx.arc(it.w,it.h,4,0,Math.PI*2);ctx.fill();ctx.restore();return;
       }
+      if(it.kind==='cad-core-entity'&&it.cad&&it.cad.entity){
+        const e=it.cad.entity,s=Number(it.cad.scale)||10,stroke=i===selected?'#d47b3d':(e.color||'#3F4A22');
+        ctx.save();ctx.strokeStyle=stroke;ctx.fillStyle=(e.color||'#3F4A22')+'22';ctx.lineWidth=i===selected?3:2;ctx.beginPath();
+        if(e.type==='line'){ctx.moveTo(e.start.x*s,e.start.y*s);ctx.lineTo(e.end.x*s,e.end.y*s);}
+        else if(e.type==='circle'){ctx.arc(e.center.x*s,e.center.y*s,e.radius*s,0,Math.PI*2);ctx.fill();}
+        else if(e.type==='arc'){ctx.arc(e.center.x*s,e.center.y*s,e.radius*s,e.startAngle*Math.PI/180,e.endAngle*Math.PI/180,false);}
+        else if(e.type==='polyline'){e.points.forEach((p,n)=>{if(n===0)ctx.moveTo(p.x*s,p.y*s);else ctx.lineTo(p.x*s,p.y*s);});if(e.closed){ctx.closePath();ctx.fill();}}
+        ctx.stroke();ctx.restore();return;
+      }
       ctx.fillStyle = (it.color || colors[i%colors.length]) + '30';
       ctx.strokeStyle = i===selected ? '#d47b3d' : '#59663c';
       ctx.lineWidth = i===selected ? 3 : 2;
