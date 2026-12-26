@@ -20,6 +20,8 @@ assert.match(css, /header\.topbar\{display:none!important\}/, 'Phone layout must
 assert.match(css, /\.mobile-bottom-nav\{[\s\S]*?position:fixed/, 'Phone bottom navigation must stay fixed.');
 
 assert.match(html, /id="skipIntro"/, 'Entry screen must retain an accessible skip control.');
+assert.match(html, /setTimeout\(dismiss,7500\)/, 'Entry screen must have an independent failsafe that starts dismissal within 7.5 seconds, even if app.js does not initialize.');
+assert.match(html, /intro\.remove\(\)/, 'Independent entry failsafe must remove the logo overlay from the document.');
 assert.match(app, /window\.setTimeout\(close, 8000\)/, 'Entry screen must auto-dismiss within the 10-second maximum.');
 assert.match(app, /intro\.remove\(\)/, 'Entry screen must be removed from the document after it closes.');
 assert.match(app, /if \(closed\) return/, 'Entry screen dismissal must be idempotent when skip and timeout overlap.');
@@ -58,7 +60,7 @@ assert.match(html, /data-page-link="programs"/, 'Homepage programs action must s
 assert.match(html, /محركات نصممها ونطورها داخل LOVA|محرك نصممه ونطوره داخل LOVA/, 'Programs page must state that engines are built internally.');
 assert.match(app, /function initProgramDirectory\(\)/, 'A dedicated internal program catalogue renderer must exist.');
 assert.match(app, /الوظائف والقدرات الحالية وحدود المحرك/, 'Program cards must explain capabilities, not only names.');
-assert.match(sw, /lova-static-v77/, 'Service worker cache version must be bumped to refresh existing clients.');
+assert.match(sw, /lova-static-v78/, 'Service worker cache version must be bumped to refresh existing clients.');
 
 assert.doesNotMatch(html, /id="ownerToggle"|لوحة إدارة الأسعار/, 'Owner controls must not be exposed in the public navigation.');
 assert.match(html, /id="ownerPanel" hidden/, 'Owner panel must remain hidden from ordinary visitors.');
