@@ -36,7 +36,7 @@ assert.ok(html.includes('program-engine-registry.js'),'Runtime must load program
 assert.ok(app.includes('window.LOVA_PROGRAM_ENGINE_REGISTRY.resolve'),'Workbench must resolve selected program dependencies');
 assert.ok(app.includes('engines:window.LOVA_ACTIVE_ENGINE_CONTEXT'),'Suite mounts must receive active engine context');
 
-for(const file of ['acoustics-core','lighting-core','power-systems-core','cost-estimation-core','dataset-core','ml-metrics-core','regression-core','optimization-core'])assert.ok(html.includes('engines/'+file+'.js'),'Runtime must load '+file);
+for(const file of ['carbon-accounting-core','air-quality-core','water-quality-core','waste-management-core','shaft-design-core','spur-gear-core','bearing-life-core','tolerance-stack-core','machining-core','cnc-toolpath-core','sheet-metal-core','welding-core','pavement-design-core','traffic-flow-core','signal-timing-core','sight-distance-core','acoustics-core','lighting-core','power-systems-core','cost-estimation-core','dataset-core','ml-metrics-core','regression-core','optimization-core'])assert.ok(html.includes('engines/'+file+'.js'),'Runtime must load '+file);
 assert.ok(html.includes('program-engine-panel.js'),'Runtime must load specialty engine panel');
 assert.ok(app.includes('window.LOVA_ENGINE_PANEL.mount'),'Workbench must mount active specialty engine panel');
 
