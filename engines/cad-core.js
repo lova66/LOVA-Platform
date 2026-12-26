@@ -64,15 +64,16 @@
     if(typeof source!=='string'||source.length>20*1024*1024)throw new TypeError('DXF source must be text under 20 MB');
     const lines=source.replace(/\r/g,'').split('\n');if(lines.length%2)lines.pop();const pairs=[];
     for(let i=0;i<lines.length;i+=2){const code=lines[i].trim();if(!/^\d+$/.test(code))throw new Error('Invalid DXF group code at line '+(i+1));pairs.push([Number(code),lines[i+1].trim()]);}
-    const out=[];let inEntities=false,current=null;
+    const out=[];let inEntities=false,sectionPending=false,current=null;
     const flush=()=>{if(!current)return;try{if(current.type==='line')out.push(normalizeEntity({id:'dxf-'+(out.length+1),...current}));else if(current.type==='circle'||current.type==='arc')out.push(normalizeEntity({id:'dxf-'+(out.length+1),...current}));}catch(_){ }current=null;};
     for(const [code,value] of pairs){
-      if(code===0){flush();if(value==='SECTION')continue;if(value==='ENDSEC'){inEntities=false;continue;}if(value==='EOF')break;if(value==='ENTITIES'){inEntities=true;continue;}if(!inEntities)continue;
+      if(code===0){flush();if(value==='SECTION'){sectionPending=true;continue;}if(value==='ENDSEC'){inEntities=false;sectionPending=false;continue;}if(value==='EOF')break;if(!inEntities)continue;
         if(value==='LINE')current={type:'line',start:{},end:{},layer:'0'};
         else if(value==='CIRCLE')current={type:'circle',center:{},layer:'0'};
         else if(value==='ARC')current={type:'arc',center:{},layer:'0'};
         continue;
       }
+      if(sectionPending&&code===2){inEntities=value==='ENTITIES';sectionPending=false;continue;}
       if(!inEntities||!current)continue;
       if(code===8)current.layer=value;
       if(current.type==='line'){if(code===10)current.start.x=Number(value);if(code===20)current.start.y=Number(value);if(code===11)current.end.x=Number(value);if(code===21)current.end.y=Number(value);}
