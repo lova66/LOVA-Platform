@@ -1,11 +1,11 @@
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
-global.LOVA_CATALOG=[{id:'architecture',programs:['FreeCAD','Blender','QGIS']},{id:'civil',programs:['ETABS','Revit']},{id:'mechanical',programs:['حسابات هندسية أولية']},{id:'graphic',programs:['Figma']},{id:'photo',programs:['Photoshop']},{id:'film',programs:['Timeline']},{id:'electrical',programs:['توزيع الأحمال']},{id:'unknown',programs:['Custom Program']}];
+global.LOVA_CATALOG=[{id:'architecture',programs:['FreeCAD','Blender','QGIS']},{id:'civil',programs:['ETABS','Revit']},{id:'mechanical',programs:['حسابات هندسية أولية']},{id:'graphic',programs:['Generic Layout']},{id:'photo',programs:['Photoshop']},{id:'film',programs:['Timeline']},{id:'electrical',programs:['توزيع الأحمال']},{id:'unknown',programs:['Custom Program']}];
 for(const key of ['LOVA_GEOMETRY','LOVA_MESH','LOVA_MATERIALS','LOVA_PROJECT_CORE','LOVA_SCENE','LOVA_FILE_FORMAT','LOVA_CAD_CORE','LOVA_GIS','LOVA_BIM','LOVA_STRUCTURAL','LOVA_MODELING','LOVA_RENDERING','LOVA_STRUCTURAL_ANALYSIS','LOVA_MECHANICAL_SIM','LOVA_CIRCUIT','LOVA_IMAGE_PROCESSING','LOVA_AUDIO_PROCESSING','LOVA_VIDEO_TIMELINE','LOVA_TYPOGRAPHY'])global[key]={name:key};
 const Registry=require('../program-engine-registry.js');
 const cad=Registry.resolve('architecture','FreeCAD');assert.equal(cad.ready,true);assert.deepEqual(cad.engineNames,['cad','geometry','project','file']);assert.equal(cad.engines.cad.name,'LOVA_CAD_CORE');
 const blender=Registry.resolve('architecture','Blender');assert.ok(blender.engineNames.includes('modeling'));assert.equal(blender.engines.modeling.name,'LOVA_MODELING');
-const graphic=Registry.resolve('graphic','Figma');assert.ok(graphic.engineNames.includes('image'));assert.ok(graphic.engineNames.includes('typography'));
+const graphic=Registry.resolve('graphic','Generic Layout');assert.ok(graphic.engineNames.includes('image'));assert.ok(graphic.engineNames.includes('typography'));
 const qgis=Registry.resolve('architecture','QGIS');assert.deepEqual(qgis.engineNames,['gis','project','file']);
 const etabs=Registry.resolve('civil','ETABS');assert.deepEqual(etabs.engineNames,['structural','project','file']);
 const fallback=Registry.resolve('unknown','Custom Program');assert.deepEqual(fallback.engineNames,['project','file']);
