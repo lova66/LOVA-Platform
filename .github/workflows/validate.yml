@@ -49,6 +49,10 @@ jobs:
           node --check engines/numerical-core.js
           node --check engines/fem-triangle-core.js
           node --check engines/pipe-flow-core.js
+          node --check engines/geodesy-core.js
+          node --check engines/survey-adjustment-core.js
+          node --check engines/terrain-core.js
+          node --check engines/road-alignment-core.js
           node --check sw.js
       - name: Check LOVA CAD Core geometry and DXF engine
         run: node scripts/check-cad-core.js
@@ -68,6 +72,8 @@ jobs:
         run: node scripts/check-engine-group-7.js
       - name: Check eighth engineering standards engine group
         run: node scripts/check-engine-group-8.js
+      - name: Check ninth geospatial engineering engine group
+        run: node scripts/check-engine-group-9.js
       - name: Check program engine registry
         run: node scripts/check-program-engine-registry.js
       - name: Check LOVA CAD project adapter integration
