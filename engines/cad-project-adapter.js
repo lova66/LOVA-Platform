@@ -25,7 +25,13 @@
   }
   function fromCanvasItem(item){
     if(!item||item.kind!=='cad-core-entity'||!item.cad||item.cad.schema!==SCHEMA)throw new TypeError('Invalid LOVA CAD project item.');
-    return CAD.normalizeEntity(clone(item.cad.entity));
+    const entity=CAD.normalizeEntity(clone(item.cad.entity));
+    const factor=scaleValue(item.cad.scale),box=CAD.bounds(entity);
+    const baseWidth=Math.max((box.maxX-box.minX)*factor,1),baseHeight=Math.max((box.maxY-box.minY)*factor,1);
+    const sx=Number(item.w)/baseWidth,sy=Number(item.h)/baseHeight;
+    if(!Number.isFinite(sx)||!Number.isFinite(sy)||sx<=0||sy<=0)throw new RangeError('CAD canvas bounds must remain positive.');
+    const dx=Number(item.x)/factor-box.minX*sx,dy=Number(item.y)/factor-box.minY*sy;
+    return CAD.transform(entity,{dx,dy,scaleX:sx,scaleY:sy});
   }
   function toCanvasItems(entities,scale){
     if(!Array.isArray(entities))throw new TypeError('CAD entities must be an array.');
