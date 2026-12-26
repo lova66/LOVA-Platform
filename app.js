@@ -1577,5 +1577,11 @@
     }
     search.addEventListener('input',render);filter.addEventListener('change',render);render();
   }
-  initCatalog();initSpecialtyDirectory();initProgramDirectory();initEntryCinema();loadSaved();renderProjects();loadPricing();resize();window.addEventListener('resize',resize);updateHistoryButtons();
+  initCatalog();initSpecialtyDirectory();initProgramDirectory();initEntryCinema();loadSaved();renderProjects();loadPricing();resize();window.addEventListener('resize',resize,{passive:true});
+  if(typeof ResizeObserver!=='undefined'){
+    const canvasResizeObserver=new ResizeObserver(()=>resize());
+    const canvasHost=canvas.parentElement||canvas;
+    canvasResizeObserver.observe(canvasHost);
+  }
+  updateHistoryButtons();
 })();
