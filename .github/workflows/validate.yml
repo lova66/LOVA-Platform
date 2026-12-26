@@ -77,6 +77,10 @@ jobs:
           node --check engines/ml-metrics-core.js
           node --check engines/regression-core.js
           node --check engines/optimization-core.js
+          node --check engines/battery-core.js
+          node --check engines/wind-energy-core.js
+          node --check engines/transformer-core.js
+          node --check engines/energy-balance-core.js
           node --check sw.js
       - name: Check LOVA CAD Core geometry and DXF engine
         run: node scripts/check-cad-core.js
@@ -110,6 +114,8 @@ jobs:
         run: node scripts/check-engine-group-14.js
       - name: Check fifteenth data and machine-learning engine group
         run: node scripts/check-engine-group-15.js
+      - name: Check sixteenth energy systems engine group
+        run: node scripts/check-engine-group-16.js
       - name: Check program engine registry
         run: node scripts/check-program-engine-registry.js
       - name: Check LOVA CAD project adapter integration
