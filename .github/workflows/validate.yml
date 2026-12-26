@@ -117,6 +117,10 @@ jobs:
           node --check engines/harmonics-core.js
           node --check engines/motor-starting-core.js
           node --check engines/protection-relay-core.js
+          node --check engines/rectifier-core.js
+          node --check engines/dc-dc-converter-core.js
+          node --check engines/pwm-inverter-core.js
+          node --check engines/vfd-core.js
           node --check sw.js
       - name: Check LOVA CAD Core geometry and DXF engine
         run: node scripts/check-cad-core.js
@@ -170,6 +174,8 @@ jobs:
         run: node scripts/check-engine-group-24.js
       - name: Check twenty-fifth electrical power quality and protection engine group
         run: node scripts/check-engine-group-25.js
+      - name: Check twenty-sixth power electronics and motor drives engine group
+        run: node scripts/check-engine-group-26.js
       - name: Check program engine registry
         run: node scripts/check-program-engine-registry.js
       - name: Check LOVA CAD project adapter integration
