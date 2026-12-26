@@ -8,10 +8,10 @@
     "dev:web": "node scripts/serve-web.mjs",
     "tauri": "tauri",
     "android:init": "tauri android init --ci",
-    "android:apk": "npm run build:web && tauri android build --apk --debug",
+    "android:apk": "npm run build:web && npm run app:icons && tauri android build --apk --debug",
     "ios:init": "tauri ios init --ci",
-    "ios:build": "npm run build:web && tauri ios build",
-    "desktop:build": "npm run build:web && tauri build",
+    "ios:build": "npm run build:web && npm run app:icons && tauri ios build",
+    "desktop:build": "npm run build:web && npm run app:icons && tauri build",
     "app:icons": "tauri icon icons/lova.svg",
     "check:native": "node scripts/check-native-build.mjs"
   },
