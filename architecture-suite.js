@@ -17,6 +17,60 @@ if(programName==='Blender'){
  });if(!vs.length){status.textContent='أضف مجسماً قبل التصدير.';return;}D('lova-scene.obj','# LOVA OBJ\n'+vs.join('\n')+'\n'+fs.join('\n')+'\n','text/plain');status.textContent='تم تصدير '+scene().length+' مجسمات إلى OBJ.';};
  p.append(name.wrap,kind,x.wrap,y.wrap,z.wrap,sz.wrap,B('إضافة للمشهد',addPrimitive),B('تصدير OBJ',exportOBJ),view,status);draw();tools.append(p);return;
 }
+if(['AutoCAD','LibreCAD','FreeCAD'].includes(programName)){
+ const CAD=window.LOVA_CAD_CORE,PROJECT=window.LOVA_CAD_PROJECT;
+ if(!CAD||!PROJECT){const warning=P('محرك CAD غير محمّل','تعذر تحميل CAD Core أو موائم مشروع LOVA. أعد تحميل الصفحة بعد تحديث ملفات التطبيق.');tools.append(warning);return;}
+ const p=P('LOVA CAD Core · مساحة الرسم الهندسي','نواة هندسية مشتركة داخل LOVA: خطوط ودوائر وأقواس ومتعددات الخطوط، طبقات، قياسات، شبكة، استيراد وتصدير DXF R12 وملف مشروع CAD JSON. لا يعني ذلك تشغيل AutoCAD أو FreeCAD المكتبي أو دعم DWG.');
+ const kind=E('select',{class:'arch-select','aria-label':'نوع العنصر'});
+ [['line','خط'],['circle','دائرة'],['arc','قوس'],['polyline','متعدد الخطوط']].forEach(([v,t])=>kind.add(new Option(t,v)));
+ const x1=F('X البداية / المركز',0),y1=F('Y البداية / المركز',0),x2=F('X النهاية',100),y2=F('Y النهاية',0),radius=F('نصف القطر',25),startAngle=F('زاوية البداية °',0),endAngle=F('زاوية النهاية °',90),layer=F('الطبقة','0','text'),color=E('input',{type:'color',value:'#3F4A22','aria-label':'لون العنصر'}),poly=F('نقاط المضلع (x,y؛ افصل بين النقاط بفاصلة منقوطة)','0,0; 100,0; 100,60; 0,60','text');
+ const status=E('p',{class:'arch-suite-status','aria-live':'polite'},'جاهز · الوحدة mm · مقياس لوحة الرسم 10 px/mm.');
+ const preview=E('div',{class:'arch-preview'}),list=E('div',{class:'arch-ifc-results'}),scale=10;
+ const entities=()=>PROJECT.collectEntities(getItems());
+ const num=(field,label)=>{const v=Number(field.input.value);if(!Number.isFinite(v)||Math.abs(v)>100000)throw Error(label+' يجب أن يكون رقماً ضمن ±100,000.');return v;};
+ const entityFromFields=()=>{
+  const base={id:'cad-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),layer:String(layer.input.value||'0').trim()||'0',color:color.value,type:kind.value};
+  if(kind.value==='line')return CAD.normalizeEntity({...base,start:{x:num(x1,'X البداية'),y:num(y1,'Y البداية')},end:{x:num(x2,'X النهاية'),y:num(y2,'Y النهاية')}});
+  if(kind.value==='circle')return CAD.normalizeEntity({...base,center:{x:num(x1,'X المركز'),y:num(y1,'Y المركز')},radius:num(radius,'نصف القطر')});
+  if(kind.value==='arc')return CAD.normalizeEntity({...base,center:{x:num(x1,'X المركز'),y:num(y1,'Y المركز')},radius:num(radius,'نصف القطر'),startAngle:num(startAngle,'زاوية البداية'),endAngle:num(endAngle,'زاوية النهاية')});
+  const pts=poly.input.value.split(';').map(s=>s.trim()).filter(Boolean).map((s,i)=>{const a=s.split(',').map(v=>Number(v.trim()));if(a.length!==2||!a.every(Number.isFinite)||a.some(v=>Math.abs(v)>100000))throw Error('إحداثيات النقطة '+(i+1)+' غير صالحة؛ استخدم x,y.');return{x:a[0],y:a[1]};});
+  return CAD.normalizeEntity({...base,points:pts,closed:true});
+ };
+ const svgEl=(tag,attrs)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs||{}).forEach(([k,v])=>el.setAttribute(k,String(v)));return el;};
+ const drawPreview=()=>{
+  const all=entities(),svg=svgEl('svg',{viewBox:'0 0 640 360',role:'img','aria-label':'معاينة عناصر CAD'});
+  svg.append(svgEl('rect',{x:0,y:0,width:640,height:360,fill:'#fffdf8'}));
+  if(!all.length){const t=svgEl('text',{x:320,y:180,'text-anchor':'middle',fill:'#687342'});t.textContent='ابدأ بإضافة أول عنصر هندسي';svg.append(t);}
+  else{
+   const boxes=all.map(CAD.bounds),minX=Math.min(...boxes.map(b=>b.minX)),minY=Math.min(...boxes.map(b=>b.minY)),maxX=Math.max(...boxes.map(b=>b.maxX)),maxY=Math.max(...boxes.map(b=>b.maxY)),w=Math.max(maxX-minX,1),h=Math.max(maxY-minY,1),pad=28,s=Math.min((640-pad*2)/w,(360-pad*2)/h);
+   svg.setAttribute('viewBox','0 0 640 360');
+   const px=x=>pad+(x-minX)*s,py=y=>pad+(y-minY)*s;
+   all.forEach(e=>{
+    const stroke=e.color||'#3F4A22',common={fill:'none',stroke,'stroke-width':Math.max(1.5,2/s),'vector-effect':'non-scaling-stroke'};
+    if(e.type==='line')svg.append(svgEl('line',{...common,x1:px(e.start.x),y1:py(e.start.y),x2:px(e.end.x),y2:py(e.end.y)}));
+    else if(e.type==='circle')svg.append(svgEl('circle',{...common,cx:px(e.center.x),cy:py(e.center.y),r:e.radius*s}));
+    else if(e.type==='arc'){const a=e.startAngle*Math.PI/180,b=e.endAngle*Math.PI/180,sweep=((e.endAngle-e.startAngle)%360+360)%360,large=sweep>180?1:0,sx=px(e.center.x+e.radius*Math.cos(a)),sy=py(e.center.y+e.radius*Math.sin(a)),ex=px(e.center.x+e.radius*Math.cos(b)),ey=py(e.center.y+e.radius*Math.sin(b));svg.append(svgEl('path',{...common,d:'M '+sx+' '+sy+' A '+(e.radius*s)+' '+(e.radius*s)+' 0 '+large+' 1 '+ex+' '+ey}));}
+    else{const d=e.points.map((q,i)=>(i?'L ':'M ')+px(q.x)+' '+py(q.y)).join(' ')+(e.closed?' Z':'');svg.append(svgEl('path',{...common,d,fill:e.closed?stroke+'22':'none'}));}
+   });
+  }
+  preview.replaceChildren(svg);
+  list.replaceChildren();const ul=E('ul');all.forEach(e=>{const m=CAD.metrics(e);ul.append(E('li',{},e.id+' · '+e.type+' · '+e.layer+' · طول '+m.length.toFixed(2)+' mm'+(m.area?' · مساحة '+m.area.toFixed(2)+' mm²':'')));});list.append(ul);
+  status.textContent='عناصر CAD: '+all.length+' · الطبقات: '+new Set(all.map(e=>e.layer)).size+' · الوحدة mm.';
+ };
+ const addEntity=()=>{try{const e=entityFromFields();add(PROJECT.toCanvasItems([e],scale));const m=CAD.metrics(e);status.textContent='أضيف '+e.type+' · طول '+m.length.toFixed(2)+' mm · مساحة '+m.area.toFixed(2)+' mm².';drawPreview();}catch(err){status.textContent='تعذر إنشاء العنصر: '+err.message;}};
+ const exportDXF=()=>{try{const all=entities();if(!all.length)throw Error('لا توجد عناصر CAD للتصدير.');D('lova-cad-drawing.dxf',PROJECT.exportDXF(getItems()),'application/dxf');status.textContent='تم تجهيز DXF R12 لعدد '+all.length+' عنصراً.';}catch(err){status.textContent=err.message;}};
+ const importDXF=raw=>{const batch=PROJECT.importDXF(raw,scale);if(!batch.length)throw Error('ملف DXF لا يحتوي كيانات مدعومة.');add(batch);drawPreview();status.textContent='تم استيراد '+batch.length+' عنصراً من DXF R12.';};
+ const importJSON=raw=>{const batch=PROJECT.importJSON(raw,scale);if(!batch.length)throw Error('ملف CAD JSON لا يحتوي عناصر.');add(batch);drawPreview();status.textContent='تم استيراد '+batch.length+' عنصراً من مشروع CAD.';};
+ const saveJSON=()=>{const all=entities();if(!all.length){status.textContent='لا توجد عناصر CAD للحفظ.';return;}D('lova-cad-project.json',PROJECT.exportJSON(getItems()),'application/json');status.textContent='تم تصدير مشروع CAD JSON بعدد '+all.length+' عنصراً.';};
+ const deleteSelected=()=>{const selectedItem=getSelectedItem&&getSelectedItem();if(!selectedItem||selectedItem.kind!=='cad-core-entity'){status.textContent='حدد عنصراً من CAD في مساحة الرسم أولاً.';return;}const index=getItems().indexOf(selectedItem);if(index<0)return;recordHistory();getItems().splice(index,1);refresh();drawPreview();status.textContent='تم حذف العنصر المحدد من مشروع CAD.';};
+ const updateVisibility=()=>{const isPoly=kind.value==='polyline',isLine=kind.value==='line',isCircle=kind.value==='circle',isArc=kind.value==='arc';poly.wrap.hidden=!isPoly;x2.wrap.hidden=!isLine;y2.wrap.hidden=!isLine;radius.wrap.hidden=!(isCircle||isArc);startAngle.wrap.hidden=!isArc;endAngle.wrap.hidden=!isArc;};
+ kind.addEventListener('change',updateVisibility);updateVisibility();
+ p.append(kind,x1.wrap,y1.wrap,x2.wrap,y2.wrap,radius.wrap,startAngle.wrap,endAngle.wrap,poly.wrap,layer.wrap,color,B('إضافة إلى الرسم',addEntity),B('حذف العنصر المحدد',deleteSelected),B('استيراد DXF R12',()=>{}),B('استيراد مشروع CAD JSON',()=>{}),B('تصدير DXF R12',exportDXF),B('حفظ مشروع CAD JSON',saveJSON),preview,list,status);
+ const dxfButton=p.querySelectorAll('button')[2],jsonButton=p.querySelectorAll('button')[3];
+ dxfButton.replaceWith(pick('.dxf,.txt,text/plain,application/dxf',importDXF));
+ jsonButton.replaceWith(pick('.json,application/json',importJSON));
+ drawPreview();tools.append(p);return;
+}
 if(programName==='FreeCAD'){
  const p=P('LOVA Parametric Sketch · CAD','إنشاء مستطيلات ودوائر وخطوط ومضلعات ثنائية الأبعاد بوحدة mm، مع حساب المساحة والمحيط وتصدير DXF R12. هذا محرك LOVA الداخلي المحدود وليس نواة FreeCAD ولا يفتح ملفات FCStd.');
  const w=F('العرض / القطر / ΔX mm',600),h=F('الارتفاع / ΔY mm',400),x=F('X mm',0),y=F('Y mm',0),k=E('select',{class:'arch-select'}),points=F('نقاط المضلع (x,y؛ افصل بين النقاط بفاصلة منقوطة)','0,0; 100,0; 80,60; 20,60','text'),st=E('p',{class:'arch-suite-status'},'جاهز · الوحدة mm.');
