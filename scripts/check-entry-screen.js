@@ -66,6 +66,10 @@ assert.doesNotMatch(app, /\$\('ownerToggle'\)\.onclick/, 'Public users must not 
 
 assert.match(html, /href="redesign\.css"/, 'The redesigned interface stylesheet must be loaded.');
 assert.match(sw, /redesign\.css/, 'The redesigned interface stylesheet must be precached.');
+assert.match(sw, /icons\/lova-symbol\.svg/, 'The shared Lova logo symbol must be precached for offline entry and app views.');
+assert.match(html, /lova-brand-inline/, 'The homepage must use the shared Lova brand lockup.');
+assert.match(html, /منصة وتطبيق لإنشاء المشاريع الجامعية والمهنية/, 'The footer must carry the approved bilingual brand descriptor.');
+assert.match(redesign, /#3F4A22[\s\S]*?#E4761F[\s\S]*?#F6F1E6/, 'The exact approved Lova palette must be defined.');
 assert.match(css, /mobile-bottom-nav/, 'Responsive mobile navigation styles must exist.');
 console.log('PASS: redesigned LOVA visual system is loaded and cached.');
 
