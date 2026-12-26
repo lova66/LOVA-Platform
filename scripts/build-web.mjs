@@ -39,4 +39,5 @@ for (const name of ["bim-core.js", "parametric-core.js", "gis-core.js", "structu
   await stat(path.join(out, "engines", name));
 }
 
+await stat(path.join(out, "program-engine-registry.js"));
 console.log(`LOVA web bundle ready: ${files.length} files + icons -> www/`);
