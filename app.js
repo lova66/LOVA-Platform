@@ -286,20 +286,6 @@
     $('programName').addEventListener('change', () => renderWorkbench(select.value, $('programName').value));
     fillPrograms('');
   }
-  function initEntryCinema() {
-    const intro = $('entryCinema');
-    if (!intro) return;
-    let closed = false;
-    const close = () => {
-      if (closed || !intro.isConnected) return;
-      closed = true;
-      intro.classList.add('is-leaving');
-      window.setTimeout(() => intro.remove(), 700);
-    };
-    $('skipIntro')?.addEventListener('click', close);
-    // The entry screen is shown once at launch and is always dismissed within 8 seconds.
-    window.setTimeout(close, 8000);
-  }
   let items = [], selected = -1, tool = 'select', zoom = 1, pointer = null, dragOffset = null;
   let mode = 'مساعد';
   let showAxes=false,showGrid=true;
@@ -1589,7 +1575,7 @@
     }
     search.addEventListener('input',render);filter.addEventListener('change',render);render();
   }
-  initCatalog();initSpecialtyDirectory();initProgramDirectory();initEntryCinema();loadSaved();renderProjects();loadPricing();resize();window.addEventListener('resize',resize,{passive:true});
+  initCatalog();initSpecialtyDirectory();initProgramDirectory();loadSaved();renderProjects();loadPricing();resize();window.addEventListener('resize',resize,{passive:true});
   if(typeof ResizeObserver!=='undefined'){
     const canvasResizeObserver=new ResizeObserver(()=>resize());
     const canvasHost=canvas.parentElement||canvas;
