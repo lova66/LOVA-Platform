@@ -37,7 +37,8 @@ const run=()=>{const data=JSON.parse(fields.value);let result;if(kind.value==='c
 const action=B('احسب النتائج',()=>{try{run();}catch(e){out.textContent='خطأ في المدخلات: '+e.message;}});panel.append(h,note,kind,fields,action,out);tools.appendChild(panel);
 kind.addEventListener('change',()=>{const samples={carbon:[{scope:'scope1',activity:100,factorKgCO2ePerUnit:2.5}],air:{pm25:12,pm10:54},water:[{name:'Turbidity',value:5,standard:10,weight:1}],waste:[{name:'Mixed',massKg:100,recycledFraction:.4,compostedFraction:.2}]};fields.value=JSON.stringify(samples[kind.value],null,2);out.textContent='أدخل بياناتك ثم احسب.';});
 }
-\nconst svg=()=>{const rows=items().map(o=>'<g><rect x="'+Number(o.x||0)+'" y="'+Number(o.y||0)+'" width="'+Number(o.w||180)+'" height="'+Number(o.h||70)+'" rx="6" fill="'+String(o.color||'#d7dfc5')+'" stroke="#59663c"/><text x="'+(Number(o.x||0)+Number(o.w||180)/2)+'" y="'+(Number(o.y||0)+24)+'" text-anchor="middle" font-size="13" fill="#303728">'+String(o.name||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</text></g>').join('');return '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">'+rows+'</svg>';};
+
+const svg=()=>{const rows=items().map(o=>'<g><rect x="'+Number(o.x||0)+'" y="'+Number(o.y||0)+'" width="'+Number(o.w||180)+'" height="'+Number(o.h||70)+'" rx="6" fill="'+String(o.color||'#d7dfc5')+'" stroke="#59663c"/><text x="'+(Number(o.x||0)+Number(o.w||180)/2)+'" y="'+(Number(o.y||0)+24)+'" text-anchor="middle" font-size="13" fill="#303728">'+String(o.name||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</text></g>').join('');return '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">'+rows+'</svg>';};
 act('تصدير معاينة SVG',()=>D('lova-environment-preview.svg',svg(),'image/svg+xml'));
 act('تصدير بيانات المشروع JSON',json);p.appendChild(status);tools.appendChild(p);
 }
