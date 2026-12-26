@@ -31,5 +31,8 @@ await stat(path.join(out, "icons/lova.svg"));
 await stat(path.join(out, "icons/lova-symbol.svg"));
 await stat(path.join(out, "engines/cad-core.js"));
 await stat(path.join(out, "engines/cad-project-adapter.js"));
+for (const name of ["geometry-kernel.js", "mesh-core.js", "materials-core.js", "project-core.js", "vector-core.js", "file-format-core.js", "scene-core.js", "workflow-core.js", "collaboration-core.js", "identity-permissions-core.js", "storage-core.js", "compute-scheduler-core.js"]) {
+  await stat(path.join(out, "engines", name));
+}
 
 console.log(`LOVA web bundle ready: ${files.length} files + icons -> www/`);
