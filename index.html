@@ -11,8 +11,8 @@
   <title>LOVA | University Projects</title>
   <script>
   (function(){
-    let entered=false;
-    try{entered=sessionStorage.getItem('lova-entry-passed')==='1';}catch(_){}
+    let entered=new URLSearchParams(location.search).get('lova-entry-passed')==='1';
+    try{entered=entered||sessionStorage.getItem('lova-entry-passed')==='1';}catch(_){}
     if(!entered)location.replace('./entry.html');
   })();
   </script>
