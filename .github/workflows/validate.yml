@@ -26,6 +26,10 @@ jobs:
           node --check engines/file-format-core.js
           node --check engines/scene-core.js
           node --check engines/workflow-core.js
+          node --check engines/collaboration-core.js
+          node --check engines/identity-permissions-core.js
+          node --check engines/storage-core.js
+          node --check engines/compute-scheduler-core.js
           node --check sw.js
       - name: Check LOVA CAD Core geometry and DXF engine
         run: node scripts/check-cad-core.js
@@ -33,6 +37,8 @@ jobs:
         run: node scripts/check-engine-group.js
       - name: Check second shared LOVA engine group
         run: node scripts/check-engine-group-2.js
+      - name: Check third shared LOVA engine group
+        run: node scripts/check-engine-group-3.js
       - name: Check LOVA CAD project adapter integration
         run: node scripts/check-cad-project-adapter.js
       - name: Check project structure and required functions
