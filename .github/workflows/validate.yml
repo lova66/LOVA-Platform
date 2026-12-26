@@ -16,7 +16,10 @@ jobs:
           node --check app.js
           node --check architecture-suite.js
           node --check architecture-openscad.js
+          node --check engines/cad-core.js
           node --check sw.js
+      - name: Check LOVA CAD Core geometry and DXF engine
+        run: node scripts/check-cad-core.js
       - name: Check project structure and required functions
         run: node scripts/check.js
       - name: Check LOVA entry screen branding and animation
