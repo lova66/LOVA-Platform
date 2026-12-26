@@ -24,7 +24,7 @@ assert.match(html, /setTimeout\(dismiss,7500\)/, 'Entry screen must have an inde
 assert.match(html, /intro\.remove\(\)/, 'Independent entry failsafe must remove the logo overlay from the document.');
 assert.match(app, /window\.setTimeout\(close, 8000\)/, 'Entry screen must auto-dismiss within the 10-second maximum.');
 assert.match(app, /intro\.remove\(\)/, 'Entry screen must be removed from the document after it closes.');
-assert.match(app, /if \(closed\) return/, 'Entry screen dismissal must be idempotent when skip and timeout overlap.');
+assert.match(app, /if \(closed \|\| !intro\.isConnected\) return/, 'Entry screen dismissal must be idempotent and ignore an overlay already removed by the independent failsafe.');
 assert.doesNotMatch(html.match(/<header class="topbar">[\s\S]*?<\/header>/)?.[0] || '', /entry-logo|entry-cinema|<svg|<img|class="brand"/, 'The large logo must not appear in the persistent header.');
 assert.match(css, /\.entry-wordmark\s*\{[^}]*direction\s*:\s*ltr/s, 'Wordmark container must use LTR direction.');
 assert.match(css, /\.entry-wordmark b:nth-child\(1\)[\s\S]*?animation-delay\s*:\s*\.15s[\s\S]*?\.entry-wordmark b:nth-child\(4\)[\s\S]*?animation-delay\s*:\s*1\.14s/, 'Letters must reveal sequentially from L to A.');
