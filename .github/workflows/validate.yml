@@ -18,9 +18,15 @@ jobs:
           node --check architecture-openscad.js
           node --check engines/cad-core.js
           node --check engines/cad-project-adapter.js
+          node --check engines/geometry-kernel.js
+          node --check engines/mesh-core.js
+          node --check engines/materials-core.js
+          node --check engines/project-core.js
           node --check sw.js
       - name: Check LOVA CAD Core geometry and DXF engine
         run: node scripts/check-cad-core.js
+      - name: Check shared LOVA engine group
+        run: node scripts/check-engine-group.js
       - name: Check LOVA CAD project adapter integration
         run: node scripts/check-cad-project-adapter.js
       - name: Check project structure and required functions
