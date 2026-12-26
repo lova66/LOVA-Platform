@@ -35,7 +35,7 @@ for (const name of ["geometry-kernel.js", "mesh-core.js", "materials-core.js", "
   await stat(path.join(out, "engines", name));
 }
 
-for (const name of ["bim-core.js", "parametric-core.js", "gis-core.js", "structural-model-core.js", "modeling-core.js", "rendering-core.js", "structural-analysis-core.js", "mechanical-sim-core.js", "circuit-core.js"]) {
+for (const name of ["bim-core.js", "parametric-core.js", "gis-core.js", "structural-model-core.js", "modeling-core.js", "rendering-core.js", "structural-analysis-core.js", "mechanical-sim-core.js", "circuit-core.js", "units-core.js", "numerical-core.js", "fem-triangle-core.js", "pipe-flow-core.js"]) {
   await stat(path.join(out, "engines", name));
 }
 
