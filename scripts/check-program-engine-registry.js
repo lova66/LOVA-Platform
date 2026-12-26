@@ -7,7 +7,7 @@ const cad=Registry.resolve('architecture','FreeCAD');assert.equal(cad.ready,true
 const blender=Registry.resolve('architecture','Blender');assert.ok(blender.engineNames.includes('modeling'));assert.equal(blender.engines.modeling.name,'LOVA_MODELING');
 const graphic=Registry.resolve('graphic','Generic Layout');assert.ok(graphic.engineNames.includes('image'));assert.ok(graphic.engineNames.includes('typography'));
 const qgis=Registry.resolve('architecture','QGIS');assert.deepEqual(qgis.engineNames,['gis','project','file']);
-const etabs=Registry.resolve('civil','ETABS');assert.deepEqual(etabs.engineNames,['structural','project','file']);
+const etabs=Registry.resolve('civil','ETABS');assert.deepEqual(etabs.engineNames,['structural','structuralAnalysis','fem','units','numerical','project','file']);
 const fallback=Registry.resolve('unknown','Custom Program');assert.deepEqual(fallback.engineNames,['project','file']);
 assert.throws(()=>Registry.resolve('architecture','AutoCAD'),/not present/);
 delete global.LOVA_GIS;const partial=Registry.resolve('architecture','QGIS');assert.equal(partial.ready,false);assert.deepEqual(partial.missing.map(x=>x.key),['gis']);
