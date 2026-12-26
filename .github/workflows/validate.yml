@@ -13,6 +13,7 @@ jobs:
           node-version: 22
       - name: Check JavaScript syntax
         run: |
+          node --check program-engine-registry.js
           node --check app.js
           node --check architecture-suite.js
           node --check architecture-openscad.js
@@ -45,6 +46,8 @@ jobs:
         run: node scripts/check-engine-group-3.js
       - name: Check fourth specialty engine group
         run: node scripts/check-engine-group-4.js
+      - name: Check program engine registry
+        run: node scripts/check-program-engine-registry.js
       - name: Check LOVA CAD project adapter integration
         run: node scripts/check-cad-project-adapter.js
       - name: Check project structure and required functions
