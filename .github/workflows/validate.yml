@@ -101,6 +101,10 @@ jobs:
           node --check engines/wind-load-core.js
           node --check engines/response-spectrum-core.js
           node --check engines/newmark-dynamics-core.js
+          node --check engines/material-test-core.js
+          node --check engines/fatigue-life-core.js
+          node --check engines/fracture-mechanics-core.js
+          node --check engines/thermal-stress-core.js
           node --check sw.js
       - name: Check LOVA CAD Core geometry and DXF engine
         run: node scripts/check-cad-core.js
@@ -146,6 +150,8 @@ jobs:
         run: node scripts/check-engine-group-20.js
       - name: Check twenty-first structural dynamics engine group
         run: node scripts/check-engine-group-21.js
+      - name: Check twenty-second material integrity engine group
+        run: node scripts/check-engine-group-22.js
       - name: Check program engine registry
         run: node scripts/check-program-engine-registry.js
       - name: Check LOVA CAD project adapter integration
