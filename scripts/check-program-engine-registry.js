@@ -1,3 +1,4 @@
+const fs=require('node:fs');
 const assert=require('node:assert/strict');
 global.LOVA_CATALOG=[{id:'architecture',programs:['FreeCAD','Blender','QGIS']},{id:'civil',programs:['ETABS','Revit']},{id:'unknown',programs:['Custom Program']}];
 for(const key of ['LOVA_GEOMETRY','LOVA_MESH','LOVA_MATERIALS','LOVA_PROJECT_CORE','LOVA_SCENE','LOVA_FILE_FORMAT','LOVA_CAD_CORE','LOVA_GIS','LOVA_BIM','LOVA_STRUCTURAL'])global[key]={name:key};
@@ -9,3 +10,10 @@ const fallback=Registry.resolve('unknown','Custom Program');assert.deepEqual(fal
 assert.throws(()=>Registry.resolve('architecture','AutoCAD'),/not present/);
 delete global.LOVA_GIS;const partial=Registry.resolve('architecture','QGIS');assert.equal(partial.ready,false);assert.deepEqual(partial.missing.map(x=>x.key),['gis']);
 assert.equal(Registry.report().length,6);console.log('PASS: LOVA exact catalog names resolve to declared engine dependencies and report missing runtimes.');
+
+const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+const app=fs.readFileSync(require('node:path').join(__dirname,'../app.js'),'utf8');
+for(const file of ['geometry-kernel','mesh-core','materials-core','project-core','vector-core','file-format-core','scene-core','workflow-core','collaboration-core','identity-permissions-core','storage-core','compute-scheduler-core','bim-core','parametric-core','gis-core','structural-model-core'])assert.ok(html.includes('engines/'+file+'.js'),'Runtime must load '+file);
+assert.ok(html.includes('program-engine-registry.js'),'Runtime must load program registry');
+assert.ok(app.includes('window.LOVA_PROGRAM_ENGINE_REGISTRY.resolve'),'Workbench must resolve selected program dependencies');
+assert.ok(app.includes('engines:window.LOVA_ACTIVE_ENGINE_CONTEXT'),'Suite mounts must receive active engine context');
