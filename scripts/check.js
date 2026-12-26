@@ -174,9 +174,9 @@ const badGrassRuntime=makeRuntime('landscape-suite.js','LOVA_LANDSCAPE_SUITE'),b
  const dxfText=['0','SECTION','2','ENTITIES','0','LINE','10','1','20','2','11','5','21','8','0','LINE','10','8','20','9','11','3','21','4','0','LINE','10','NaN','20','0','11','1','21','1','0','CIRCLE','10','10','20','12','40','2','0','ENDSEC','0','EOF'].join('\n');
  dxfInput.files=[{text:async()=>dxfText}];await dxfInput.listeners.change[0]();
  assert.equal(dxfItems.length,3,'LibreCAD must import valid LINE and CIRCLE entities while skipping invalid coordinates');
- assert.equal(dxfItems[0].kind,'dxf-line');assert.equal(dxfItems[0].x,10);assert.equal(dxfItems[0].y,20);assert.equal(dxfItems[0].w,40);assert.equal(dxfItems[0].h,60);
- assert.equal(dxfItems[1].kind,'dxf-line');assert.equal(dxfItems[1].x,30);assert.equal(dxfItems[1].y,40);assert.equal(dxfItems[1].w,50);assert.equal(dxfItems[1].h,50);assert.deepEqual(Array.from(dxfItems[1].dxf.start),[8,9]);
- assert.equal(dxfItems[2].kind,'dxf-circle');assert.equal(dxfItems[2].w,40,'DXF circle radius must be converted to a diameter');
+ assert.equal(dxfItems[0].kind,'cad-core-entity');assert.equal(dxfItems[0].x,10);assert.equal(dxfItems[0].y,20);assert.equal(dxfItems[0].w,40);assert.equal(dxfItems[0].h,60);assert.deepEqual({x:dxfItems[0].cad.entity.start.x,y:dxfItems[0].cad.entity.start.y},{x:1,y:2});
+ assert.equal(dxfItems[1].kind,'cad-core-entity');assert.equal(dxfItems[1].x,30);assert.equal(dxfItems[1].y,40);assert.equal(dxfItems[1].w,50);assert.equal(dxfItems[1].h,50);assert.deepEqual({x:dxfItems[1].cad.entity.start.x,y:dxfItems[1].cad.entity.start.y},{x:8,y:9});
+ assert.equal(dxfItems[2].kind,'cad-core-entity');assert.equal(dxfItems[2].w,40,'DXF circle radius must be converted to a diameter');assert.equal(dxfItems[2].cad.entity.radius,2);
  findInteriorAction(dxfPanel.host,'تصدير DXF R12').click();
  const dxfExport=dxfRuntime.blobs.find(b=>b.type==='application/dxf');assert(dxfExport,'LibreCAD must export DXF R12');
  assert(String(dxfExport.parts[0]).includes('10\n8\n20\n9\n30\n0\n11\n3\n21\n4'),'DXF export must preserve the original reversed LINE endpoints');
