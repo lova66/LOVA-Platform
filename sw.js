@@ -1,0 +1,38 @@
+const CACHE_NAME = 'lova-static-v90';
+const APP_FILES = ['./', './index.html', './entry.html', './styles.css', './redesign.css', './app.js', './specialties.js', './engines/cad-core.js', './engines/cad-project-adapter.js', './engines/chemistry-core.js', './engines/control-systems-core.js', './engines/geotechnical-core.js', './engines/statistics-core.js', './engines/geometry-kernel.js', './engines/mesh-core.js', './engines/materials-core.js', './engines/project-core.js', './engines/vector-core.js', './engines/file-format-core.js', './engines/scene-core.js', './engines/workflow-core.js', './engines/collaboration-core.js', './engines/identity-permissions-core.js', './engines/storage-core.js', './engines/compute-scheduler-core.js', './engines/bim-core.js', './engines/parametric-core.js', './engines/gis-core.js', './engines/structural-model-core.js', './engines/modeling-core.js', './engines/rendering-core.js', './engines/structural-analysis-core.js', './engines/mechanical-sim-core.js', './engines/circuit-core.js', './engines/image-processing-core.js', './engines/audio-processing-core.js', './engines/video-timeline-core.js', './engines/typography-layout-core.js', './engines/units-core.js', './engines/numerical-core.js', './engines/fem-triangle-core.js', './engines/pipe-flow-core.js', './engines/geodesy-core.js', './engines/survey-adjustment-core.js', './engines/terrain-core.js', './engines/road-alignment-core.js', './engines/psychrometrics-core.js', './engines/heat-transfer-core.js', './engines/hvac-loads-core.js', './engines/pv-system-core.js', './engines/chemistry-core.js', './engines/control-systems-core.js', './engines/geotechnical-core.js', './engines/statistics-core.js', './engines/acoustics-core.js', './engines/lighting-core.js', './engines/power-systems-core.js', './engines/cost-estimation-core.js', './engines/hydrology-core.js', './engines/open-channel-core.js', './engines/water-network-core.js', './engines/wastewater-core.js', './engines/beam-analysis-core.js', './engines/concrete-design-core.js', './engines/steel-design-core.js', './engines/foundation-design-core.js', './engines/dataset-core.js', './engines/ml-metrics-core.js', './engines/regression-core.js', './engines/optimization-core.js', './engines/battery-core.js', './engines/wind-energy-core.js', './engines/transformer-core.js', './engines/energy-balance-core.js', './engines/carbon-accounting-core.js', './engines/air-quality-core.js', './engines/water-quality-core.js', './engines/waste-management-core.js', './program-engine-registry.js', './program-engine-panel.js',  './architecture-openscad.js', './architecture-suite.js', './interior-suite.js', './landscape-suite.js', './civil-suite.js', './graphic-suite.js', './branding-suite.js', './programming-suite.js', './webapp-suite.js', './health-suite.js', './science-suite.js', './mechanical-suite.js', './electrical-suite.js', './industrial-suite.js', './environment-suite.js', './product-suite.js', './furniture-suite.js', './fashion-suite.js', './photo-suite.js', './film-suite.js', './education-suite.js', './business-suite.js', './urban-suite.js', './arts-suite.js', './survey-suite.js', './agriculture-suite.js', './manifest.webmanifest', './icons/lova.svg', './icons/lova-symbol.svg'];
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
+  self.skipWaiting();
+});
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))));
+  self.clients.claim();
+});
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+  event.respondWith((async () => {
+    const isPage = event.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
+    if (isPage) {
+      try {
+        const fresh = await fetch(event.request, {cache: 'no-store'});
+        if (fresh.ok && fresh.type === 'basic') {
+          const copy = fresh.clone();
+          await caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+        }
+        return fresh;
+      } catch {
+        return (await caches.match(event.request)) || caches.match('./index.html');
+      }
+    }
+    const cached = await caches.match(event.request);
+    if (cached) return cached;
+    const response = await fetch(event.request);
+    if (response.ok && response.type === 'basic') {
+      const copy = response.clone();
+      caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+    }
+    return response;
+  })());
+});

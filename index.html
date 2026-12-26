@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LOVA">
+  <meta name="theme-color" content="#F6F1E6">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>LOVA | University Projects</title>
+  <script>
+  (function(){
+    let entered=new URLSearchParams(location.search).get('lova-entry-passed')==='1';
+    try{entered=entered||sessionStorage.getItem('lova-entry-passed')==='1';}catch(_){}
+    if(!entered)location.replace('./entry.html');
+  })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="redesign.css">
+  <style>main>section:not(.is-current),main>section[hidden],[hidden]{display:none!important}.program-catalog.is-current{display:block!important}.topbar nav a[aria-current="page"]{color:var(--orange);font-weight:700}</style>
+</head>
+<body>
+  <header class="topbar">
+    <nav aria-label="التنقل الرئيسي"><a data-page-link="home" href="#home">الرئيسية</a><a data-page-link="specialties" href="#specialties">التخصصات</a><a data-page-link="programs" href="#programs">البرامج</a><a data-page-link="workspace" href="#workspace">مساحة العمل</a><a data-page-link="plans" href="#plans">الخطط</a><a data-page-link="about" href="#about">عن لوفا</a></nav>
+    <div class="top-actions"><button class="outline" id="installApp" hidden>تثبيت التطبيق</button><button class="outline" id="newProjectTop">مشروع جديد</button></div>
+  </header>
+
+  <nav class="mobile-bottom-nav" aria-label="التنقل الرئيسي للهاتف">
+    <a data-page-link="home" href="#home"><span class="mobile-nav-icon" aria-hidden="true">⌂</span><span>الرئيسية</span></a>
+    <a data-page-link="specialties" href="#specialties"><span class="mobile-nav-icon" aria-hidden="true">◫</span><span>التخصصات</span></a>
+    <a data-page-link="programs" href="#programs"><span class="mobile-nav-icon" aria-hidden="true">▦</span><span>البرامج</span></a>
+    <a data-page-link="workspace" href="#workspace"><span class="mobile-nav-icon" aria-hidden="true">✎</span><span>مساحة العمل</span></a>
+    <a data-page-link="plans" href="#plans"><span class="mobile-nav-icon" aria-hidden="true">◷</span><span>الخطط</span></a>
+  </nav>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <div class="lova-brand-inline" aria-label="Lova"><img src="icons/lova-symbol.svg" alt=""><span class="lova-brand-script" dir="ltr">Lova</span></div>
+        <span class="eyebrow hero-kicker"><span class="hero-kicker-dot" aria-hidden="true"></span> LOVA · UNIVERSITY PROJECT SPACE</span>
+        <h1>فكرتك تبدأ هنا،<br><em>ومشروعك يكبر.</em></h1>
+        <p>أنشئ مشروعك الجامعي وطوّره داخل مساحة LOVA.</p>
+        <div class="hero-actions">
+          <a class="primary" href="#workspace" data-page-link="workspace">ابدأ مشروعك <span aria-hidden="true">←</span></a>
+          <a class="hero-secondary" href="#specialties" data-page-link="specialties">استكشف التخصصات</a>
+        </div>
+      </div>
+      <div class="hero-art" role="img" aria-label="تكوين معماري تجريدي بألوان لوفا">
+        <div class="hero-art-orbit" aria-hidden="true"></div>
+        <div class="hero-art-glass hero-art-glass-one" aria-hidden="true"></div>
+        <div class="hero-art-glass hero-art-glass-two" aria-hidden="true"></div>
+        <div class="scene-sun"></div><div class="scene-building b1"></div><div class="scene-building b2"></div><div class="scene-ground"></div>
+        <div class="hero-art-caption"><span>LOVA STUDIO</span><b>من الفكرة إلى التنفيذ</b></div>
+        <span class="scene-label">DESIGN · PLAN · CREATE</span>
+      </div>
+    </section>
+
+    <section class="specialties-section" id="specialties" aria-labelledby="specialtiesTitle">
+      <div class="specialties-intro">
+        <div><span class="eyebrow">LOVA SPECIALTIES</span><h2 id="specialtiesTitle">اكتشف مسارك، وابدأ من تخصصك</h2><p>24 تخصصاً مرتبة وفق دليل LOVA المعتمد. اختر تخصصاً للانتقال إلى مساحة العمل المرتبطة به.</p></div>
+        <div class="specialties-search"><label for="specialtySearch">ابحث عن تخصص</label><input id="specialtySearch" type="search" placeholder="اكتب اسم التخصص أو رمزه..." autocomplete="off"></div>
+      </div>
+      <div class="specialty-directory-meta"><span id="specialtyDirectoryCount" role="status">24 تخصصاً</span><span>الأسماء والترتيب من مرجع LOVA</span></div>
+      <div class="specialty-directory-grid" id="specialtyDirectoryGrid" aria-live="polite"></div>
+    </section>
+
+    <section class="cinema" aria-label="المشهد السينمائي">
+      <div class="cinema-visual" aria-hidden="true"><div class="cinema-orbit"></div><div class="cinema-model"><span></span><span></span><span></span><span></span></div><div class="cinema-gridline"></div></div>
+      <div class="cinema-content"><span class="eyebrow">LOVA EXPERIENCE</span><h2>من المخطط إلى مساحة تتشكل</h2><p>مشهد افتتاحي متحرك يرسم تكويناً معمارياً تجريدياً أثناء الدخول إلى المنصة.</p><span class="cinema-note">مشهد واجهة متحرك — ليس فيديو المشروع الأصلي</span></div>
+    </section>
+
+      <section class="external-catalog program-catalog" id="programs" aria-labelledby="externalCatalogTitle">
+        <div class="section-heading"><div><span class="eyebrow">LOVA BUILT-IN PROGRAMS</span><h2 id="externalCatalogTitle">برامج LOVA المصممة داخليًا</h2></div><span class="external-catalog-total" id="lovaProgramCount" role="status">برامج التخصصات</span></div>
+        <p class="external-catalog-note">كل برنامج هنا محرك نصممه ونطوره داخل LOVA. لا نربط برامج خارجية ولا نرسل المستخدم إلى مواقعها. تعرض البطاقة وظيفة المحرك وقدراته المنفذة حاليًا وما لم يكتمل بعد.</p>
+        <div class="external-catalog-controls"><label for="programSearch">ابحث عن برنامج أو وظيفة</label><input id="programSearch" type="search" placeholder="اكتب اسم البرنامج أو إحدى وظائفه"><label for="programSpecialtyFilter">التخصص</label><select id="programSpecialtyFilter"><option value="">كل التخصصات</option></select></div>
+        <div id="lovaProgramsList" class="external-tools-grid" aria-live="polite"></div>
+      </section>
+
+    <section class="workspace-section" id="workspace">
+      <div class="section-heading"><div><span class="eyebrow">WORKSPACE</span><h2>مساحة العمل</h2></div><button class="primary small" id="newProject">+ مشروع جديد</button></div>
+      <div class="project-bar"><label for="projectName">اسم المشروع</label><input id="projectName" value="مشروعي الأول" maxlength="70"><label for="specialtyName">التخصص</label><select id="specialtyName"><option value="">اختر التخصص</option></select><label for="programName">مسار العمل</label><select id="programName" disabled><option value="">اختر التخصص أولاً</option></select><button class="outline" id="saveProject">حفظ المشروع</button><button class="outline" id="projectsToggle">مشاريعي</button><span id="saveStatus" role="status">الحفظ محلياً في هذا المتصفح</span></div>
+
+      
+      <div class="specialty-workbench" id="specialtyWorkbench" aria-live="polite"><div><b id="workbenchTitle">اختر تخصصاً لفتح مساحة العمل المناسبة</b><p id="workbenchDescription">تُعرض هنا مسارات العمل والأدوات المرتبطة بالتخصص المختار.</p></div><div><div id="workbenchTools" class="workbench-tools"></div><div id="workbenchProgramStatus" class="program-status" hidden></div></div></div>
+      <div class="projects-drawer" id="projectsDrawer" hidden><div class="projects-head"><b>مشاريعي المحفوظة على هذا الجهاز</b><button class="outline" id="projectsClose">إغلاق</button></div><div id="projectsList" class="projects-list"></div></div>
+
+      <div class="work-grid">
+        <aside class="side-panel">
+          <div class="tab-switch"><button class="tab active" data-tab="assistant">مساعد LOVA</button><button class="tab" data-tab="manual">الإنشاء اليدوي</button></div>
+          <div class="tab-panel active" id="assistantPanel">
+            <h3>صف مشروعك</h3>
+            <p class="muted">اكتب وصفاً أولياً للمخطط. يمكنك ذكر عدد الغرف والمساحة والأجزاء المطلوبة.</p>
+            <textarea id="projectPrompt" rows="6" placeholder="مثال: منزل بمساحة 180 متر مربع، يتكون من ثلاث غرف نوم وصالة ومطبخ وحمامين..."></textarea>
+            <button class="primary full" id="generatePlan">إنشاء مخطط من الوصف</button>
+            <div class="generation" id="generation" hidden><div class="generation-head"><b id="generationTitle">جارٍ إعداد المخطط</b><span id="generationPercent">0%</span></div><div class="progress"><span id="progressBar"></span></div><ol id="generationSteps"></ol></div>
+            <p class="hint">ملاحظة: مولّد الوصف في هذه النسخة أولي ويعتمد على كلمات ومساحات بسيطة؛ لا يمثل بعد نموذج ذكاء اصطناعي متصلاً.</p>
+          </div>
+          <div class="tab-panel" id="manualPanel" hidden>
+            <h3>أدوات الرسم اليدوي</h3>
+            <p class="muted">اختر أداة ثم ارسم مباشرة على مساحة المخطط باللمس أو الفأرة.</p>
+            <div class="tool-buttons"><button class="tool active" data-tool="select">تحديد وتحريك</button><button class="tool" data-tool="room">رسم مساحة</button><button class="tool" data-tool="wall">رسم جدار</button><button class="tool" data-tool="door">إضافة باب</button><button class="tool" data-tool="window">إضافة نافذة</button><button class="tool" data-tool="furniture">رسم قطعة أثاث</button><button class="tool" data-tool="beam">رسم كمرة</button><button class="tool" data-tool="column">رسم عمود</button><button class="tool" data-tool="slab">رسم بلاطة</button><button class="tool" data-tool="erase">حذف عنصر</button></div>
+            <label class="field-label" for="roomLabel">اسم العنصر الجديد</label><input id="roomLabel" value="غرفة">
+            <button class="outline full" id="deleteSelected">حذف العنصر المحدد</button>
+            <p class="hint">اسحب على الشبكة لرسم مستطيل. اختر العنصر واسحبه لتحريكه.</p>
+          </div>
+          <div class="panel-divider"></div>
+          <h3>بيانات المخطط</h3>
+          <div class="stats"><div><small>العناصر</small><b id="elementCount">0</b></div><div><small>وضع العمل</small><b id="modeLabel">مساعد</b></div></div>
+          <div class="panel-divider"></div>
+          <h3>خصائص العنصر المحدد</h3>
+          <p class="hint">حدد عنصراً من المخطط لعرض موقعه وأبعاده وتعديلها.</p>
+          <div class="property-grid">
+            <label>X<input id="itemX" type="number" step="1" disabled></label>
+            <label>Y<input id="itemY" type="number" step="1" disabled></label>
+            <label>العرض<input id="itemW" type="number" min="1" step="1" disabled></label>
+            <label>الارتفاع<input id="itemH" type="number" min="1" step="1" disabled></label>
+          </div>
+          <label class="field-label" for="itemName">اسم العنصر</label>
+          <input id="itemName" class="property-name" maxlength="120" disabled>
+          <label class="field-label" for="itemColor">لون العنصر</label>
+          <input id="itemColor" class="color-picker" type="color" value="#7b8956" disabled>
+          <button class="outline full" id="applyItemColor" disabled>تطبيق اللون على العنصر</button>
+          <button class="outline full" id="applyItemProperties" disabled>تطبيق التعديلات</button>
+          <button class="outline full" id="resetPlan">إعادة ضبط المخطط</button>
+        </aside>
+
+        <section class="drawing-area">
+          <div class="drawing-toolbar"><span>مخطط 2D CAD</span><div><button id="undoAction" title="تراجع">↶</button><button id="redoAction" title="إعادة">↷</button><button id="toggleGrid">الشبكة</button><button id="toggleAxes">المحاور</button><button id="zoomOut" aria-label="تصغير">−</button><button id="zoomIn" aria-label="تكبير">+</button><button id="fitView">ملاءمة</button></div></div>
+          <div class="canvas-wrap"><canvas id="planCanvas" aria-label="مساحة رسم المخطط"></canvas></div>
+          <div class="drawing-footer"><span id="canvasMessage">اختر أداة الرسم أو ابدأ بوصف مشروعك.</span><span id="coordinateStatus">X: 0 · Y: 0 | 2D</span></div>
+          <div class="export-toolbar"><button class="outline" id="exportSVG">تصدير SVG</button><button class="outline" id="exportDXF">تصدير DXF</button><button class="outline" id="exportCSV">تقرير CSV</button><button class="outline" id="exportJSON">نسخة المشروع JSON</button><label class="outline import-label" for="importJSON">استيراد مشروع</label><input id="importJSON" type="file" accept=".json,application/json" hidden></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="plans-section" id="plans">
+      <div class="section-heading"><div><span class="eyebrow">PLANS</span><h2>خطط LOVA</h2></div><p class="muted" id="currencyNote">الأسعار بالدولار والليرة السورية الجديدة</p></div>
+      <div class="plans-grid" id="plansGrid"></div>
+    </section>
+
+    <section class="owner-panel" id="ownerPanel" hidden>
+      <div class="section-heading"><div><span class="eyebrow">OWNER SETTINGS</span><h2>إدارة الأسعار والعملات</h2></div><button class="outline" id="ownerClose">إغلاق</button></div>
+      <p class="owner-warning">إعدادات هذه النسخة محفوظة محلياً في هذا المتصفح فقط. لوحة المالك غير محمية بتسجيل دخول حقيقي بعد، ولا تُعد إدارة آمنة أو مزامنة بين الأجهزة.</p>
+      <div class="owner-form">
+        <label>سعر الصرف: 1 دولار = <input id="rateInput" type="number" min="0.01" step="0.01"> ليرة سورية جديدة</label>
+        <label>Pro شهرياً (USD)<input id="proMonthly" type="number" min="0" step="0.01"></label>
+        <label>Pro سنوياً (USD)<input id="proYearly" type="number" min="0" step="0.01"></label>
+        <label>University سنوياً (USD)<input id="uniYearly" type="number" min="0" step="0.01"></label>
+        <div class="owner-actions"><button class="primary" id="savePricing">حفظ الأسعار</button><button class="outline" id="resetPricing">استعادة القيم الأصلية</button><span id="pricingStatus" role="status"></span></div>
+      </div>
+    </section>
+
+    <section class="about" id="about"><span class="eyebrow">ABOUT LOVA</span><h2>من الفكرة إلى مساحة عمل قابلة للتعديل</h2><p>تتيح مساحة العمل إنشاء المخطط من وصف المشروع أو رسمه يدوياً، ثم متابعة العناصر وتعديلها داخل لوحة واحدة.</p></section>
+  </main>
+  <footer><span class="brand-mini" dir="ltr">Lova</span><span>منصة وتطبيق لإنشاء المشاريع الجامعية والمهنية</span></footer>
+  <script src="specialties.js"></script>
+  <script src="architecture-openscad.js"></script>
+        <script src="engines/cad-core.js"></script>
+  <script src="engines/cad-project-adapter.js"></script>
+  <script src="engines/geometry-kernel.js"></script>
+  <script src="engines/mesh-core.js"></script>
+  <script src="engines/materials-core.js"></script>
+  <script src="engines/project-core.js"></script>
+  <script src="engines/vector-core.js"></script>
+  <script src="engines/file-format-core.js"></script>
+  <script src="engines/scene-core.js"></script>
+  <script src="engines/workflow-core.js"></script>
+  <script src="engines/collaboration-core.js"></script>
+  <script src="engines/identity-permissions-core.js"></script>
+  <script src="engines/storage-core.js"></script>
+  <script src="engines/compute-scheduler-core.js"></script>
+  <script src="engines/bim-core.js"></script>
+  <script src="engines/parametric-core.js"></script>
+  <script src="engines/gis-core.js"></script>
+  <script src="engines/structural-model-core.js"></script>
+  <script src="engines/modeling-core.js"></script>
+  <script src="engines/rendering-core.js"></script>
+  <script src="engines/structural-analysis-core.js"></script>
+  <script src="engines/mechanical-sim-core.js"></script>
+  <script src="engines/circuit-core.js"></script>
+  <script src="engines/image-processing-core.js"></script>
+  <script src="engines/audio-processing-core.js"></script>
+  <script src="engines/video-timeline-core.js"></script>
+  <script src="engines/typography-layout-core.js"></script>
+  <script src="engines/units-core.js"></script>
+  <script src="engines/numerical-core.js"></script>
+  <script src="engines/fem-triangle-core.js"></script>
+  <script src="engines/pipe-flow-core.js"></script>
+  <script src="engines/psychrometrics-core.js"></script>
+  <script src="engines/heat-transfer-core.js"></script>
+  <script src="engines/hvac-loads-core.js"></script>
+  <script src="engines/pv-system-core.js"></script>
+  <script src="engines/geodesy-core.js"></script>
+  <script src="engines/survey-adjustment-core.js"></script>
+  <script src="engines/terrain-core.js"></script>
+  <script src="engines/road-alignment-core.js"></script>
+  <script src="engines/chemistry-core.js"></script>
+  <script src="engines/control-systems-core.js"></script>
+  <script src="engines/geotechnical-core.js"></script>
+  <script src="engines/statistics-core.js"></script>
+  <script src="engines/acoustics-core.js"></script>
+  <script src="engines/lighting-core.js"></script>
+  <script src="engines/power-systems-core.js"></script>
+  <script src="engines/cost-estimation-core.js"></script>
+  <script src="engines/hydrology-core.js"></script>
+  <script src="engines/open-channel-core.js"></script>
+  <script src="engines/water-network-core.js"></script>
+  <script src="engines/wastewater-core.js"></script>
+  <script src="engines/beam-analysis-core.js"></script>
+  <script src="engines/concrete-design-core.js"></script>
+  <script src="engines/steel-design-core.js"></script>
+  <script src="engines/foundation-design-core.js"></script>
+  <script src="engines/dataset-core.js"></script>
+  <script src="engines/ml-metrics-core.js"></script>
+  <script src="engines/regression-core.js"></script>
+  <script src="engines/optimization-core.js"></script>
+  <script src="engines/battery-core.js"></script>
+  <script src="engines/wind-energy-core.js"></script>
+  <script src="engines/transformer-core.js"></script>
+  <script src="engines/energy-balance-core.js"></script>
+  <script src="program-engine-registry.js"></script>
+  <script src="program-engine-panel.js"></script>
+  <script src="architecture-suite.js"></script>
+  <script src="interior-suite.js"></script>
+  <script src="landscape-suite.js"></script>
+  <script src="civil-suite.js"></script>
+  <script src="graphic-suite.js"></script>
+  <script src="branding-suite.js"></script>
+  <script src="programming-suite.js"></script>
+  <script src="webapp-suite.js"></script>
+  <script src="health-suite.js"></script>
+  <script src="science-suite.js"></script>
+  <script src="mechanical-suite.js"></script>
+  <script src="electrical-suite.js"></script>
+  <script src="industrial-suite.js"></script>
+  <script src="environment-suite.js"></script>
+  <script src="product-suite.js"></script>
+  <script src="furniture-suite.js"></script>
+  <script src="fashion-suite.js"></script>
+  <script src="photo-suite.js"></script>
+  <script src="film-suite.js"></script>
+  <script src="education-suite.js"></script>
+  <script src="business-suite.js"></script>
+  <script src="urban-suite.js"></script>
+  <script src="arts-suite.js"></script>
+  <script src="survey-suite.js"></script>
+  <script src="agriculture-suite.js"></script>
+  <script src="app.js"></script>
+
+  <script>
+  (function(){
+    const pages=['home','specialties','programs','workspace','plans','about'];
+    function showPage(id,updateHash=true){
+      if(!pages.includes(id))id='home';
+      document.querySelectorAll('main>section').forEach(section=>{
+        const active=section.id===id;
+        section.classList.toggle('is-current',active);
+        section.hidden=!active;
+      });
+      document.querySelectorAll('[data-page-link]').forEach(link=>{
+        if(link.dataset.pageLink===id)link.setAttribute('aria-current','page');
+        else link.removeAttribute('aria-current');
+      });
+      document.body.dataset.view=id;
+      if(updateHash&&location.hash!=='#'+id)history.pushState({page:id},'','#'+id);
+      window.scrollTo({top:0,behavior:'auto'});
+    }
+    window.LOVA_SHOW_PAGE=showPage;
+    document.querySelectorAll('[data-page-link]').forEach(link=>link.addEventListener('click',event=>{
+      event.preventDefault();showPage(link.dataset.pageLink);
+    }));
+    window.addEventListener('hashchange',()=>showPage(location.hash.slice(1),false));
+    window.addEventListener('popstate',()=>showPage(location.hash.slice(1),false));
+    const initial=location.hash.slice(1);
+    showPage(pages.includes(initial)?initial:'home',false);
+  })();
+  </script>
+  <script>if ("serviceWorker" in navigator && location.protocol !== "file:") { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }</script>
+</body>
+</html>
