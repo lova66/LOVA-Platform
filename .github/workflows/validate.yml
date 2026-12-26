@@ -69,6 +69,10 @@ jobs:
           node --check engines/open-channel-core.js
           node --check engines/water-network-core.js
           node --check engines/wastewater-core.js
+          node --check engines/beam-analysis-core.js
+          node --check engines/concrete-design-core.js
+          node --check engines/steel-design-core.js
+          node --check engines/foundation-design-core.js
           node --check sw.js
       - name: Check LOVA CAD Core geometry and DXF engine
         run: node scripts/check-cad-core.js
@@ -98,6 +102,8 @@ jobs:
         run: node scripts/check-engine-group-12.js
       - name: Check thirteenth water engineering engine group
         run: node scripts/check-engine-group-13.js
+      - name: Check fourteenth structural design engine group
+        run: node scripts/check-engine-group-14.js
       - name: Check program engine registry
         run: node scripts/check-program-engine-registry.js
       - name: Check LOVA CAD project adapter integration
