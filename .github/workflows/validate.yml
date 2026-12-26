@@ -52,7 +52,12 @@ jobs:
           node --check engines/geodesy-core.js
           node --check engines/survey-adjustment-core.js
           node --check engines/terrain-core.js
-          node --check engines/road-alignment-core.js\n          node --check engines/psychrometrics-core.js\n          node --check engines/heat-transfer-core.js\n          node --check engines/hvac-loads-core.js\n          node --check engines/pv-system-core.js
+          node --check engines/road-alignment-core.js
+          node --check engines/psychrometrics-core.js
+          node --check engines/heat-transfer-core.js
+          node --check engines/hvac-loads-core.js
+          node --check engines/pv-system-core.js
+          node --check engines/psychrometrics-core.js\n          node --check engines/heat-transfer-core.js\n          node --check engines/hvac-loads-core.js\n          node --check engines/pv-system-core.js
           node --check sw.js
       - name: Check LOVA CAD Core geometry and DXF engine
         run: node scripts/check-cad-core.js
