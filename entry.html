@@ -44,7 +44,7 @@
         if(redirected)return;
         redirected=true;
         try{sessionStorage.setItem('lova-entry-passed','1');}catch(_){}
-        location.replace('./index.html#home');
+        location.replace('./index.html?lova-entry-passed=1#home');
       }
       document.getElementById('skipIntro').addEventListener('click',enter);
       window.setTimeout(enter,7500);
