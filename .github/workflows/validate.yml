@@ -57,7 +57,6 @@ jobs:
           node --check engines/heat-transfer-core.js
           node --check engines/hvac-loads-core.js
           node --check engines/pv-system-core.js
-          node --check engines/psychrometrics-core.js\n          node --check engines/heat-transfer-core.js\n          node --check engines/hvac-loads-core.js\n          node --check engines/pv-system-core.js
           node --check sw.js
       - name: Check LOVA CAD Core geometry and DXF engine
         run: node scripts/check-cad-core.js
@@ -79,7 +78,9 @@ jobs:
         run: node scripts/check-engine-group-8.js
       - name: Check ninth geospatial engineering engine group
         run: node scripts/check-engine-group-9.js
-      - name: Check tenth thermal and energy engine group\n        run: node scripts/check-engine-group-10.js\n      - name: Check program engine registry
+      - name: Check tenth thermal and energy engine group
+        run: node scripts/check-engine-group-10.js
+      - name: Check program engine registry
         run: node scripts/check-program-engine-registry.js
       - name: Check LOVA CAD project adapter integration
         run: node scripts/check-cad-project-adapter.js
