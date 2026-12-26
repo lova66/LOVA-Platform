@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "LOVA",
+  "productName": "Lova",
   "version": "0.1.0",
   "identifier": "com.lova.platform",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "LOVA | University Projects",
+        "title": "Lova | University & Professional Projects",
         "width": 1440,
         "height": 960,
         "minWidth": 360,
@@ -29,8 +29,8 @@
     "active": true,
     "targets": "all",
     "category": "Productivity",
-    "shortDescription": "LOVA — مساحة عمل المشاريع الجامعية",
-    "longDescription": "LOVA is a shared Arabic-first workspace for university and engineering projects.",
+    "shortDescription": "Lova — منصة المشاريع الجامعية والمهنية",
+    "longDescription": "Lova is an Arabic-first platform and app for creating university and professional projects.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
