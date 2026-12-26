@@ -61,6 +61,10 @@ jobs:
           node --check engines/control-systems-core.js
           node --check engines/geotechnical-core.js
           node --check engines/statistics-core.js
+          node --check engines/acoustics-core.js
+          node --check engines/lighting-core.js
+          node --check engines/power-systems-core.js
+          node --check engines/cost-estimation-core.js
           node --check sw.js
       - name: Check LOVA CAD Core geometry and DXF engine
         run: node scripts/check-cad-core.js
@@ -86,6 +90,8 @@ jobs:
         run: node scripts/check-engine-group-10.js
       - name: Check eleventh shared engine group
         run: node scripts/check-engine-group-11.js
+      - name: Check twelfth building performance engine group
+        run: node scripts/check-engine-group-12.js
       - name: Check program engine registry
         run: node scripts/check-program-engine-registry.js
       - name: Check LOVA CAD project adapter integration
