@@ -20,6 +20,10 @@ assert.match(css, /header\.topbar\{display:none!important\}/, 'Phone layout must
 assert.match(css, /\.mobile-bottom-nav\{[\s\S]*?position:fixed/, 'Phone bottom navigation must stay fixed.');
 
 assert.match(html, /id="skipIntro"/, 'Entry screen must retain an accessible skip control.');
+assert.match(app, /window\.setTimeout\(close, 8000\)/, 'Entry screen must auto-dismiss within the 10-second maximum.');
+assert.match(app, /intro\.remove\(\)/, 'Entry screen must be removed from the document after it closes.');
+assert.match(app, /if \(closed\) return/, 'Entry screen dismissal must be idempotent when skip and timeout overlap.');
+assert.doesNotMatch(html.match(/<header class="topbar">[\s\S]*?<\/header>/)?.[0] || '', /entry-logo|entry-cinema|<svg|<img|class="brand"/, 'The large logo must not appear in the persistent header.');
 assert.match(css, /\.entry-wordmark\s*\{[^}]*direction\s*:\s*ltr/s, 'Wordmark container must use LTR direction.');
 assert.match(css, /\.entry-wordmark b:nth-child\(1\)[\s\S]*?animation-delay\s*:\s*\.15s[\s\S]*?\.entry-wordmark b:nth-child\(4\)[\s\S]*?animation-delay\s*:\s*1\.14s/, 'Letters must reveal sequentially from L to A.');
 assert.match(css, /@keyframes lovaLetterReveal/, 'Letter reveal animation must be defined.');
@@ -54,7 +58,7 @@ assert.match(html, /data-page-link="programs"/, 'Homepage programs action must s
 assert.match(html, /محركات نصممها ونطورها داخل LOVA|محرك نصممه ونطوره داخل LOVA/, 'Programs page must state that engines are built internally.');
 assert.match(app, /function initProgramDirectory\(\)/, 'A dedicated internal program catalogue renderer must exist.');
 assert.match(app, /الوظائف والقدرات الحالية وحدود المحرك/, 'Program cards must explain capabilities, not only names.');
-assert.match(sw, /lova-static-v75/, 'Service worker cache version must be bumped to refresh existing clients.');
+assert.match(sw, /lova-static-v76/, 'Service worker cache version must be bumped to refresh existing clients.');
 
 assert.doesNotMatch(html, /id="ownerToggle"|لوحة إدارة الأسعار/, 'Owner controls must not be exposed in the public navigation.');
 assert.match(html, /id="ownerPanel" hidden/, 'Owner panel must remain hidden from ordinary visitors.');
