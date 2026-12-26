@@ -8,28 +8,25 @@ const app = fs.readFileSync('app.js', 'utf8');
 const specialtySource = fs.readFileSync('specialties.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 
-assert.match(html, /معًا\.\.\. نصنع مستقبلًا أفضل/, 'Entry screen must show the approved Arabic slogan exactly.');
-assert.match(html, /class="entry-wordmark"[^>]*dir="ltr"[^>]*>[\s\S]*?<b>L<\/b>\s*<b>O<\/b>\s*<b>V<\/b>\s*<b>A<\/b>/, 'LOVA wordmark must be explicitly LTR and ordered L-O-V-A.');
-assert.match(html, /id="entryCinema"/, 'Entry screen must exist in the app shell.');
-assert.match(html, /class="entry-logo"/, 'The full LOVA logo must remain on the entry screen.');
-assert.doesNotMatch(html, /<a class="brand"/, 'The logo/brand must not remain in the persistent header.');
+const entry = fs.readFileSync('entry.html', 'utf8');
+
+assert.match(entry, /class="entry-cinema" id="entryCinema"/, 'The logo must live on its own standalone entry page.');
+assert.match(entry, /class="entry-logo"/, 'The standalone entry page must contain the complete LOVA logo.');
+assert.match(entry, /class="entry-wordmark"[^>]*dir="ltr"[^>]*>[\\s\\S]*?<b>L<\\/b>\\s*<b>O<\\/b>\\s*<b>V<\\/b>\\s*<b>A<\\/b>/, 'LOVA wordmark must be LTR and ordered L-O-V-A.');
+assert.match(entry, /معًا\\.\\.\\. نصنع مستقبلًا أفضل/, 'Entry page must show the approved Arabic slogan.');
+assert.match(entry, /id="skipIntro"/, 'Standalone entry page must provide a skip control.');
+assert.match(entry, /setTimeout\\(enter,7500\\)/, 'Standalone entry page must redirect within 7.5 seconds.');
+assert.match(entry, /sessionStorage\\.setItem\\('lova-entry-passed','1'\\)/, 'Entry page must mark this tab as entered before redirecting.');
+assert.match(html, /sessionStorage\\.getItem\\('lova-entry-passed'\\)/, 'Main app must check the entry completion marker.');
+assert.match(html, /location\\.replace\\('\.\/entry\\.html'\\)/, 'A fresh tab must navigate to the standalone entry document first.');
+assert.doesNotMatch(html, /entryCinema|entry-logo|entry-cinema|skipIntro/, 'The main application document must not contain the logo overlay.');
+assert.doesNotMatch(html.match(/<header class="topbar">[\\s\\S]*?<\\/header>/)?.[0] || '', /entry-logo|entry-cinema|<svg|<img|class="brand"/, 'The large logo must not appear in the persistent header.');
+assert.match(entry, /href="styles\\.css"/, 'Standalone entry page must load the LOVA identity styles.');
 assert.match(html, /class="mobile-bottom-nav"/, 'Phones must have a dedicated bottom navigation bar.');
 assert.match(html, /aria-label="التنقل الرئيسي"/, 'Desktop must retain its top navigation.');
 assert.match(html, /data-page-link="workspace" href="#workspace"/, 'Mobile navigation must link to the real workspace section.');
-assert.match(css, /header\.topbar\{display:none!important\}/, 'Phone layout must replace the top header with bottom navigation.');
-assert.match(css, /\.mobile-bottom-nav\{[\s\S]*?position:fixed/, 'Phone bottom navigation must stay fixed.');
-
-assert.match(html, /id="skipIntro"/, 'Entry screen must retain an accessible skip control.');
-assert.match(html, /setTimeout\(dismiss,7500\)/, 'Entry screen must have an independent failsafe that starts dismissal within 7.5 seconds, even if app.js does not initialize.');
-assert.match(html, /intro\.remove\(\)/, 'Independent entry failsafe must remove the logo overlay from the document.');
-assert.match(app, /window\.setTimeout\(close, 8000\)/, 'Entry screen must auto-dismiss within the 10-second maximum.');
-assert.match(app, /intro\.remove\(\)/, 'Entry screen must be removed from the document after it closes.');
-assert.match(app, /if \(closed \|\| !intro\.isConnected\) return/, 'Entry screen dismissal must be idempotent and ignore an overlay already removed by the independent failsafe.');
-assert.doesNotMatch(html.match(/<header class="topbar">[\s\S]*?<\/header>/)?.[0] || '', /entry-logo|entry-cinema|<svg|<img|class="brand"/, 'The large logo must not appear in the persistent header.');
-assert.match(css, /\.entry-wordmark\s*\{[^}]*direction\s*:\s*ltr/s, 'Wordmark container must use LTR direction.');
-assert.match(css, /\.entry-wordmark b:nth-child\(1\)[\s\S]*?animation-delay\s*:\s*\.15s[\s\S]*?\.entry-wordmark b:nth-child\(4\)[\s\S]*?animation-delay\s*:\s*1\.14s/, 'Letters must reveal sequentially from L to A.');
-assert.match(css, /@keyframes lovaLetterReveal/, 'Letter reveal animation must be defined.');
-assert.match(css, /prefers-reduced-motion\s*:\s*reduce[\s\S]*?\.entry-wordmark b[\s\S]*?animation\s*:\s*none/, 'Reduced-motion users must see the complete wordmark without animation.');
+assert.match(css, /header\\.topbar\\{display:none!important\\}/, 'Phone layout must replace the top header with bottom navigation.');
+assert.match(css, /\\.mobile-bottom-nav\\{[\\s\\S]*?position:fixed/, 'Phone bottom navigation must stay fixed.');
 
 assert.match(html, /class="hero" id="home"/, 'Homepage hero section must remain present.');
 assert.match(html, /فكرتك تبدأ هنا،[\s\S]*?ومشروعك يكبر/, 'Homepage must use the concise project-first headline.');
@@ -60,7 +57,7 @@ assert.match(html, /data-page-link="programs"/, 'Homepage programs action must s
 assert.match(html, /محركات نصممها ونطورها داخل LOVA|محرك نصممه ونطوره داخل LOVA/, 'Programs page must state that engines are built internally.');
 assert.match(app, /function initProgramDirectory\(\)/, 'A dedicated internal program catalogue renderer must exist.');
 assert.match(app, /الوظائف والقدرات الحالية وحدود المحرك/, 'Program cards must explain capabilities, not only names.');
-assert.match(sw, /lova-static-v79/, 'Service worker cache version must be bumped to refresh existing clients.');
+assert.match(sw, /lova-static-v80/, 'Service worker cache version must be bumped to refresh existing clients.');
 
 assert.doesNotMatch(html, /id="ownerToggle"|لوحة إدارة الأسعار/, 'Owner controls must not be exposed in the public navigation.');
 assert.match(html, /id="ownerPanel" hidden/, 'Owner panel must remain hidden from ordinary visitors.');
