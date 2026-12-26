@@ -291,7 +291,7 @@
     if (!intro) return;
     let closed = false;
     const close = () => {
-      if (closed) return;
+      if (closed || !intro.isConnected) return;
       closed = true;
       intro.classList.add('is-leaving');
       window.setTimeout(() => intro.remove(), 700);
