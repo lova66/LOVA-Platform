@@ -6,6 +6,23 @@ const html=fs.readFileSync('index.html','utf8'),app=fs.readFileSync('app.js','ut
 assert.match(appSource,/originalX:items\[idx\]\.x,originalY:items\[idx\]\.y/,'Drag must retain the original item position so a cancelled gesture can roll back.');
 assert.match(appSource,/function cancelPointer\(\)[\s\S]*?items\[selected\]\.x=dragOffset\.originalX[\s\S]*?items\[selected\]\.y=dragOffset\.originalY[\s\S]*?pointer=null;dragOffset=null;draw\(\);/,'Pointer cancellation must restore a dragged item and discard an unfinished drawing gesture.');
 assert.match(appSource,/addEventListener\('pointerup',endPointer\)[\s\S]*?addEventListener\('pointercancel',cancelPointer\)/,'Pointer-up must commit gestures while pointer-cancel must roll them back.');
+const cancelStart=appSource.indexOf('  function cancelPointer(){');
+const cancelEnd=appSource.indexOf("  canvas.addEventListener('pointerup'",cancelStart);
+assert(cancelStart>=0&&cancelEnd>cancelStart,'Pointer cancellation handler must be extractable for behavioral testing.');
+const cancelHandler=appSource.slice(cancelStart,cancelEnd);
+const dragState={dragOffset:{originalX:12,originalY:34},selected:0,items:[{x:91,y:72}],pointer:null,drawCount:0,draw(){this.drawCount++;}};
+vm.runInNewContext(cancelHandler+'; cancelPointer();',dragState);
+assert.equal(dragState.items[0].x,12,'Cancelled drag must restore the original X coordinate.');
+assert.equal(dragState.items[0].y,34,'Cancelled drag must restore the original Y coordinate.');
+assert.equal(dragState.dragOffset,null,'Cancelled drag must clear its pointer offset.');
+assert.equal(dragState.pointer,null,'Cancelled gesture must clear the in-progress drawing state.');
+assert.equal(dragState.drawCount,1,'Cancelled gesture must redraw the restored canvas.');
+const drawState={dragOffset:null,selected:-1,items:[],pointer:{start:{x:1,y:2},current:{x:40,y:50}},drawCount:0,draw(){this.drawCount++;}};
+vm.runInNewContext(cancelHandler+'; cancelPointer();',drawState);
+assert.equal(drawState.items.length,0,'Cancelled drawing must not commit an unfinished shape.');
+assert.equal(drawState.pointer,null,'Cancelled drawing must discard its preview.');
+assert.equal(drawState.drawCount,1,'Cancelled drawing must redraw without the preview.');
+
 for(const kind of ['freecad-line','freecad-polygon','interior-sketch-rect','interior-sketch-circle','interior-vector','interior-image-layer','interior-krita-raster','interior-material','landscape-path','landscape-raster-stats','landscape-vector','landscape-feature','scad-polygon'])assert(appSource.includes(kind),'Workspace renderer missing '+kind);
 const catalogSandbox={window:{}};vm.runInNewContext(fs.readFileSync('specialties.js','utf8'),catalogSandbox);const catalog=catalogSandbox.window.LOVA_CATALOG;
 const externalSandbox={window:{}};vm.runInNewContext(fs.readFileSync('external-tools.js','utf8'),externalSandbox);const external=externalSandbox.window.LOVA_EXTERNAL_TOOLS;
