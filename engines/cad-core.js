@@ -62,7 +62,7 @@
   }
   function parseDxf(source){
     if(typeof source!=='string'||source.length>20*1024*1024)throw new TypeError('DXF source must be text under 20 MB');
-    const lines=source.replace(/\r/g,'').split('\n');if(lines.length%2)lines.pop();const pairs=[];
+    const lines=source.replace(/\r/g,'').split('\n');if(lines.length%2){if(lines[lines.length-1].trim()==='')lines.pop();else throw new Error('Invalid DXF group code/value pair at end of file');}const pairs=[];
     for(let i=0;i<lines.length;i+=2){const code=lines[i].trim();if(!/^\d+$/.test(code))throw new Error('Invalid DXF group code at line '+(i+1));pairs.push([Number(code),lines[i+1].trim()]);}
     const out=[];let inEntities=false,sectionPending=false,current=null;
     const flush=()=>{if(!current)return;try{if(current.type==='line')out.push(normalizeEntity({id:'dxf-'+(out.length+1),...current}));else if(current.type==='circle'||current.type==='arc')out.push(normalizeEntity({id:'dxf-'+(out.length+1),...current}));}catch(_){ }current=null;};
