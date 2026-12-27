@@ -40,4 +40,5 @@ for(const file of ['seismic-load-core','wind-load-core','response-spectrum-core'
 assert.ok(html.includes('program-engine-panel.js'),'Runtime must load specialty engine panel');
 assert.ok(app.includes('window.LOVA_ENGINE_PANEL.mount'),'Workbench must mount active specialty engine panel');
 
+const environment=Registry.resolve('environment','تقييم الأثر البيئي');for(const key of ['emissionsInventory','gaussianPlume','groundwaterTransport','lifecycleAssessment'])assert.ok(environment.engineNames.includes(key));
 const science=Registry.resolve('science','Thermal Science');for(const key of ['dataset','mlMetrics','regression','optimization'])assert.ok(science.engineNames.includes(key));
