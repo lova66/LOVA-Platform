@@ -129,6 +129,10 @@ jobs:
           node --check engines/condensation-risk-core.js
           node --check engines/solar-shading-core.js
           node --check engines/infiltration-core.js
+          node --check engines/room-acoustics-core.js
+          node --check engines/sound-insulation-core.js
+          node --check engines/room-modes-core.js
+          node --check engines/noise-control-core.js
           node --check sw.js
       - name: Check LOVA CAD Core geometry and DXF engine
         run: node scripts/check-cad-core.js
@@ -192,6 +196,8 @@ jobs:
         run: node scripts/check-engine-group-29.js
       - name: Check thirtieth building envelope physics engine group
         run: node scripts/check-engine-group-30.js
+      - name: Check thirty-first room acoustics engine group
+        run: node scripts/check-engine-group-31.js
       - name: Check program engine registry
         run: node scripts/check-program-engine-registry.js
       - name: Check LOVA CAD project adapter integration
