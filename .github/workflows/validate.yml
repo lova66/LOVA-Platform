@@ -125,6 +125,10 @@ jobs:
           node --check engines/daylight-core.js
           node --check engines/ventilation-core.js
           node --check engines/thermal-comfort-core.js
+          node --check engines/building-envelope-core.js
+          node --check engines/condensation-risk-core.js
+          node --check engines/solar-shading-core.js
+          node --check engines/infiltration-core.js
           node --check sw.js
       - name: Check LOVA CAD Core geometry and DXF engine
         run: node scripts/check-cad-core.js
@@ -186,6 +190,8 @@ jobs:
         run: node scripts/check-engine-group-28.js
       - name: Check twenty-ninth building climate and comfort engine group
         run: node scripts/check-engine-group-29.js
+      - name: Check thirtieth building envelope physics engine group
+        run: node scripts/check-engine-group-30.js
       - name: Check program engine registry
         run: node scripts/check-program-engine-registry.js
       - name: Check LOVA CAD project adapter integration
