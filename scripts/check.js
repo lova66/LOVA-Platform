@@ -32,7 +32,8 @@ assert.equal(catalog.length,24,'LOVA must contain exactly 24 specialties');
 const expected=[
 ['architecture',['FreeCAD','Blender','LibreCAD','OpenSCAD','QGIS','IfcOpenShell','BlenderBIM / Bonsai','Inkscape','Krita']],
 ['interior',['Blender','FreeCAD','Sweet Home 3D','Inkscape','GIMP','Krita','Material Maker','OpenMaterialIO']],
-['landscape',['QGIS','Blender','FreeCAD','OpenStreetMap tools','GRASS GIS','Inkscape']]
+['landscape',['QGIS','Blender','FreeCAD','OpenStreetMap tools','GRASS GIS','Inkscape']],
+['civil',['FreeCAD','LibreCAD','QGIS','CalculiX','Code_Aster','OpenSees','Salome','Elmer FEM']]
 ];
 for(let i=0;i<expected.length;i++){const [id,names]=expected[i],s=catalog[i];assert.equal(s.id,id,'First three specialties must preserve source order');assert.deepEqual(Array.from(s.programs),names,'Program names must match the master reference for '+id);assert.equal(s.programInfo.length,names.length,'Every listed entry needs documented LOVA scope: '+id);assert.deepEqual(Array.from(s.programInfo.map(p=>p.name)),names,'Program information must match catalog names: '+id);}
 assert.equal(external.length,24,'External directory groups must remain intact');
